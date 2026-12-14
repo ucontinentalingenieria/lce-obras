@@ -1,7 +1,7 @@
 [
  {
   "id": "u-admin",
-  "nombre": "Grecia Paccara — Adm. y Talento Humano",
+  "nombre": "Flavia Demo — Adm. y Talento Humano",
   "usuario": "admin",
   "rol": "administrador",
   "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
@@ -9,7 +9,7 @@
  },
  {
   "id": "u-lider1",
-  "nombre": "Carlos Marreros Davila — Gerente de Operaciones",
+  "nombre": "Andrea Demo — Gerente de Operaciones",
   "usuario": "lider1",
   "rol": "lider_proyecto",
   "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
@@ -17,7 +17,7 @@
  },
  {
   "id": "u-lider2",
-  "nombre": "Romulo Alejo Huaraca — Contabilidad",
+  "nombre": "Ulises Demo — Contabilidad",
   "usuario": "lider2",
   "rol": "lider_proyecto",
   "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
@@ -25,7 +25,7 @@
  },
  {
   "id": "u-020",
-  "nombre": "Max Gallegos Quilla — Jefe Oficina Técnica",
+  "nombre": "Valeria Demo — Jefe Oficina Técnica",
   "usuario": "jefe1",
   "rol": "jefe_obra",
   "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
@@ -33,7 +33,7 @@
  },
  {
   "id": "u-021",
-  "nombre": "Dennis Yucra Machuca — Jefe de Producción",
+  "nombre": "Elena Demo — Jefe de Producción",
   "usuario": "jefe2",
   "rol": "jefe_obra",
   "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
@@ -41,7 +41,7 @@
  },
  {
   "id": "u-022",
-  "nombre": "Jaime Ramos Carrasco — Jefe de Proyectos TI",
+  "nombre": "Nicolás Demo — Jefe de Proyectos TI",
   "usuario": "jefe3",
   "rol": "jefe_obra",
   "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
@@ -49,7 +49,7 @@
  },
  {
   "id": "u-sup1",
-  "nombre": "Jesús Quispe Choquepuri — Supervisor OT (Civil)",
+  "nombre": "Walter Demo — Supervisor OT (Civil)",
   "usuario": "sup1",
   "rol": "supervisor_frente",
   "frente": "civil",
@@ -59,7 +59,7 @@
  },
  {
   "id": "u-sup2",
-  "nombre": "Juvenal Checcori Iberos — Supervisor Electromecánico",
+  "nombre": "Julia Demo — Supervisor Electromecánico",
   "usuario": "sup2",
   "rol": "supervisor_frente",
   "frente": "electromecanico",
@@ -69,7 +69,7 @@
  },
  {
   "id": "u-ger",
-  "nombre": "Erick Paccara Mamani — Gerente General",
+  "nombre": "Alberto Demo — Gerente General",
   "usuario": "gerencia",
   "rol": "gerencia",
   "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",

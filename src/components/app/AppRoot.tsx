@@ -17,8 +17,10 @@ import { fmtFechaHora, hoyISO } from "@/lib/pwa/format";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
+import { Buscador } from "./Buscador";
 import {
-  BadgeCheck, Bell, Boxes, Building2, ClipboardList, FolderKanban, Gauge,
+  BadgeCheck, Bell, Boxes, Building2, CalendarDays, ClipboardList, FolderKanban, Gauge,
   HardHat, Info, KeyRound, LayoutGrid, LineChart, LogOut, MoreHorizontal, Network,
   NotebookPen, Package, RefreshCcw, ScrollText, Settings2, ShieldAlert, Stamp, Timer,
   TriangleAlert, UsersRound, Wallet, Wifi, WifiOff, ChevronRight, Contrast,
@@ -62,6 +64,8 @@ export interface ItemNav {
 
 export const NAV_ITEMS: ItemNav[] = [
   { hash: "#/panel", titulo: "Panel", icono: LayoutGrid },
+  { hash: "#/control", titulo: "Control de obra", icono: Gauge },
+  { hash: "#/informe", titulo: "Informe semanal", icono: CalendarDays },
   { hash: "#/expedientes", titulo: "Expedientes", icono: FolderKanban },
   { hash: "#/reportes", titulo: "Reportes", icono: ClipboardList },
   { hash: "#/validar", titulo: "Aprobar reportes", icono: BadgeCheck },
@@ -107,8 +111,8 @@ const PRINCIPALES_MOVIL: Record<Rol, string[]> = {
 const TITULOS_PANEL: Partial<Record<Rol, string>> = {
   gerencia: "Cartera de obras",
   lider_proyecto: "Panel del proyecto",
-  jefe_obra: "Mi obra",
-  supervisor_frente: "Mi frente",
+  jefe_obra: "Hoy",
+  supervisor_frente: "Hoy",
 };
 
 const ROTULOS_MOVIL: Record<string, string> = {
@@ -148,6 +152,8 @@ const ReportesLista = dynamic(() => import("./ReportesLista"), { loading: Cargan
 const ReporteWizard = dynamic(() => import("./ReporteWizard"), { loading: Cargando });
 const BandejaValidacion = dynamic(() => import("./BandejaValidacion"), { loading: Cargando });
 const CurvaSPantalla = dynamic(() => import("./CurvaSPantalla"), { loading: Cargando });
+const ControlPantalla = dynamic(() => import("./ControlPantalla"), { loading: Cargando });
+const InformeSemanal = dynamic(() => import("./InformeSemanal"), { loading: Cargando });
 const TareoPantalla = dynamic(() => import("./TareoPantalla"), { loading: Cargando });
 const RecursosPantalla = dynamic(() => import("./RecursosPantalla"), { loading: Cargando });
 const CostosPantalla = dynamic(() => import("./CostosPantalla"), { loading: Cargando });
@@ -595,7 +601,7 @@ function Encabezado({
   setMenuAbierto: (v: boolean) => void;
   modulo?: string;
 }) {
-  const { sesion, setSesion, config, actualizarConfig, simOffline, miExpediente, expedienteActual } = useApp();
+  const { sesion, setSesion, config, actualizarConfig, simOffline, setSimOffline, miExpediente, expedienteActual } = useApp();
   const expediente = expedienteActual ?? miExpediente;
   const iniciales = sesion.nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("");
   const conexion = simOffline ? "Sin red (simulado)" : enLinea ? "En línea" : "Sin conexión";
@@ -624,6 +630,7 @@ function Encabezado({
         </div>
         <span className={styles.rolMovil}>{ETIQUETA_ROL[sesion.rol]}</span>
         <div className={styles.acciones}>
+          {rutaPermitida(sesion.rol, "reporte") && <Buscador />}
           <div aria-live="polite">
             {rutaPermitida(sesion.rol, "outbox") ? (
               <a href="#/outbox" className={styles.estadoConexion} data-online={enLinea}
@@ -633,6 +640,12 @@ function Encabezado({
             ) : <span className={styles.estadoConexion} data-online={enLinea} aria-label={conexion}>{indicador}</span>}
           </div>
           {rutaPermitida(sesion.rol, "alertas") && <CampanaAlertas />}
+          {(sesion.rol === "jefe_obra" || sesion.rol === "supervisor_frente") && (
+            <label className="hidden shrink-0 items-center gap-2 rounded-lg border border-border px-2.5 py-2 text-xs xl:flex">
+              <Switch checked={simOffline} onCheckedChange={setSimOffline} aria-label="Simular sin conexión" />
+              Simular sin conexión
+            </label>
+          )}
           <Sheet open={menuAbierto} onOpenChange={setMenuAbierto}>
             <SheetTrigger asChild>
               <button type="button" className={styles.cuenta} aria-label="Cuenta y preferencias">
@@ -698,9 +711,10 @@ function Encabezado({
 
 const GRUPOS_MENU: [string, string[]][] = [
   ["", ["panel", "validar", "cliente"]],
-  ["Obra", ["expedientes", "reportes", "tareo"]],
-  ["Operación", ["equipos", "materiales", "ordenes", "nc", "hse", "recursos"]],
-  ["Control", ["curva-s", "costos", "actas", "alertas"]],
+  ["Obra", ["control", "expedientes", "reportes", "curva-s", "informe"]],
+  ["En campo", ["tareo", "equipos", "materiales", "recursos"]],
+  ["Calidad y seguridad", ["ordenes", "nc", "hse"]],
+  ["Gestión", ["costos", "actas", "alertas"]],
   ["Sistema", ["usuarios", "config", "bitacora", "indicadores", "organigrama", "outbox", "acerca"]],
 ];
 
@@ -816,6 +830,10 @@ function Contenido({ ruta }: { ruta: string }) {
       return <BandejaValidacion />;
     case "curva-s":
       return <CurvaSPantalla key={param ?? "general"} expedienteId={param} />;
+    case "control":
+      return <ControlPantalla key={ruta} expedienteId={param} partidaId={partes[2]} />;
+    case "informe":
+      return <InformeSemanal key={param ?? "general"} expedienteId={param} />;
     case "organigrama":
       return <OrganigramaPantalla />;
     case "tareo":

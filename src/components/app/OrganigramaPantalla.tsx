@@ -1,10 +1,6 @@
 "use client";
 
-/*
- * Organigrama LCE (observación de documento del Ing. José: «en el Excel está el
- * organigrama»). Renderiza la estructura oficial 2026 con cargos, personas y
- * teléfonos, tomada de ORGANIGRAMA_EMPRESA.xlsx (hoja «Org 2026»).
- */
+/* Organigrama de referencia con personal y contactos ficticios. */
 import { useState } from "react";
 import { ORGANIGRAMA_LCE, ORGANIGRAMA_META, type NodoOrg } from "@/lib/pwa/organigrama";
 import { Tarjeta } from "./bits";
@@ -106,7 +102,7 @@ export default function OrganigramaPantalla() {
         <div>
           <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-[var(--heading-ink)]">Organigrama</h1>
           <p className="text-sm text-muted-foreground">
-            Estructura organizacional oficial de LCE Ingeniería y Construcción S.A.C. — {totalPersonas(ORGANIGRAMA_LCE)} colaboradores en la operación.
+            Estructura de referencia para la demostración con {totalPersonas(ORGANIGRAMA_LCE)} perfiles ficticios.
           </p>
         </div>
         <div className="w-full sm:w-56">

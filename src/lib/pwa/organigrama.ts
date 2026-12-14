@@ -1,6 +1,6 @@
 /*
- * Organigrama oficial LCE Ingeniería y Construcción S.A.C. — 2026.
- * Fuente: ORGANIGRAMA_EMPRESA.xlsx (hoja «Org 2026», formato OPE PROY-002 v1).
+ * Organigrama de ejemplo LCE Ingeniería y Construcción S.A.C. — 2026.
+ * Datos de ejemplo: nombres y teléfonos ficticios.
  * Se mantiene como dato estático: el prototipo no tiene backend de RR.HH.
  */
 
@@ -14,137 +14,137 @@ export interface NodoOrg {
 
 export const ORGANIGRAMA_LCE: NodoOrg = {
   cargo: "Gerencia General",
-  personas: ["Erick William Paccara Mamani"],
-  telefonos: ["984 233 619"],
+  personas: ["Alberto Demo"],
+  telefonos: ["900 000 001"],
   hijos: [
     {
       cargo: "Gerencia de Operaciones",
-      personas: ["Carlos Antonio Marreros Davila"],
-      telefonos: ["957 208 506"],
+      personas: ["Andrea Demo"],
+      telefonos: ["900 000 002"],
       hijos: [
         {
           cargo: "Especialista en Administración y Talento Humano",
-          personas: ["Grecia Paccara", "Mamani Jihuallanca Luz Marina"],
-          telefonos: ["953 742 185", "957 767 282"],
+          personas: ["Flavia Demo", "Bruno Demo"],
+          telefonos: ["900 000 003", "900 000 004"],
           hijos: [
             {
               cargo: "Especialista en Contabilidad",
-              personas: ["Romulo Alejo Huaraca"],
-              telefonos: ["979 718 100"],
+              personas: ["Ulises Demo"],
+              telefonos: ["900 000 005"],
             },
           ],
         },
         {
           cargo: "Jefatura de Oficina Técnica",
-          personas: ["Max Gallegos Quilla"],
-          telefonos: ["957 878 075"],
+          personas: ["Valeria Demo"],
+          telefonos: ["900 000 006"],
           hijos: [
             {
               cargo: "Supervisor OT",
-              personas: ["Jesús Quispe Choquepuri"],
-              telefonos: ["973 036 883"],
+              personas: ["Walter Demo"],
+              telefonos: ["900 000 007"],
             },
             {
               cargo: "Supervisor de Calidad",
-              personas: ["Gabriel Gonzalo Barreda Zegarra"],
-              telefonos: ["953 732 644"],
+              personas: ["Camila Demo"],
+              telefonos: ["900 000 008"],
             },
             {
               cargo: "Taller",
-              personas: ["Romario Cansaya Fernandez", "Jose Antonio Huillca"],
+              personas: ["Ximena Demo", "Yolanda Demo"],
             },
           ],
         },
         {
           cargo: "Liderazgo de Seguridad",
-          personas: ["Ana Lopez Castro"],
+          personas: ["Adrián Demo"],
           hijos: [
             {
               cargo: "Supervisión de Seguridad",
-              personas: ["Jean Carlos Villafuerte Antezana"],
-              telefonos: ["959 279 372"],
+              personas: ["Diego Demo"],
+              telefonos: ["900 000 009"],
             },
             {
               cargo: "Asistencia de Seguridad",
-              personas: ["Mary Chaparro Arce"],
-              telefonos: ["981 472 908"],
+              personas: ["Beatriz Demo"],
+              telefonos: ["900 000 010"],
             },
           ],
         },
         {
           cargo: "Jefatura Logística",
-          personas: ["Huarcaya Daniel"],
-          telefonos: ["934 184 520"],
+          personas: ["Gerardo Demo"],
+          telefonos: ["900 000 011"],
           hijos: [
             {
               cargo: "Supervisión Logística",
-              personas: ["Noe Suca Tunquipa"],
-              telefonos: ["964 172 590"],
+              personas: ["César Demo"],
+              telefonos: ["900 000 012"],
             },
             {
               cargo: "Asistencia Logística",
-              personas: ["Raul Incapuño Ramirez"],
-              telefonos: ["998 517 629", "964 172 590"],
+              personas: ["Daniela Demo"],
+              telefonos: ["900 000 013", "900 000 012"],
             },
           ],
         },
         {
           cargo: "Jefatura de Producción",
-          personas: ["Dennis Orlando Yucra Machuca"],
-          telefonos: ["964 310 887"],
+          personas: ["Elena Demo"],
+          telefonos: ["900 000 014"],
           hijos: [
             {
               cargo: "Oficial de Transporte",
-              personas: ["Albert Alarcon Challco", "Rosalio Sanchez Caceres", "Antonio Torres Quispe", "Edgar Peña Vera", "Frans Borja Arca"],
+              personas: ["Esteban Demo", "Fiorella Demo", "Gonzalo Demo", "Helena Demo", "Iván Demo"],
             },
             {
               cargo: "Operador de Grua",
-              personas: ["Fredy Holguino"],
-              nota: "Rigger: Nazario Carpio Tenorio",
+              personas: ["Hilda Demo"],
+              nota: "Rigger: Emilio Demo",
             },
             {
               cargo: "Supervisión Electromecánica",
-              personas: ["Juvenal Checcori Iberos", "Beltrán Barreto Inca"],
-              telefonos: ["969 321 263", "931 481 780"],
+              personas: ["Julia Demo", "Kevin Demo"],
+              telefonos: ["900 000 015", "900 000 016"],
               hijos: [
                 {
                   cargo: "Operadores Electromecánica",
                   personas: [
-                    "Ramiro Pancorbo Urquizo", "Vidal Condori Mormontoy", "Wilber Paredes Cuti",
-                    "Smitch Choccllo Guillen", "Dany Basilio Mina Flores", "Placido Huamani Vargas",
-                    "Waldir Bondia Leon",
+                    "Lorena Demo", "Mateo Demo", "Noelia Demo",
+                    "Óscar Demo", "Fabián Demo", "Patricia Demo",
+                    "Renato Demo",
                   ],
-                  nota: "Auxiliar de Operaciones: Jaime Richard Paniura Huanca",
+                  nota: "Auxiliar de Operaciones: Tatiana Demo",
                 },
               ],
             },
             {
               cargo: "Supervisión de Telecomunicaciones",
-              personas: ["Boris Portugal Quito"],
-              telefonos: ["931 286 309"],
+              personas: ["Silvia Demo"],
+              telefonos: ["900 000 017"],
               hijos: [
                 {
                   cargo: "Operadores Telecomunicaciones",
-                  personas: ["Javier Mandura Quispe", "Tribi Mamani Quispe", "Alex Mike Cespedes Gutierrez", "Alan Asto Muñoz"],
+                  personas: ["Tomás Demo", "Úrsula Demo", "Gloria Demo", "Víctor Demo"],
                 },
                 {
                   cargo: "Oficiales de Operaciones",
-                  personas: ["Henry Yimy Fuentes Choque", "Diego Armando Guillen Umeres", "Ramiro Huarcapuma Ccotohuanca"],
+                  personas: ["Hugo Demo", "Inés Demo", "Wendy Demo"],
                 },
               ],
             },
             {
               cargo: "Supervisión Civil / Montaje",
-              personas: ["Orlando Vidal Otazu Hallasi", "Heber Dario Vasquez Yslado"],
-              telefonos: ["952 725 271", "932 451 261"],
+              personas: ["Javier Demo", "Karina Demo"],
+              telefonos: ["900 000 018", "900 000 019"],
               hijos: [
                 {
                   cargo: "Civil / Montajistas",
-                  personas: ["Jhonatan Rolando Huacho Huamani", "Wildor Inga Cahuana"],
+                  personas: ["Leonardo Demo", "Alonso Demo"],
                 },
                 {
                   cargo: "Oficiales de Operaciones",
-                  personas: ["Joel Huanca Soto", "Antony Brayan Sanchez Pila"],
+                  personas: ["Brenda Demo", "Marina Demo"],
                 },
               ],
             },
@@ -152,13 +152,13 @@ export const ORGANIGRAMA_LCE: NodoOrg = {
         },
         {
           cargo: "Jefatura de Proyectos TI",
-          personas: ["Jaime Alexis Ramos Carrasco"],
-          telefonos: ["993 370 825"],
+          personas: ["Nicolás Demo"],
+          telefonos: ["900 000 020"],
           hijos: [
             {
               cargo: "Asistente de Oficina Técnica",
-              personas: ["Deyanira Andrea Meza Cardenas"],
-              telefonos: ["949 777 731"],
+              personas: ["Olga Demo"],
+              telefonos: ["900 000 021"],
             },
           ],
         },
@@ -168,17 +168,17 @@ export const ORGANIGRAMA_LCE: NodoOrg = {
           hijos: [
             {
               cargo: "Supervisión de Proyecto",
-              personas: ["Saul Aquino"],
-              telefonos: ["994 718 236"],
+              personas: ["Ismael Demo"],
+              telefonos: ["900 000 022"],
             },
             {
               cargo: "Supervisión HSEC",
-              personas: ["Rayssa Gamboa Gonzales"],
-              telefonos: ["966 339 116"],
+              personas: ["Ciro Demo"],
+              telefonos: ["900 000 023"],
             },
             {
               cargo: "Operarios",
-              personas: ["Marcio David Pacompia Muñoz", "Julio Virgilio Taipe Cutire", "Joel Mesa Quispe", "Jose Alberto Cahuana Morochara"],
+              personas: ["Pablo Demo", "Rocío Demo", "Delia Demo", "Sergio Demo"],
             },
           ],
         },

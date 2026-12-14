@@ -174,6 +174,8 @@ export interface LineaBase extends Auditoria {
     precioUnit: number;
     peso: number; // dentro del grupo
     precioRef: number; // metrado × precioUnit
+    diaInicio?: number;
+    diaFin?: number;
   }[];
   programado: { id: string; dia: number; fecha: string; programadoDia: number; programadoAcum: number }[];
 }
@@ -340,10 +342,12 @@ export interface ReporteDiario extends Auditoria {
   autorId?: string;
   validadoPorId?: string;
   observaciones?: string; // del Líder al devolver
+  revisionJefe?: { por: string; en: string } | null;
+  notaJefe?: string;
   rectificadoDe?: string;
   motivoRectificacion?: string;
   telemetria: Telemetria;
-  /** Firma manuscrita del Jefe de Obra / Supervisor al enviar el reporte. */
+  /** Firma manuscrita del responsable que envía el reporte. */
   firmaJefe?: Firma | null;
   /** Resumen ejecutivo del día (redactado con IA o a mano) para gerencia. */
   resumenEjecutivo?: string;

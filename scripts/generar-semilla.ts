@@ -37,21 +37,21 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
  * cargos mapeados a los roles de la demo. Credenciales de prueba intactas.
  */
 const usuarios = [
-  { id: "u-admin", nombre: "Grecia Paccara — Adm. y Talento Humano", usuario: "admin", rol: "administrador", hash: CLAVE_DEMO, activo: true },
-  { id: "u-lider1", nombre: "Carlos Marreros Davila — Gerente de Operaciones", usuario: "lider1", rol: "lider_proyecto", hash: CLAVE_DEMO, activo: true },
-  { id: "u-lider2", nombre: "Romulo Alejo Huaraca — Contabilidad", usuario: "lider2", rol: "lider_proyecto", hash: CLAVE_DEMO, activo: true },
-  { id: "u-020", nombre: "Max Gallegos Quilla — Jefe Oficina Técnica", usuario: "jefe1", rol: "jefe_obra", hash: CLAVE_DEMO, activo: true },
-  { id: "u-021", nombre: "Dennis Yucra Machuca — Jefe de Producción", usuario: "jefe2", rol: "jefe_obra", hash: CLAVE_DEMO, activo: true },
-  { id: "u-022", nombre: "Jaime Ramos Carrasco — Jefe de Proyectos TI", usuario: "jefe3", rol: "jefe_obra", hash: CLAVE_DEMO, activo: true },
-  { id: "u-sup1", nombre: "Jesús Quispe Choquepuri — Supervisor OT (Civil)", usuario: "sup1", rol: "supervisor_frente", frente: "civil", expedienteId: "exp-001", hash: CLAVE_DEMO, activo: true },
-  { id: "u-sup2", nombre: "Juvenal Checcori Iberos — Supervisor Electromecánico", usuario: "sup2", rol: "supervisor_frente", frente: "electromecanico", expedienteId: "exp-001", hash: CLAVE_DEMO, activo: true },
-  { id: "u-ger", nombre: "Erick Paccara Mamani — Gerente General", usuario: "gerencia", rol: "gerencia", hash: CLAVE_DEMO, activo: true },
+  { id: "u-admin", nombre: "Flavia Demo — Adm. y Talento Humano", usuario: "admin", rol: "administrador", hash: CLAVE_DEMO, activo: true },
+  { id: "u-lider1", nombre: "Andrea Demo — Gerente de Operaciones", usuario: "lider1", rol: "lider_proyecto", hash: CLAVE_DEMO, activo: true },
+  { id: "u-lider2", nombre: "Ulises Demo — Contabilidad", usuario: "lider2", rol: "lider_proyecto", hash: CLAVE_DEMO, activo: true },
+  { id: "u-020", nombre: "Valeria Demo — Jefe Oficina Técnica", usuario: "jefe1", rol: "jefe_obra", hash: CLAVE_DEMO, activo: true },
+  { id: "u-021", nombre: "Elena Demo — Jefe de Producción", usuario: "jefe2", rol: "jefe_obra", hash: CLAVE_DEMO, activo: true },
+  { id: "u-022", nombre: "Nicolás Demo — Jefe de Proyectos TI", usuario: "jefe3", rol: "jefe_obra", hash: CLAVE_DEMO, activo: true },
+  { id: "u-sup1", nombre: "Walter Demo — Supervisor OT (Civil)", usuario: "sup1", rol: "supervisor_frente", frente: "civil", expedienteId: "exp-001", hash: CLAVE_DEMO, activo: true },
+  { id: "u-sup2", nombre: "Julia Demo — Supervisor Electromecánico", usuario: "sup2", rol: "supervisor_frente", frente: "electromecanico", expedienteId: "exp-001", hash: CLAVE_DEMO, activo: true },
+  { id: "u-ger", nombre: "Alberto Demo — Gerente General", usuario: "gerencia", rol: "gerencia", hash: CLAVE_DEMO, activo: true },
   { id: "u-cli", nombre: "Supervisor del Cliente (demo)", usuario: "cliente", rol: "cliente", hash: CLAVE_DEMO, activo: true },
 ];
 j("usuarios", usuarios);
 
 /* ================= estructura base del caso real anonimizado ================= */
-type GrupoDef = { codigo: string; nombre: string; peso: number; frente: string; tareas: [string, string, string, number, number, number][] };
+type GrupoDef = { codigo: string; nombre: string; peso: number; frente: string; tareas: [string, string, string, number, number][] };
 const ESTRUCTURA: GrupoDef[] = [
   { codigo: "1", nombre: "Obras civiles", peso: 0.2238, frente: "civil", tareas: [
     ["1.1", "Excavación para zapatas (manual)", "und", 8, 0.0537],
@@ -90,6 +90,14 @@ const ESTRUCTURA: GrupoDef[] = [
   ]},
 ];
 const CD = 39102.45;
+const CRONOGRAMA_DEMO: Record<string, readonly [number, number]> = {
+  "1.1": [1, 4], "1.2": [2, 6], "1.3": [4, 8], "1.4": [6, 10],
+  "2.1": [9, 20], "2.2": [9, 13], "2.3": [11, 15], "2.4": [13, 17], "2.5": [16, 20], "2.6": [17, 21],
+  "3.1": [1, 6], "3.2": [4, 10], "3.3": [8, 13], "3.4": [12, 15], "3.5": [15, 17], "3.6": [17, 18], "3.7": [18, 19],
+  "4.1": [12, 18], "4.2": [14, 20],
+  "5.1": [20, 23], "5.2": [21, 24], "5.3": [21, 24],
+  "6.1": [23, 25],
+};
 
 function construirLineaBase(expId: string, version: number, congelada: string | null, fechaInicio: string): object {
   const pref = expId === "exp-001" ? "" : "e3-";
@@ -100,10 +108,12 @@ function construirLineaBase(expId: string, version: number, congelada: string | 
   for (const g of ESTRUCTURA) {
     const cdGrupo = r2(CD * g.peso);
     for (const [codigo, nombre, unidad, metrado, pesoEnGrupo] of g.tareas) {
+      const ventana = expId === "exp-001" ? CRONOGRAMA_DEMO[codigo] : undefined;
       partidas.push({
         id: `${pref}w-${g.codigo}.${codigo.split(".")[1]}`, grupoId: `${pref}g-${g.codigo}`,
         codigo, descripcion: nombre, unidad, metrado, precioUnit: r2(cdGrupo * pesoEnGrupo / metrado),
         peso: pesoEnGrupo, precioRef: r2(cdGrupo * pesoEnGrupo),
+        ...(ventana ? { diaInicio: ventana[0], diaFin: ventana[1] } : {}),
       });
     }
   }
@@ -288,20 +298,20 @@ const tarifas: Record<string, number> = {
   "Operario civil": 4.8, "Operario andamiero": 4.8, "Operario electricista": 5.0, "Operario soldador": 5.2,
 };
 const personalDef = [
-  ["t-001", "Carlos Ramírez Quispe", "Operario civil"],
-  ["t-002", "Pedro Condori Mamani", "Oficial civil"],
-  ["t-003", "Juan Huanca Ttito", "Oficial civil"],
-  ["t-004", "Marco Quispe Mamani", "Ayudante"],
-  ["t-005", "Diego Flores Ramos", "Ayudante"],
-  ["t-006", "Jorge Ccama Pati", "Operario andamiero"],
-  ["t-007", "Luis Cusí Paredes", "Oficial montajista"],
-  ["t-008", "Luis Huamán Salvatierra", "Operario electricista"],
-  ["t-009", "Ricardo Sulla Chávez", "Oficial electricista"],
-  ["t-010", "Óscar Mendoza Ccahuana", "Operario soldador"],
-  ["t-011", "Iván Ttito Condori", "Ayudante"],
-  ["t-012", "Raúl Puma Achahui", "Oficial montajista"],
-  ["t-013", "Édgar Villca Rojas", "Operario andamiero"],
-  ["t-014", "Samuel Ríos Apaza", "Ayudante"],
+  ["t-001", "Personal demo 01", "Operario civil"],
+  ["t-002", "Personal demo 02", "Oficial civil"],
+  ["t-003", "Personal demo 03", "Oficial civil"],
+  ["t-004", "Personal demo 04", "Ayudante"],
+  ["t-005", "Personal demo 05", "Ayudante"],
+  ["t-006", "Personal demo 06", "Operario andamiero"],
+  ["t-007", "Personal demo 07", "Oficial montajista"],
+  ["t-008", "Personal demo 08", "Operario electricista"],
+  ["t-009", "Personal demo 09", "Oficial electricista"],
+  ["t-010", "Personal demo 10", "Operario soldador"],
+  ["t-011", "Personal demo 11", "Ayudante"],
+  ["t-012", "Personal demo 12", "Oficial montajista"],
+  ["t-013", "Personal demo 13", "Operario andamiero"],
+  ["t-014", "Personal demo 14", "Ayudante"],
 ];
 const cuadrillaDe: Record<string, string> = {
   "t-001": "c-civil-1", "t-002": "c-civil-1", "t-003": "c-civil-1", "t-004": "c-civil-1",
@@ -495,7 +505,7 @@ j("valorizaciones", [{
 /* ================= bitácora ================= */
 j("bitacora", [
   { id: "a-1", fecha: T(-30, "10:00"), usuarioId: "u-lider1", rol: "lider_proyecto", entidad: "expedientes", entidadId: "exp-001", accion: "crear", detalle: "Expediente EXP-2026-001 creado con plan económico y programación" },
-  { id: "a-2", fecha: T(-24, "08:00"), usuarioId: "u-lider1", rol: "lider_proyecto", entidad: "expedientes", entidadId: "exp-001", accion: "asignar", detalle: "Asignado equipo: Jefe de Obra Max Gallegos Quilla y supervisores de frentes civil y electromecánico — Línea Base v1 congelada" },
+  { id: "a-2", fecha: T(-24, "08:00"), usuarioId: "u-lider1", rol: "lider_proyecto", entidad: "expedientes", entidadId: "exp-001", accion: "asignar", detalle: "Asignado equipo: Jefe de Obra Valeria Demo y supervisores de frentes civil y electromecánico — Línea Base v1 congelada" },
   { id: "a-3", fecha: T(-19, "09:30"), usuarioId: "u-020", rol: "jefe_obra", entidad: "expedientes", entidadId: "exp-001", accion: "aprobar", detalle: "Detalle de la obra completado — expediente pasa a EN_EJECUCION" },
   { id: "a-4", fecha: T(-16, "09:00"), usuarioId: "u-lider1", rol: "lider_proyecto", entidad: "reportes", entidadId: "rd-exp-001-01-civi", accion: "validar", detalle: "Reporte día 1 (civil) validado — Curva S recalculada" },
   { id: "a-5", fecha: T(-6, "09:10"), usuarioId: "u-lider1", rol: "lider_proyecto", entidad: "reportes", entidadId: "rd-exp-001-11-civi", accion: "rechazar", detalle: "Reporte día 11 (civil) devuelto con observaciones: falta personal del turno de apoyo" },

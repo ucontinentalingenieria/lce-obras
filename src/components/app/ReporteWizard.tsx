@@ -14,8 +14,9 @@ import { hhmmAHoras } from "@/lib/pwa/format";
 import {
   ahoraHHMM, fmtFecha, fmtNum, fmtPct, uuid,
 } from "@/lib/pwa/format";
-import { filtroExpedientesPorRol, opcionesReporte, puedeEscribirFrente, puedeVerReporte } from "@/lib/pwa/domain/permisos";
+import { filtroExpedientesPorRol, opcionesReporte, puedeVerReporte } from "@/lib/pwa/domain/permisos";
 import { reportesVigentes } from "@/lib/pwa/domain/rectificacion";
+import { esperaRevisionJefe, puedeEditarReporte } from "@/lib/pwa/domain/revision";
 import { AlertaTexto, BarraAvance, CabeceraPantalla, EstadoChip, FilaDato, Tarjeta, Vacio } from "./bits";
 import { ReporteVista } from "./ReporteVista";
 import { Button } from "@/components/ui/button";
@@ -125,6 +126,7 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
   const [problema, setProblema] = useState("");
   const [estadoGuardado, setEstadoGuardado] = useState<"cambios" | "guardando" | "guardado" | "error">("guardado");
   const [enviando, setEnviando] = useState(false);
+  const [notaDevolucion, setNotaDevolucion] = useState("");
   const actual = useRef<ReporteDiario | null>(null);
   const cola = useRef(crearColaDeGuardado());
   const montado = useRef(true);
@@ -239,8 +241,7 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
           return;
         }
         /* quien no es responsable de la obra (o ya se envió) solo consulta */
-        const editable = (r.estado === "borrador" || r.estado === "devuelto") &&
-          (sesion.rol !== "supervisor_frente" || Boolean(sesion.frente)) && puedeEscribirFrente(sesion, exp, r.frente);
+        const editable = puedeEditarReporte(sesion, exp, r);
         if (!editable) return abrir(r, true);
         await cargarObra(exp);
         return abrir(r);
@@ -277,8 +278,11 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
       const delDia = rs.filter((x) => x.expedienteId === exp.id && x.fecha === hoy && x.frente === frente && x.estado !== "rectificado");
       const existente = delDia.find((x) => x.estado === "borrador" || x.estado === "devuelto");
       if (existente) {
-        abrir(existente);
-        toast.info(existente.estado === "devuelto" ? "Retomando el reporte devuelto: subsana las observaciones y reenvía" : "Retomando el borrador de hoy");
+        const editable = puedeEditarReporte(sesion, exp, existente);
+        abrir(existente, !editable);
+        if (editable && !esperaRevisionJefe(existente)) {
+          toast.info(existente.estado === "devuelto" ? "Retomando el reporte devuelto. Corrige las observaciones y vuelve a enviarlo." : "Retomando el borrador de hoy");
+        }
       } else if (delDia.length) {
         abrir(delDia[0], true);
         toast.info("El reporte de hoy de este frente ya fue enviado");
@@ -329,7 +333,7 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
     ultimoTick.current = ahora.toISOString();
     actual.current = copia;
     if (montado.current) setEstadoGuardado("guardando");
-    const resultado = cola.current.encolar(() => repo.guardarBorrador(copia)).then(() => {
+    const resultado = cola.current.encolar(() => repo.guardarBorrador(copia, sesion)).then(() => {
       if (numeroRevision === revisionLocalId.current) {
         sucio.current = false;
         if (montado.current) setEstadoGuardado("guardado");
@@ -343,7 +347,7 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
     });
     enCurso.current = { revision: numeroRevision, resultado };
     return resultado;
-  }, []);
+  }, [sesion]);
 
   useEffect(() => {
     if (!reporte || soloLectura || !sucio.current) return;
@@ -508,6 +512,43 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
 
   /* ---------- firma digital + envío (definidas tras los cálculos derivados) ---------- */
 
+  const esSupervisor = sesion.rol === "supervisor_frente";
+  const moverRevision = async (accion: "entregar" | "devolver") => {
+    const r = actual.current;
+    if (!r || !editableRef.current || bloqueado.current) return;
+    bloqueado.current = true;
+    setEnviando(true);
+    const ahora = new Date();
+    const actualizado: ReporteDiario = {
+      ...r,
+      avanceDia: Math.max(0, Math.round(avanceCalculado.dia * 10000) / 10000),
+      avanceAcumulado: Math.round(avanceCalculado.obraAcum * 10000) / 10000,
+      telemetria: {
+        ...r.telemetria,
+        segundosEdicion: Math.round(sumarSegundosActivos(r.telemetria?.segundosEdicion ?? 0, ultimoTick.current, ahora)),
+      },
+    };
+    try {
+      const guardado = await cola.current.encolar(() => accion === "entregar"
+        ? repo.entregarReporteAlJefe(actualizado, sesion)
+        : repo.devolverReporteAlSupervisor(actualizado, notaDevolucion, sesion));
+      editableRef.current = false;
+      actual.current = guardado;
+      sucio.current = false;
+      if (!montado.current) return;
+      setSoloLectura(true);
+      setReporte(guardado);
+      bump();
+      toast.success(accion === "entregar" ? "Reporte entregado al Jefe de Obra para revisión" : "Reporte devuelto al Supervisor");
+      window.location.hash = accion === "entregar" ? `#/reporte/${guardado.id}` : "#/reportes";
+    } catch (error) {
+      if (montado.current) toast.error(error instanceof Error ? error.message : "No se pudo guardar el cambio. Inténtalo de nuevo.");
+    } finally {
+      bloqueado.current = false;
+      if (montado.current) setEnviando(false);
+    }
+  };
+
   const firmarYAplicar = async (dataUrl: string) => {
     const reporte = actual.current;
     if (!reporte || firmando.current || bloqueado.current) return;
@@ -541,7 +582,7 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
 
   const enviarReporte = async () => {
     const r = actual.current;
-    if (!r?.firmaJefe || !editableRef.current || bloqueado.current) return;
+    if (r?.firmaJefe?.por !== sesion.id || !editableRef.current || bloqueado.current) return;
     bloqueado.current = true;
     setEnviando(true);
     const finEdicion = new Date().toISOString();
@@ -597,6 +638,9 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
     return <ReporteVista reporte={reporte} />;
   }
 
+  const enRevisionJefe = esperaRevisionJefe(reporte);
+  const firmaPropia = reporte.firmaJefe?.por === sesion.id ? reporte.firmaJefe : null;
+
   const cuadrilla = cuadrillas.find((c) => c.expedienteId === reporte.expedienteId && c.frente === reporte.frente);
   const tareoDelDia = tareos.find((t) => t.expedienteId === reporte.expedienteId && t.fecha === reporte.fecha && t.cuadrillaId === cuadrilla?.id);
 
@@ -616,16 +660,17 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
     <div className="mx-auto max-w-7xl space-y-4">
       <CabeceraPantalla titulo={`Reporte diario N.º ${reporte.numero}`}
         detalle={`${expediente?.codigo ?? ""} · ${fmtFecha(reporte.fecha)} · ${reporte.frente === "civil" ? "Civil y montaje" : "Electromecánico"}`}
-        accion={<EstadoChip estado={reporte.estado} />} />
+        accion={enRevisionJefe ? <span className="rounded-full bg-warning/15 px-3 py-1 text-xs font-semibold text-foreground">Revisión del Jefe</span> : <EstadoChip estado={reporte.estado} />} />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
         <span role="status" className={`inline-flex items-center gap-1.5 ${estadoGuardado === "error" ? "text-destructive" : ""}`}>
           <IconoGuardado className={`size-4 ${estadoGuardado === "guardando" ? "animate-spin" : ""}`} aria-hidden="true" />{mensajeGuardado}
         </span>
         {!enLinea && <span className="inline-flex items-center gap-1.5"><CloudOff className="size-4" aria-hidden="true" />Sin conexión</span>}
       </div>
-        {reporte.estado === "devuelto" && reporte.observaciones && (
-          <AlertaTexto>{reporte.rectificadoDe ? "Rectificación pedida" : "Devuelto"} por el Líder: {reporte.observaciones}</AlertaTexto>
-        )}
+      {reporte.estado === "devuelto" && reporte.observaciones && (
+        <AlertaTexto>{reporte.rectificadoDe ? "Rectificación pedida" : "Devuelto"} por el Líder: {reporte.observaciones}</AlertaTexto>
+      )}
+      {esSupervisor && reporte.notaJefe && <AlertaTexto><strong>Observaciones del Jefe de Obra.</strong> {reporte.notaJefe}</AlertaTexto>}
       <nav aria-label="Secciones del reporte" className="space-y-3 rounded-xl border border-border bg-card p-3 sm:p-4">
         <div className="flex min-w-0 items-center gap-3 lg:hidden">
           <Label htmlFor="seccion-reporte" className="shrink-0 text-xs text-muted-foreground">{paso + 1} de {PASOS.length}</Label>
@@ -984,16 +1029,14 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
             <Textarea id="resumen" className="min-h-20" value={reporte.resumenEjecutivo ?? ""} onChange={(e) => actualizar({ resumenEjecutivo: e.target.value })} placeholder="Máximo 4 frases: avance, clima, HH, riesgos y decisiones esperadas." />
           </Tarjeta>
 
-          {/* firma digital del envío */}
-          <Tarjeta className="space-y-2">
-            <div className="text-sm font-semibold">Firma digital del responsable</div>
-            {firmaUrl && reporte.firmaJefe ? (
+          {!esSupervisor && <Tarjeta className="space-y-2">
+            <div className="text-sm font-semibold">Firma digital del Jefe de Obra</div>
+            {firmaUrl && firmaPropia ? (
               <div className="flex items-center gap-3 flex-wrap">
-                { }
-                <img src={firmaUrl} alt={`Firma de ${reporte.firmaJefe.porNombre}`} className="h-16 rounded-lg border border-border bg-white" />
+                <img src={firmaUrl} alt={`Firma de ${firmaPropia.porNombre}`} className="h-16 rounded-lg border border-border bg-white" />
                 <div className="text-xs text-muted-foreground">
-                  Firmado por <strong className="text-foreground">{reporte.firmaJefe.porNombre}</strong> el {fmtFecha(reporte.firmaJefe.en.slice(0, 10))}.
-                  <div className="tnum text-[10px] mt-0.5">Verificación: {reporte.firmaJefe.hash.slice(0, 16)}…</div>
+                  Firmado por <strong className="text-foreground">{firmaPropia.porNombre}</strong> el {fmtFecha(firmaPropia.en.slice(0, 10))}.
+                  <div className="tnum text-[10px] mt-0.5">Verificación: {firmaPropia.hash.slice(0, 16)}…</div>
                 </div>
                 <Button size="sm" variant="outline" className="tap" onClick={() => { setFirmarYEnviar(false); setFirmaAbierta(true); }}>
                   ↻ Volver a firmar
@@ -1002,7 +1045,7 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
             ) : (
               <p className="text-xs text-muted-foreground">El reporte se enviará con tu firma manuscrita y un código de verificación; queda guardado offline.</p>
             )}
-          </Tarjeta>
+          </Tarjeta>}
 
           <Tarjeta className="space-y-3">
             <Button
@@ -1010,7 +1053,11 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
               className="tap w-full text-base font-semibold"
               disabled={enviando}
               onClick={() => {
-                if (!reporte.firmaJefe) {
+                if (esSupervisor) {
+                  void moverRevision("entregar");
+                  return;
+                }
+                if (!firmaPropia) {
                   setFirmarYEnviar(true);
                   setFirmaAbierta(true);
                   toast.info("Firma el reporte para enviarlo");
@@ -1020,13 +1067,18 @@ function EditorReporte({ modo, reporteId, expedienteNuevo, frenteNuevo }: Props)
               }}
             >
               <Send aria-hidden="true" className="size-4" />
-              {enviando ? "Guardando envío…" : reporte.firmaJefe ? (enLinea ? "Enviar a validación" : "Guardar envío en cola") : "Firmar y enviar"}
+              {enviando ? "Guardando…" : esSupervisor ? "Entregar al Jefe de Obra" : firmaPropia ? (enLinea ? "Enviar a validación" : "Guardar envío en cola") : "Firmar y enviar"}
             </Button>
             {!enLinea && <AlertaTexto>↻ Pendiente — sin conexión. El reporte se guardará en la cola local y se enviará al reconectar.</AlertaTexto>}
             <p className="text-xs text-muted-foreground">
-              Hora límite de envío {config.horaLimiteEnvio}. El Líder del Proyecto revisa el reporte antes de que el avance entre en la Curva S.
+              {esSupervisor ? "El Jefe de Obra revisará y firmará el reporte para enviarlo al Líder del Proyecto." : `Hora límite de envío ${config.horaLimiteEnvio}. El Líder del Proyecto revisa el reporte antes de que el avance entre en la Curva S.`}
             </p>
           </Tarjeta>
+          {enRevisionJefe && <Tarjeta className="space-y-3">
+            <Label htmlFor="motivo-devolucion-jefe">Correcciones para el Supervisor</Label>
+            <Textarea id="motivo-devolucion-jefe" placeholder="Indica qué información debe completar o corregir" value={notaDevolucion} onChange={(event) => setNotaDevolucion(event.target.value)} disabled={enviando} />
+            <Button type="button" variant="outline" className="tap" disabled={enviando || !notaDevolucion.trim()} onClick={() => void moverRevision("devolver")}>Devolver al Supervisor</Button>
+          </Tarjeta>}
         </div>
       )}
 

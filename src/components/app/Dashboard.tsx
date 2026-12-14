@@ -18,7 +18,8 @@ import * as repo from "@/lib/pwa/repository";
 import { construirCurvaS, type CurvaRes } from "@/lib/pwa/domain/curvaS";
 import { calcularAlertas } from "@/lib/pwa/domain/alertas";
 import { costoPorPartida, totalSinIGV } from "@/lib/pwa/domain/costos";
-import { puedeVerExpediente, rutaPermitida } from "@/lib/pwa/domain/permisos";
+import { opcionesReporte, puedeVerExpediente, puedeVerReporte, rutaPermitida } from "@/lib/pwa/domain/permisos";
+import { pendientesDe, type Pendiente } from "@/lib/pwa/domain/pendientes";
 import { fmtPct, fmtNum, fmtUSD, fmtFecha, fmtFechaHora, ahoraHHMM, hhmmAHoras } from "@/lib/pwa/format";
 import {
   ETIQUETA_ESTADO_EXP,
@@ -86,6 +87,7 @@ interface DatosPanel {
   reportesActivo: ReporteDiario[];
   corporativo: FilaCorporativa[];
   alertas: Alerta[];
+  pendientesHoy: Pendiente[];
   diasSinAccidentes: number | null;
   fechaUltimoAccidente: string | null;
   tareos: Tareo[];
@@ -179,6 +181,36 @@ function FilaObra({ fila, umbralPp }: { fila: FilaCorporativa; umbralPp: number 
   );
 }
 
+function PendientesHoy({ pendientes, hoy }: { pendientes: Pendiente[]; hoy: string }) {
+  return (
+    <section aria-labelledby="pendientes-hoy-titulo">
+      <Tarjeta className="border-l-4 border-l-primary">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+          <h2 id="pendientes-hoy-titulo" className="text-lg font-semibold tracking-tight">Lo que te toca hoy</h2>
+          <time dateTime={hoy} className="text-xs text-muted-foreground tnum">{fmtFecha(hoy)}</time>
+        </div>
+        {pendientes.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">No tienes acciones pendientes para hoy.</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {pendientes.map((pendiente, indice) => (
+              <li key={pendiente.id} className="flex items-center justify-between gap-3 py-2.5 last:pb-0">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold">{pendiente.titulo}</p>
+                  <p className="text-xs text-muted-foreground">{pendiente.detalle}</p>
+                </div>
+                <Button asChild variant={indice === 0 ? "default" : "outline"} size="sm" className="tap shrink-0">
+                  <a href={pendiente.hash} aria-label={`${pendiente.accion}: ${pendiente.titulo}`}>{pendiente.accion}</a>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Tarjeta>
+    </section>
+  );
+}
+
 /* =================== Dashboard =================== */
 
 export default function Dashboard() {
@@ -251,6 +283,7 @@ export default function Dashboard() {
 
         setDatos({
           visibles, activo, lb, reportesActivo, corporativo, alertas,
+          pendientesHoy: pendientesDe({ usuario: sesion, hoy, expedientes: visibles, reportes, tareos, pedidos, ordenes, ncs }),
           diasSinAccidentes, fechaUltimoAccidente, tareos,
           usuariosActivos: usuarios.filter((u) => u.activo).length,
           ultimaSync, partidasNivel2, recursos,
@@ -389,15 +422,14 @@ export default function Dashboard() {
 
   /* ---------- bloque «Hoy» (campo) ---------- */
 
-  const reportesHoy = delExp.filter((r) => r.fecha === hoy);
+  const reportesHoy = delExp.filter((r) => r.fecha === hoy && puedeVerReporte(sesion, r) && r.estado !== "rectificado");
   const miFrente = sesion.rol === "supervisor_frente" ? sesion.frente : undefined;
-  const delMiFrente = miFrente ? reportesHoy.filter((r) => r.frente === miFrente) : reportesHoy;
-  const miBorradorHoy = delMiFrente.find((r) => r.estado === "borrador");
-  const miDevuelto = delMiFrente.find((r) => r.estado === "devuelto");
-  const enviadoHoy = delMiFrente.some((r) => r.estado !== "borrador");
-  const reporteHoy = [...delMiFrente].sort((a, b) => b.numero - a.numero)[0];
-  const hrefReporte = miDevuelto ? `#/reporte/${miDevuelto.id}` : miBorradorHoy ? `#/reporte/${miBorradorHoy.id}` : "#/reporte/nuevo";
-  const textoBoton = miDevuelto ? "Subsanar devuelto" : miBorradorHoy ? "Continuar borrador" : "Ir al reporte";
+  const frentesAsignados = opcionesReporte(sesion, [activo]);
+  const enviadoHoy = frentesAsignados.length > 0 && frentesAsignados.every(({ frente }) =>
+    reportesHoy.some((r) => r.frente === frente && (r.estado === "enviado" || r.estado === "validado")) &&
+    !reportesHoy.some((r) => r.frente === frente && r.estado === "devuelto")
+  );
+  const reporteHoy = [...reportesHoy].sort((a, b) => b.numero - a.numero)[0];
 
   const tareosHoy = tareos.filter((t) => t.expedienteId === activo.id && t.fecha === hoy);
   const registrosHoy = tareosHoy.flatMap((t) => t.registros);
@@ -416,7 +448,7 @@ export default function Dashboard() {
   const ahora = ahoraHHMM();
   const difMin = Math.round((hhmmAHoras(config.horaLimiteEnvio) - hhmmAHoras(ahora)) * 60);
   const avisoHora = enviadoHoy
-    ? "Enviado dentro del plazo"
+    ? "Todos los frentes reportados"
     : difMin > 60
       ? `Faltan ${difMin} min para el envío`
       : difMin > 0
@@ -461,6 +493,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {(esCampo || sesion.rol === "lider_proyecto") && <PendientesHoy pendientes={datos.pendientesHoy} hoy={hoy} />}
       {/* A) rótulo de la obra, como en un plano */}
       <Cajetin
         obra={activo.nombre}
@@ -723,13 +756,8 @@ export default function Dashboard() {
       {/* E) bloque «Hoy» (roles de campo) */}
       {esCampo && (
         <Bloque
-          titulo={`Hoy · ${fmtFecha(hoy)}`}
+          titulo="Hoy en obra"
           desc={`Hora límite de envío: ${config.horaLimiteEnvio}${miFrente ? ` · tu frente: ${miFrente === "civil" ? "Civil y montaje" : "Electromecánico"}` : ""}`}
-          accion={puedeVerReportes ? (
-            <Button asChild size="sm" className="tap">
-              <a href={hrefReporte}>{textoBoton}</a>
-            </Button>
-          ) : undefined}
         >
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             <div className="kpi kpi-lavanda text-center">

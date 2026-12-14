@@ -62,7 +62,9 @@
     "metrado": 8,
     "precioUnit": 58.74,
     "peso": 0.0537,
-    "precioRef": 469.94
+    "precioRef": 469.94,
+    "diaInicio": 1,
+    "diaFin": 4
    },
    {
     "id": "w-1.2",
@@ -73,7 +75,9 @@
     "metrado": 8,
     "precioUnit": 354.2,
     "peso": 0.3238,
-    "precioRef": 2833.62
+    "precioRef": 2833.62,
+    "diaInicio": 2,
+    "diaFin": 6
    },
    {
     "id": "w-1.3",
@@ -84,7 +88,9 @@
     "metrado": 8,
     "precioUnit": 58.09,
     "peso": 0.0531,
-    "precioRef": 464.69
+    "precioRef": 464.69,
+    "diaInicio": 4,
+    "diaFin": 8
    },
    {
     "id": "w-1.4",
@@ -95,7 +101,9 @@
     "metrado": 8,
     "precioUnit": 622.75,
     "peso": 0.5693,
-    "precioRef": 4982.02
+    "precioRef": 4982.02,
+    "diaInicio": 6,
+    "diaFin": 10
    },
    {
     "id": "w-2.1",
@@ -106,7 +114,9 @@
     "metrado": 1,
     "precioUnit": 3619.14,
     "peso": 0.3442,
-    "precioRef": 3619.14
+    "precioRef": 3619.14,
+    "diaInicio": 9,
+    "diaFin": 20
    },
    {
     "id": "w-2.2",
@@ -117,7 +127,9 @@
     "metrado": 1,
     "precioUnit": 765.47,
     "peso": 0.0728,
-    "precioRef": 765.47
+    "precioRef": 765.47,
+    "diaInicio": 9,
+    "diaFin": 13
    },
    {
     "id": "w-2.3",
@@ -128,7 +140,9 @@
     "metrado": 1,
     "precioUnit": 272.33,
     "peso": 0.0259,
-    "precioRef": 272.33
+    "precioRef": 272.33,
+    "diaInicio": 11,
+    "diaFin": 15
    },
    {
     "id": "w-2.4",
@@ -139,7 +153,9 @@
     "metrado": 1,
     "precioUnit": 149.31,
     "peso": 0.0142,
-    "precioRef": 149.31
+    "precioRef": 149.31,
+    "diaInicio": 13,
+    "diaFin": 17
    },
    {
     "id": "w-2.5",
@@ -150,7 +166,9 @@
     "metrado": 1,
     "precioUnit": 646.65,
     "peso": 0.0615,
-    "precioRef": 646.65
+    "precioRef": 646.65,
+    "diaInicio": 16,
+    "diaFin": 20
    },
    {
     "id": "w-2.6",
@@ -161,7 +179,9 @@
     "metrado": 1,
     "precioUnit": 5061.75,
     "peso": 0.4814,
-    "precioRef": 5061.75
+    "precioRef": 5061.75,
+    "diaInicio": 17,
+    "diaFin": 21
    },
    {
     "id": "w-3.1",
@@ -172,7 +192,9 @@
     "metrado": 6,
     "precioUnit": 253.99,
     "peso": 0.1594,
-    "precioRef": 1523.95
+    "precioRef": 1523.95,
+    "diaInicio": 1,
+    "diaFin": 6
    },
    {
     "id": "w-3.2",
@@ -183,7 +205,9 @@
     "metrado": 6,
     "precioUnit": 680.87,
     "peso": 0.4273,
-    "precioRef": 4085.22
+    "precioRef": 4085.22,
+    "diaInicio": 4,
+    "diaFin": 10
    },
    {
     "id": "w-3.3",
@@ -194,7 +218,9 @@
     "metrado": 1,
     "precioUnit": 1516.3,
     "peso": 0.1586,
-    "precioRef": 1516.3
+    "precioRef": 1516.3,
+    "diaInicio": 8,
+    "diaFin": 13
    },
    {
     "id": "w-3.4",
@@ -205,7 +231,9 @@
     "metrado": 1,
     "precioUnit": 708.44,
     "peso": 0.0741,
-    "precioRef": 708.44
+    "precioRef": 708.44,
+    "diaInicio": 12,
+    "diaFin": 15
    },
    {
     "id": "w-3.5",
@@ -216,7 +244,9 @@
     "metrado": 1,
     "precioUnit": 429.27,
     "peso": 0.0449,
-    "precioRef": 429.27
+    "precioRef": 429.27,
+    "diaInicio": 15,
+    "diaFin": 17
    },
    {
     "id": "w-3.6",
@@ -227,7 +257,9 @@
     "metrado": 1,
     "precioUnit": 240.93,
     "peso": 0.0252,
-    "precioRef": 240.93
+    "precioRef": 240.93,
+    "diaInicio": 17,
+    "diaFin": 18
    },
    {
     "id": "w-3.7",
@@ -238,7 +270,9 @@
     "metrado": 1,
     "precioUnit": 1057.4,
     "peso": 0.1106,
-    "precioRef": 1057.4
+    "precioRef": 1057.4,
+    "diaInicio": 18,
+    "diaFin": 19
    },
    {
     "id": "w-4.1",
@@ -249,7 +283,9 @@
     "metrado": 6,
     "precioUnit": 594.95,
     "peso": 0.4341,
-    "precioRef": 3569.71
+    "precioRef": 3569.71,
+    "diaInicio": 12,
+    "diaFin": 18
    },
    {
     "id": "w-4.2",
@@ -260,7 +296,9 @@
     "metrado": 1,
     "precioUnit": 4653.54,
     "peso": 0.5659,
-    "precioRef": 4653.54
+    "precioRef": 4653.54,
+    "diaInicio": 14,
+    "diaFin": 20
    },
    {
     "id": "w-5.1",
@@ -271,7 +309,9 @@
     "metrado": 1,
     "precioUnit": 1350.33,
     "peso": 0.7657,
-    "precioRef": 1350.33
+    "precioRef": 1350.33,
+    "diaInicio": 20,
+    "diaFin": 23
    },
    {
     "id": "w-5.2",
@@ -282,7 +322,9 @@
     "metrado": 2,
     "precioUnit": 159.25,
     "peso": 0.1806,
-    "precioRef": 318.49
+    "precioRef": 318.49,
+    "diaInicio": 21,
+    "diaFin": 24
    },
    {
     "id": "w-5.3",
@@ -293,7 +335,9 @@
     "metrado": 2,
     "precioUnit": 47.26,
     "peso": 0.0536,
-    "precioRef": 94.52
+    "precioRef": 94.52,
+    "diaInicio": 21,
+    "diaFin": 24
    },
    {
     "id": "w-6.1",
@@ -304,7 +348,9 @@
     "metrado": 1,
     "precioUnit": 289.36,
     "peso": 1,
-    "precioRef": 289.36
+    "precioRef": 289.36,
+    "diaInicio": 23,
+    "diaFin": 25
    }
   ],
   "programado": [

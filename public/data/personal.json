@@ -1,7 +1,7 @@
 [
  {
   "id": "t-001",
-  "nombre": "Carlos Ramírez Quispe",
+  "nombre": "Personal demo 01",
   "categoria": "Operario civil",
   "cuadrilla": "c-civil-1",
   "activo": true,
@@ -9,7 +9,7 @@
  },
  {
   "id": "t-002",
-  "nombre": "Pedro Condori Mamani",
+  "nombre": "Personal demo 02",
   "categoria": "Oficial civil",
   "cuadrilla": "c-civil-1",
   "activo": true,
@@ -17,7 +17,7 @@
  },
  {
   "id": "t-003",
-  "nombre": "Juan Huanca Ttito",
+  "nombre": "Personal demo 03",
   "categoria": "Oficial civil",
   "cuadrilla": "c-civil-1",
   "activo": true,
@@ -25,7 +25,7 @@
  },
  {
   "id": "t-004",
-  "nombre": "Marco Quispe Mamani",
+  "nombre": "Personal demo 04",
   "categoria": "Ayudante",
   "cuadrilla": "c-civil-1",
   "activo": true,
@@ -33,7 +33,7 @@
  },
  {
   "id": "t-005",
-  "nombre": "Diego Flores Ramos",
+  "nombre": "Personal demo 05",
   "categoria": "Ayudante",
   "cuadrilla": "c-civil-1",
   "activo": true,
@@ -41,7 +41,7 @@
  },
  {
   "id": "t-006",
-  "nombre": "Jorge Ccama Pati",
+  "nombre": "Personal demo 06",
   "categoria": "Operario andamiero",
   "cuadrilla": "c-civil-1",
   "activo": true,
@@ -49,7 +49,7 @@
  },
  {
   "id": "t-007",
-  "nombre": "Luis Cusí Paredes",
+  "nombre": "Personal demo 07",
   "categoria": "Oficial montajista",
   "cuadrilla": "c-civil-1",
   "activo": true,
@@ -57,7 +57,7 @@
  },
  {
   "id": "t-008",
-  "nombre": "Luis Huamán Salvatierra",
+  "nombre": "Personal demo 08",
   "categoria": "Operario electricista",
   "cuadrilla": "c-eme-1",
   "activo": true,
@@ -65,7 +65,7 @@
  },
  {
   "id": "t-009",
-  "nombre": "Ricardo Sulla Chávez",
+  "nombre": "Personal demo 09",
   "categoria": "Oficial electricista",
   "cuadrilla": "c-eme-1",
   "activo": true,
@@ -73,7 +73,7 @@
  },
  {
   "id": "t-010",
-  "nombre": "Óscar Mendoza Ccahuana",
+  "nombre": "Personal demo 10",
   "categoria": "Operario soldador",
   "cuadrilla": "c-eme-1",
   "activo": true,
@@ -81,7 +81,7 @@
  },
  {
   "id": "t-011",
-  "nombre": "Iván Ttito Condori",
+  "nombre": "Personal demo 11",
   "categoria": "Ayudante",
   "cuadrilla": "c-eme-1",
   "activo": true,
@@ -89,7 +89,7 @@
  },
  {
   "id": "t-012",
-  "nombre": "Raúl Puma Achahui",
+  "nombre": "Personal demo 12",
   "categoria": "Oficial montajista",
   "cuadrilla": "c-eme-1",
   "activo": true,
@@ -97,7 +97,7 @@
  },
  {
   "id": "t-013",
-  "nombre": "Édgar Villca Rojas",
+  "nombre": "Personal demo 13",
   "categoria": "Operario andamiero",
   "cuadrilla": "c-eme-1",
   "activo": true,
@@ -105,7 +105,7 @@
  },
  {
   "id": "t-014",
-  "nombre": "Samuel Ríos Apaza",
+  "nombre": "Personal demo 14",
   "categoria": "Ayudante",
   "cuadrilla": "c-eme-1",
   "activo": true,

@@ -106,11 +106,11 @@ export const RUTAS_POR_ROL: Record<Rol, string[]> = {
   /* gestiona usuarios y parámetros; no opera obras */
   administrador: ["panel", "usuarios", "config", "indicadores", "bitacora", "organigrama", "alertas", "outbox", "acerca"],
   /* consulta todo lo de las obras, sin escribir */
-  gerencia: ["panel", "expedientes", "expediente", "reportes", "reporte", "curva-s", "costos", "recursos", "actas", "indicadores", "organigrama", "alertas", "outbox", "acerca"],
-  lider_proyecto: ["panel", "expedientes", "expediente", "reportes", "reporte", "validar", "tareo", "equipos", "materiales", "ordenes", "nc", "hse", "curva-s", "costos", "recursos", "actas", "indicadores", "bitacora", "organigrama", "alertas", "outbox", "acerca"],
-  jefe_obra: ["panel", "expedientes", "expediente", "reportes", "reporte", "tareo", "equipos", "materiales", "ordenes", "nc", "hse", "curva-s", "recursos", "organigrama", "alertas", "outbox", "acerca"],
-  supervisor_frente: ["panel", "reportes", "reporte", "tareo", "equipos", "materiales", "hse", "curva-s", "organigrama", "alertas", "outbox", "acerca"],
-  cliente: ["panel", "cliente", "reporte", "curva-s", "alertas", "outbox", "acerca"],
+  gerencia: ["panel", "control", "informe", "expedientes", "expediente", "reportes", "reporte", "curva-s", "costos", "recursos", "actas", "indicadores", "organigrama", "alertas", "outbox", "acerca"],
+  lider_proyecto: ["panel", "control", "informe", "expedientes", "expediente", "reportes", "reporte", "validar", "tareo", "equipos", "materiales", "ordenes", "nc", "hse", "curva-s", "costos", "recursos", "actas", "indicadores", "bitacora", "organigrama", "alertas", "outbox", "acerca"],
+  jefe_obra: ["panel", "control", "informe", "expedientes", "expediente", "reportes", "reporte", "tareo", "equipos", "materiales", "ordenes", "nc", "hse", "curva-s", "recursos", "organigrama", "alertas", "outbox", "acerca"],
+  supervisor_frente: ["panel", "control", "reportes", "reporte", "tareo", "equipos", "materiales", "hse", "curva-s", "organigrama", "alertas", "outbox", "acerca"],
+  cliente: ["panel", "informe", "cliente", "reporte", "curva-s", "alertas", "outbox", "acerca"],
 };
 
 export function rutaPermitida(rol: Rol, seccion: string): boolean {

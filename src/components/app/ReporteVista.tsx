@@ -14,6 +14,7 @@ import * as repo from "@/lib/pwa/repository";
 import { esCopiaPendiente, reportesVigentes } from "@/lib/pwa/domain/rectificacion";
 import { descargar, fmtFecha, fmtNum, fmtPct, hoyISO } from "@/lib/pwa/format";
 import { AlertaTexto, EstadoChip, SyncChip, Tarjeta, FilaDato } from "./bits";
+import { esperaRevisionJefe } from "@/lib/pwa/domain/revision";
 import AsistenteIA from "./AsistenteIA";
 import FirmaCanvas from "./FirmaCanvas";
 import { Button } from "@/components/ui/button";
@@ -170,11 +171,14 @@ export function ReporteVista({ reporte }: { reporte: ReporteDiario }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-[var(--heading-ink)]">Reporte diario de avance — N.º {reporte.numero}</h1>
           <div className="flex gap-2 items-center">
-            <EstadoChip estado={reporte.estado} />
+            {esperaRevisionJefe(reporte) ? <span className="rounded-full bg-warning/15 px-3 py-1 text-xs font-semibold text-foreground">Revisión del Jefe</span> : <EstadoChip estado={reporte.estado} />}
             <SyncChip syncEstado={reporte.syncEstado} />
           </div>
         </div>
 
+        {sesion.rol === "supervisor_frente" && esperaRevisionJefe(reporte) && (
+          <AlertaTexto>El Jefe de Obra tiene el reporte en revisión. Si te pide correcciones, podrás editarlo de nuevo.</AlertaTexto>
+        )}
         <div className="flex flex-wrap gap-2">
           {sesion.rol !== "cliente" && <div className="flex rounded-full border border-stone-divider bg-card overflow-hidden p-1 gap-1 shadow-relate-sm" role="group" aria-label="Versión del reporte">
             <button className={`px-3 py-2 text-sm tap rounded-full ${version === "cliente" ? "bg-royal-signal text-white font-semibold" : "text-muted-foreground hover:bg-secondary"}`} onClick={() => setVersion("cliente")}>Versión Cliente</button>

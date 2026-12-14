@@ -8,6 +8,7 @@ import * as idb from "./db";
 import { registrarEvento } from "./telemetry";
 import { crearCopiaRectificacion, esCopiaPendiente } from "./domain/rectificacion";
 import { puedeEscribir, puedeEscribirFrente } from "./domain/permisos";
+import { esBorradorEditable, esperaRevisionJefe, puedeEditarReporte } from "./domain/revision";
 import type {
   Acta, BitacoraEntrada, Componente, ConfigApp, Cuadrilla, Expediente, IncidenteHSE, LineaBase, NoConformidad,
   OrdenTrabajo, OutboxOp, ParteEquipo, PedidoMaterial, Recurso, ReporteDiario, SolicitudCambio, Tareo,
@@ -28,6 +29,7 @@ const ARCHIVOS = [
  * siempre estén vigentes.
  */
 const VERSION_SEMILLA = 5;
+const SEMILLA_CRONOGRAMA = "semilla:cronograma-partidas:v1";
 
 /* ================= semilla ================= */
 
@@ -48,7 +50,7 @@ function blobGris(titulo: string): Blob {
 
 export async function sembrar(force = false): Promise<void> {
   if (!force && (await estaSembrado())) {
-    await repararUsuariosDemo();
+    await Promise.all([repararUsuariosDemo(), completarCronogramaDemo()]);
     return;
   }
   for (const nombre of ARCHIVOS) {
@@ -69,7 +71,33 @@ export async function sembrar(force = false): Promise<void> {
     }
   }
   await limpiarUsuariosInvalidos();
+  await idb.kvSet(SEMILLA_CRONOGRAMA, true);
   await idb.kvSet("sembrado", VERSION_SEMILLA);
+}
+
+async function completarCronogramaDemo(): Promise<void> {
+  try {
+    if (await idb.kvGet<boolean>(SEMILLA_CRONOGRAMA)) return;
+    const res = await fetch("/data/lineasBase.json", { cache: "no-cache" });
+    if (!res.ok) return;
+    const semilla = (await res.json()) as LineaBase[];
+    if (!Array.isArray(semilla) || !semilla.some((lb) => lb.partidas.some((p) => p.diaInicio && p.diaFin))) return;
+    for (const datos of semilla) {
+      const local = await idb.porId<LineaBase>("lineasBase", datos.id);
+      if (!local || local.version !== datos.version || local.expedienteId !== datos.expedienteId) continue;
+      const fechas = new Map(datos.partidas.map((p) => [p.id, p]));
+      const partidas = local.partidas.map((p) => {
+        const origen = fechas.get(p.id);
+        if (p.diaInicio !== undefined || p.diaFin !== undefined ||
+          !origen?.diaInicio || !origen.diaFin || origen.codigo !== p.codigo) return p;
+        return { ...p, diaInicio: origen.diaInicio, diaFin: origen.diaFin };
+      });
+      if (partidas.some((p, i) => p !== local.partidas[i])) await idb.guardar("lineasBase", { ...local, partidas });
+    }
+    await idb.kvSet(SEMILLA_CRONOGRAMA, true);
+  } catch {
+    /* Se reintenta al abrir la demo con conexión. */
+  }
 }
 
 /**
@@ -251,8 +279,16 @@ export async function getCronograma(expedienteId: string): Promise<CronogramaDia
 }
 
 /** Guarda un borrador directamente (sin outbox): el autoguardado no sincroniza. */
-export async function guardarBorrador(r: ReporteDiario): Promise<void> {
-  await idb.guardar("reportes", { ...r, syncEstado: "synced", actualizadoEn: new Date().toISOString() });
+export async function guardarBorrador(r: ReporteDiario, usuario: Usuario): Promise<void> {
+  await conBloqueoReporte(r.id, async () => {
+    const previo = await exigirBorradorAsignado(r, usuario);
+    if (r.estado !== (previo?.estado ?? "borrador")) throw new Error("El estado del reporte cambió. Vuelve a abrirlo.");
+    await idb.guardar("reportes", {
+      ...r, autorId: previo?.autorId ?? r.autorId ?? usuario.id,
+      revisionJefe: previo?.revisionJefe, notaJefe: previo?.notaJefe,
+      syncEstado: previo?.syncEstado ?? "synced", actualizadoEn: new Date().toISOString(),
+    });
+  });
 }
 export async function guardarBorradorTareo(t: Tareo, usuario: Usuario): Promise<void> {
   await exigirCuadrillaAsignada(t, usuario);
@@ -536,18 +572,70 @@ export async function asignarEquipo(
   return nuevo;
 }
 
-/** Reportes: valida propiedad antes de escribir (regla de integridad §I). */
-export async function guardarReporte(
-  r: ReporteDiario, usuario: Usuario, detalle: string
-): Promise<ReporteDiario> {
+/** Serializa las transiciones con el autoguardado, incluso entre pestañas. */
+async function conBloqueoReporte<T>(id: string, guardar: () => Promise<T>): Promise<T> {
+  if (typeof navigator !== "undefined" && navigator.locks) {
+    return await navigator.locks.request(`lce-reporte-${id}`, guardar);
+  }
+  return guardar();
+}
+
+async function exigirBorradorAsignado(r: ReporteDiario, usuario: Usuario): Promise<ReporteDiario | undefined> {
   const exp = await idb.porId<Expediente>("expedientes", r.expedienteId);
   if (!exp) throw new Error("Expediente no encontrado");
   if (!puedeEscribirFrente(usuario, exp, r.frente)) {
     await registrarBitacora(usuario, "reportes", r.id, "permiso", `Escritura rechazada: sin asignación en ${exp.codigo}`);
     throw new Error("Sin permiso para escribir en este expediente");
   }
-  const nuevo = { ...r, autorId: r.autorId ?? usuario.id };
-  return guardarConOutbox("reportes", nuevo, usuario, detalle);
+  const previo = await idb.porId<ReporteDiario>("reportes", r.id);
+  if (previo && (previo.expedienteId !== r.expedienteId || previo.frente !== r.frente)) {
+    throw new Error("Sin permiso para cambiar la obra o el frente del reporte");
+  }
+  if (previo && !esBorradorEditable(previo)) throw new Error("El reporte ya fue enviado. Vuelve a abrirlo.");
+  if (previo && !puedeEditarReporte(usuario, exp, previo)) throw new Error("El reporte está en revisión del Jefe de Obra");
+  if (previo && previo.versionLocal !== r.versionLocal) throw new Error("El reporte cambió durante la revisión. Vuelve a abrirlo.");
+  return previo;
+}
+
+export async function entregarReporteAlJefe(r: ReporteDiario, usuario: Usuario): Promise<ReporteDiario> {
+  if (usuario.rol !== "supervisor_frente") throw new Error("Solo el Supervisor puede entregar el reporte al Jefe de Obra");
+  return conBloqueoReporte(r.id, async () => {
+    const previo = await exigirBorradorAsignado(r, usuario);
+    const entregado: ReporteDiario = {
+      ...r, estado: previo?.estado ?? "borrador", autorId: previo?.autorId ?? r.autorId ?? usuario.id,
+      revisionJefe: { por: usuario.id, en: new Date().toISOString() }, notaJefe: undefined, firmaJefe: null,
+    };
+    return guardarConOutbox("reportes", entregado, usuario, `Reporte N.º ${r.numero} (${r.frente}) entregado al Jefe de Obra`, "editar");
+  });
+}
+
+export async function devolverReporteAlSupervisor(r: ReporteDiario, comentario: string, usuario: Usuario): Promise<ReporteDiario> {
+  if (usuario.rol !== "jefe_obra") throw new Error("Sin permiso: solo el Jefe de Obra puede devolver el reporte al Supervisor");
+  const notaJefe = comentario.trim();
+  if (!notaJefe) throw new Error("Indica qué debe corregir el Supervisor");
+  return conBloqueoReporte(r.id, async () => {
+    const previo = await exigirBorradorAsignado(r, usuario);
+    if (!previo || !esperaRevisionJefe(previo)) throw new Error("El reporte no está en revisión del Jefe de Obra");
+    const devuelto: ReporteDiario = {
+      ...r, estado: previo.estado, autorId: previo.autorId ?? r.autorId,
+      revisionJefe: null, notaJefe, firmaJefe: null,
+    };
+    return guardarConOutbox("reportes", devuelto, usuario, `Reporte N.º ${r.numero} devuelto al Supervisor: ${notaJefe}`, "editar");
+  });
+}
+
+/** Envía el reporte firmado por el Jefe a la bandeja del Líder. */
+export async function guardarReporte(r: ReporteDiario, usuario: Usuario, detalle: string): Promise<ReporteDiario> {
+  if (usuario.rol === "supervisor_frente") throw new Error("El Supervisor debe entregar al Jefe de Obra para la revisión");
+  return conBloqueoReporte(r.id, async () => {
+    const previo = await exigirBorradorAsignado(r, usuario);
+    if (r.estado !== "enviado") throw new Error("Para editar el reporte usa Guardar borrador");
+    if (previo && esperaRevisionJefe(previo) && (r.firmaJefe?.por !== usuario.id || r.firmaJefe.rol !== "jefe_obra")) {
+      throw new Error("Se requiere la firma del Jefe de Obra");
+    }
+    const nuevo = { ...r, autorId: previo?.autorId ?? r.autorId ?? usuario.id, revisionJefe: null, notaJefe: undefined };
+    return guardarConOutbox("reportes", nuevo, usuario, detalle);
+  });
 }
 
 async function exigirCuadrillaAsignada(t: Tareo, usuario: Usuario): Promise<void> {
@@ -580,6 +668,8 @@ async function exigirLiderDe(usuario: { id: string; rol?: string }, expedienteId
 
 export async function validarReporte(r: ReporteDiario, usuario: { id: string; rol?: string }): Promise<void> {
   await exigirLiderDe(usuario, r.expedienteId);
+  const actual = await getReporte(r.id);
+  if (actual && esperaRevisionJefe(actual)) throw new Error("El reporte sigue pendiente de revisión por el Jefe de Obra");
   const validado: ReporteDiario = {
     ...r,
     estado: "validado",
@@ -596,6 +686,8 @@ export async function validarReporte(r: ReporteDiario, usuario: { id: string; ro
 
 export async function devolverReporte(r: ReporteDiario, comentario: string, usuario: { id: string; rol?: string }): Promise<void> {
   await exigirLiderDe(usuario, r.expedienteId);
+  const actual = await getReporte(r.id);
+  if (actual && esperaRevisionJefe(actual)) throw new Error("El reporte sigue pendiente de revisión por el Jefe de Obra");
   await guardarConOutbox("reportes", { ...r, estado: "devuelto", observaciones: comentario }, usuario, `Reporte N.º ${r.numero} devuelto con observaciones: ${comentario}`, "editar");
 }
 
