@@ -1,0 +1,102 @@
+[
+ {
+  "id": "a-1",
+  "fecha": "2026-11-13T10:00:00-05:00",
+  "usuarioId": "u-lider1",
+  "rol": "lider_proyecto",
+  "entidad": "expedientes",
+  "entidadId": "exp-001",
+  "accion": "crear",
+  "detalle": "Expediente EXP-2026-001 creado con plan económico y programación"
+ },
+ {
+  "id": "a-2",
+  "fecha": "2026-11-19T08:00:00-05:00",
+  "usuarioId": "u-lider1",
+  "rol": "lider_proyecto",
+  "entidad": "expedientes",
+  "entidadId": "exp-001",
+  "accion": "asignar",
+  "detalle": "Asignado equipo: Jefe de Obra Max Gallegos Quilla y supervisores de frentes civil y electromecánico — Línea Base v1 congelada"
+ },
+ {
+  "id": "a-3",
+  "fecha": "2026-11-24T09:30:00-05:00",
+  "usuarioId": "u-020",
+  "rol": "jefe_obra",
+  "entidad": "expedientes",
+  "entidadId": "exp-001",
+  "accion": "aprobar",
+  "detalle": "Detalle de la obra completado — expediente pasa a EN_EJECUCION"
+ },
+ {
+  "id": "a-4",
+  "fecha": "2026-11-27T09:00:00-05:00",
+  "usuarioId": "u-lider1",
+  "rol": "lider_proyecto",
+  "entidad": "reportes",
+  "entidadId": "rd-exp-001-01-civi",
+  "accion": "validar",
+  "detalle": "Reporte día 1 (civil) validado — Curva S recalculada"
+ },
+ {
+  "id": "a-5",
+  "fecha": "2026-12-07T09:10:00-05:00",
+  "usuarioId": "u-lider1",
+  "rol": "lider_proyecto",
+  "entidad": "reportes",
+  "entidadId": "rd-exp-001-11-civi",
+  "accion": "rechazar",
+  "detalle": "Reporte día 11 (civil) devuelto con observaciones: falta personal del turno de apoyo"
+ },
+ {
+  "id": "a-6",
+  "fecha": "2026-12-05T16:40:00-05:00",
+  "usuarioId": "u-020",
+  "rol": "jefe_obra",
+  "entidad": "solicitudesCambio",
+  "entidadId": "sc-001",
+  "accion": "crear",
+  "detalle": "Solicitud de cambio: metrado de concreto 8 → 9 und (zapata adicional Z5)"
+ },
+ {
+  "id": "a-7",
+  "fecha": "2026-12-13T07:05:00-05:00",
+  "usuarioId": "u-020",
+  "rol": "jefe_obra",
+  "entidad": "sesion",
+  "entidadId": "u-020",
+  "accion": "login",
+  "detalle": "Inicio de sesión (dispositivo de campo)"
+ },
+ {
+  "id": "a-8",
+  "fecha": "2026-12-03T12:20:00-05:00",
+  "usuarioId": "u-lider1",
+  "rol": "lider_proyecto",
+  "entidad": "expedientes",
+  "entidadId": "exp-002",
+  "accion": "crear",
+  "detalle": "Expediente EXP-2026-002 creado — pendiente de asignar Jefe de Obra"
+ },
+ {
+  "id": "a-9",
+  "fecha": "2026-12-08T11:05:00-05:00",
+  "usuarioId": "u-lider2",
+  "rol": "lider_proyecto",
+  "entidad": "lineasBase",
+  "entidadId": "lb-exp-003-2",
+  "accion": "aprobar",
+  "detalle": "Línea base v2 de EXP-2026-003 emitida por SC aprobada (pozos P.T. 6 → 7 und) — el avance real ya registrado se conserva"
+ },
+ {
+  "id": "a-10",
+  "fecha": "2026-11-28T08:40:00-05:00",
+  "usuarioId": "u-lider2",
+  "rol": "lider_proyecto",
+  "entidad": "reportes",
+  "entidadId": "rd-exp-003-d02-eme",
+  "accion": "rechazar",
+  "detalle": "Reporte del día 2 devuelto con observaciones — subsanar y reenviar (SE-2)"
+ }
+]

@@ -1,0 +1,655 @@
+/*
+ * Capa de repositorio — única vía de lectura/escritura de datos.
+ * Toda escritura de negocio pasa por `guardarConOutbox` (estado pending + cola).
+ * Las escrituras de campo aplican la regla de propiedad `puedeEscribir` (§C).
+ * En producción este módulo se reemplaza por Supabase (Auth + RLS) sin tocar pantallas.
+ */
+import * as idb from "./db";
+import { registrarEvento } from "./telemetry";
+import { crearCopiaRectificacion, esCopiaPendiente } from "./domain/rectificacion";
+import { puedeEscribir, puedeEscribirFrente } from "./domain/permisos";
+import type {
+  Acta, BitacoraEntrada, Componente, ConfigApp, Cuadrilla, Expediente, IncidenteHSE, LineaBase, NoConformidad,
+  OrdenTrabajo, OutboxOp, ParteEquipo, PedidoMaterial, Recurso, ReporteDiario, SolicitudCambio, Tareo,
+  Trabajador, Usuario, Valorizacion, GrupoPartida, Partida, CronogramaDia, Conflicto,
+} from "./types";
+import { uuid } from "./format";
+
+const ARCHIVOS = [
+  "usuarios", "expedientes", "lineasBase", "componentes", "solicitudesCambio",
+  "personal", "cuadrillas", "recursos", "reportes", "tareo", "valorizaciones", "bitacora",
+  "equiposParte", "ordenes", "pedidos", "ncs", "incidentes", "actas",
+] as const;
+
+/*
+ * Versión de la semilla: si los datos guardados en IndexedDB provienen de una
+ * ejecución anterior (otra versión de la semilla), se re-siembra de forma
+ * automática para que las credenciales de prueba y los datos de aceptación
+ * siempre estén vigentes.
+ */
+const VERSION_SEMILLA = 5;
+
+/* ================= semilla ================= */
+
+export async function estaSembrado(): Promise<boolean> {
+  return (await idb.kvGet<number>("sembrado")) === VERSION_SEMILLA;
+}
+
+/** Imágenes grises de ejemplo para las evidencias de la semilla. */
+function blobGris(titulo: string): Blob {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480">
+  <rect width="640" height="480" fill="#d9d9d9"/>
+  <rect x="16" y="16" width="608" height="448" fill="none" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="320" y="230" font-family="system-ui" font-size="26" fill="#5c5c5c" text-anchor="middle">${titulo}</text>
+  <text x="320" y="270" font-family="system-ui" font-size="16" fill="#8a8a8a" text-anchor="middle">Evidencia de demostración (imagen en gris)</text>
+</svg>`;
+  return new Blob([svg], { type: "image/svg+xml" });
+}
+
+export async function sembrar(force = false): Promise<void> {
+  if (!force && (await estaSembrado())) {
+    await repararUsuariosDemo();
+    return;
+  }
+  for (const nombre of ARCHIVOS) {
+    const res = await fetch(`/data/${nombre}.json`);
+    if (!res.ok) throw new Error(`No se pudo cargar la semilla: ${nombre}`);
+    const data = (await res.json()) as { id: string }[];
+    if (Array.isArray(data)) {
+      await idb.guardarMuchos(nombre === "tareo" ? "tareos" : nombre, data.filter((x) => x && typeof x.id === "string" && x.id.length > 0));
+    }
+  }
+  const config = (await (await fetch("/data/config.json")).json()) as ConfigApp;
+  await idb.kvSet("config", config);
+
+  const reportes = await idb.todos<ReporteDiario>("reportes");
+  for (const r of reportes) {
+    for (const ev of r.evidencias ?? []) {
+      await idb.guardarBlob(ev.archivoId, blobGris(`Evidencia ${ev.archivoId.replace("blob-", "N.º ")}`));
+    }
+  }
+  await limpiarUsuariosInvalidos();
+  await idb.kvSet("sembrado", VERSION_SEMILLA);
+}
+
+/**
+ * Validador defensivo: un registro de usuario necesita las claves mínimas para
+ * autenticar y mostrarse. Protege contra datos corruptos heredados de
+ * iteraciones anteriores del prototipo (p. ej. registros sin `usuario`, causa
+ * del TypeError «reading 'toLowerCase'» en iniciarSesion).
+ */
+export function usuarioValido(u: unknown): u is Usuario {
+  const x = u as Usuario;
+  return (
+    !!x &&
+    typeof x.id === "string" && x.id.length > 0 &&
+    typeof x.usuario === "string" && x.usuario.length > 0 &&
+    typeof x.rol === "string" &&
+    typeof x.hash === "string" && x.hash.length > 0
+  );
+}
+
+/** Elimina de IndexedDB los registros de usuario corruptos. */
+async function limpiarUsuariosInvalidos(): Promise<void> {
+  try {
+    const lista = await idb.todos<Usuario>("usuarios");
+    for (const u of lista) {
+      if (!usuarioValido(u)) {
+        const id = (u as { id?: string }).id;
+        if (id) await idb.eliminar("usuarios", id);
+      }
+    }
+  } catch {
+    /* si falla la limpieza, la guardia defensiva de auth.ts evita el crash */
+  }
+}
+
+/**
+ * Completa usuarios faltantes y agrega el alcance de cliente a cuentas de
+ * demostración antiguas. Las asignaciones explícitas, incluso vacías, se conservan.
+ */
+async function repararUsuariosDemo(): Promise<void> {
+  await limpiarUsuariosInvalidos();
+  try {
+    const res = await fetch("/data/usuarios.json");
+    if (!res.ok) return;
+    const semilla = (await res.json()) as Usuario[];
+    if (!Array.isArray(semilla)) return;
+    for (const u of semilla) {
+      if (!u?.id) continue;
+      const existente = await idb.porId<Usuario>("usuarios", u.id);
+      if (!existente) await idb.guardar("usuarios", u);
+      else if (u.rol === "cliente" && existente.rol === "cliente" && existente.obrasCompartidasIds === undefined && u.obrasCompartidasIds) {
+        await idb.guardar("usuarios", { ...existente, obrasCompartidasIds: u.obrasCompartidasIds });
+      }
+    }
+  } catch {
+    /* sin conexión y sin caché: se mantiene lo que exista */
+  }
+}
+
+export async function reiniciarDatosDemo(): Promise<void> {
+  await idb.reiniciarTodo();
+  await sembrar(true);
+}
+
+/* ================= lecturas ================= */
+
+/**
+ * Normaliza un reporte leído de IndexedDB: garantiza que todos los campos anidados
+ * existan (borradores guardados por versiones anteriores del prototipo pueden
+ * carecer de claves, p. ej. evidencia sin `pie`), evitando inputs que pasan de
+ * controlados a no controlados (React #16) y lecturas inseguras en pantallas.
+ */
+function normalizarReporte(r: ReporteDiario): ReporteDiario {
+  return {
+    ...r,
+    clima: { condicion: r.clima?.condicion ?? "despejado", nota: r.clima?.nota ?? "" },
+    paralizaciones: r.paralizaciones ?? [],
+    avances: r.avances ?? [],
+    personal: r.personal ?? [],
+    recursos: { materiales: r.recursos?.materiales ?? [], equipos: r.recursos?.equipos ?? [] },
+    evidencias: (r.evidencias ?? []).map((ev) => ({ ...ev, pie: ev.pie ?? "" })),
+    seguridad: {
+      charla5min: r.seguridad?.charla5min ?? false,
+      incidentes: r.seguridad?.incidentes ?? 0,
+      observaciones: r.seguridad?.observaciones ?? "",
+      tiposTrabajo: r.seguridad?.tiposTrabajo ?? [],
+      checklists: (r.seguridad?.checklists ?? []).map((cl) => ({
+        tipo: cl.tipo,
+        items: (cl.items ?? []).map((i) => ({ ...i, respuesta: i.respuesta ?? null, nota: i.nota ?? "" })),
+      })),
+    },
+    firmaJefe: r.firmaJefe ?? null,
+    conformidadCliente: {
+      estado: r.conformidadCliente?.estado ?? "pendiente",
+      por: r.conformidadCliente?.por ?? null,
+      en: r.conformidadCliente?.en ?? null,
+      comentario: r.conformidadCliente?.comentario ?? "",
+      firmaId: r.conformidadCliente?.firmaId ?? null,
+      firmaPorNombre: r.conformidadCliente?.firmaPorNombre ?? null,
+      firmaHash: r.conformidadCliente?.firmaHash ?? null,
+    },
+    avanceDia: r.avanceDia ?? 0,
+    avanceAcumulado: r.avanceAcumulado ?? 0,
+  };
+}
+
+export const getUsuarios = async () => (await idb.todos<Usuario>("usuarios")).filter(usuarioValido);
+export const getExpedientes = () => idb.todos<Expediente>("expedientes");
+export const getLineasBase = () => idb.todos<LineaBase>("lineasBase");
+export const getComponentes = () => idb.todos<Componente>("componentes");
+export const getSolicitudesCambio = () => idb.todos<SolicitudCambio>("solicitudesCambio");
+export const getReportes = async () => (await idb.todos<ReporteDiario>("reportes")).map(normalizarReporte);
+export const getTareos = () => idb.todos<Tareo>("tareos");
+export const getPersonal = () => idb.todos<Trabajador>("personal");
+export const getCuadrillas = () => idb.todos<Cuadrilla>("cuadrillas");
+export const getRecursos = () => idb.todos<Recurso>("recursos");
+export const getValorizaciones = () => idb.todos<Valorizacion>("valorizaciones");
+export const getBitacora = () => idb.todos<BitacoraEntrada>("bitacora");
+export const getEquiposParte = () => idb.todos<ParteEquipo>("equiposParte");
+export const getOrdenes = () => idb.todos<OrdenTrabajo>("ordenes");
+export const getPedidos = () => idb.todos<PedidoMaterial>("pedidos");
+export const getNcs = () => idb.todos<NoConformidad>("ncs");
+export const getIncidentes = () => idb.todos<IncidenteHSE>("incidentes");
+export const getActas = () => idb.todos<Acta>("actas");
+
+export async function getExpediente(id: string): Promise<Expediente | undefined> {
+  return idb.porId<Expediente>("expedientes", id);
+}
+export async function getReporte(id: string): Promise<ReporteDiario | undefined> {
+  const r = await idb.porId<ReporteDiario>("reportes", id);
+  return r ? normalizarReporte(r) : undefined;
+}
+export async function getBlob(archivoId: string): Promise<Blob | undefined> {
+  return idb.obtenerBlob(archivoId);
+}
+export async function guardarBlob(archivoId: string, blob: Blob): Promise<void> {
+  await idb.guardarBlob(archivoId, blob);
+}
+export async function eliminarBlob(archivoId: string): Promise<void> {
+  await idb.eliminarBlob(archivoId);
+}
+
+/** Línea base vigente de un expediente. */
+export async function getLineaBaseVigente(expedienteId: string): Promise<LineaBase | undefined> {
+  const lbs = await idb.todos<LineaBase>("lineasBase");
+  return lbs
+    .filter((l) => l.expedienteId === expedienteId && l.vigente)
+    .sort((a, b) => b.version - a.version)[0];
+}
+
+/** Partidas (nivel tarea) de la línea base vigente, en forma de trabajo. */
+export async function getPartidas(expedienteId: string): Promise<Partida[]> {
+  const lb = await getLineaBaseVigente(expedienteId);
+  if (!lb) return [];
+  return lb.partidas.map((p) => {
+    const g = lb.grupos.find((x) => x.id === p.grupoId);
+    return {
+      id: p.id, expedienteId, grupoId: p.grupoId, nivel: 2 as const, padreId: p.grupoId,
+      codigo: p.codigo, nombre: p.descripcion,
+      frente: g?.frente ?? "civil", unidad: p.unidad, metradoTotal: p.metrado,
+      pesoEnGrupo: p.peso, precioRef: p.precioRef,
+    };
+  });
+}
+
+/** Grupos (nivel 1) de la línea base vigente. */
+export async function getGrupos(expedienteId: string): Promise<GrupoPartida[]> {
+  const lb = await getLineaBaseVigente(expedienteId);
+  if (!lb) return [];
+  return lb.grupos.map((g) => ({
+    id: g.id, expedienteId, codigo: g.codigo, nombre: g.nombre, frente: g.frente, peso: g.peso,
+  }));
+}
+
+/** Cronograma programado de la línea base vigente. */
+export async function getCronograma(expedienteId: string): Promise<CronogramaDia[]> {
+  const lb = await getLineaBaseVigente(expedienteId);
+  if (!lb) return [];
+  return lb.programado.map((c) => ({ ...c, expedienteId, version: lb.version }));
+}
+
+/** Guarda un borrador directamente (sin outbox): el autoguardado no sincroniza. */
+export async function guardarBorrador(r: ReporteDiario): Promise<void> {
+  await idb.guardar("reportes", { ...r, syncEstado: "synced", actualizadoEn: new Date().toISOString() });
+}
+export async function guardarBorradorTareo(t: Tareo, usuario: Usuario): Promise<void> {
+  await exigirCuadrillaAsignada(t, usuario);
+  await idb.guardar("tareos", { ...t, syncEstado: "synced", actualizadoEn: new Date().toISOString() });
+}
+
+/* ================= config ================= */
+
+export const CONFIG_DEFECTO: ConfigApp = {
+  jornadaNormalHoras: 8,
+  horaLimiteEnvio: "18:30",
+  umbralParalizacionHoras: 8,
+  umbralAtrasoPp: 5,
+  regimenTurnos: "14x7",
+  fechaSimulada: null,
+  diasProyeccion: 5,
+  motivosParalizacion: ["tormenta_electrica", "lluvia", "coordinacion_cliente", "falta_permiso", "otros"],
+  altaContraste: false,
+  modoOscuro: false,
+  modoNoche: false,
+  modoUnaMano: false,
+  susRespuestas: null,
+  likertRespuestas: null,
+};
+
+export async function getConfig(): Promise<ConfigApp> {
+  return { ...CONFIG_DEFECTO, ...((await idb.kvGet<ConfigApp>("config")) ?? {}) };
+}
+export async function setConfig(c: ConfigApp): Promise<void> {
+  await idb.kvSet("config", c);
+}
+
+/* ================= bitácora ================= */
+
+export async function registrarBitacora(
+  usuario: { id: string; rol?: string },
+  entidad: string,
+  entidadId: string,
+  accion: BitacoraEntrada["accion"],
+  detalle: string
+): Promise<void> {
+  const e: BitacoraEntrada = {
+    id: uuid(), fecha: new Date().toISOString(), usuarioId: usuario.id,
+    rol: usuario.rol as BitacoraEntrada["rol"], entidad, entidadId, accion, detalle,
+  };
+  await idb.guardar("bitacora", e);
+}
+
+/* ================= outbox y sincronización simulada ================= */
+
+export async function getOutbox(): Promise<OutboxOp[]> {
+  return (await idb.todos<OutboxOp>("outbox")).sort((a, b) => a.fechaEncolada.localeCompare(b.fechaEncolada));
+}
+export async function getConflictos(): Promise<Conflicto[]> {
+  return (await idb.todos<Conflicto>("conflictos")).sort((a, b) => b.fecha.localeCompare(a.fecha));
+}
+
+export async function guardarConOutbox<T extends { id: string; syncEstado?: string; versionLocal?: number; actualizadoEn?: string; actualizadoPor?: string }>(
+  store: string,
+  obj: T,
+  usuario: { id: string; rol?: string },
+  detalleBitacora: string,
+  accion: BitacoraEntrada["accion"] = "crear"
+): Promise<T> {
+  const nuevo: T = {
+    ...obj,
+    syncEstado: "pending",
+    versionLocal: (obj.versionLocal ?? 0) + 1,
+    actualizadoEn: new Date().toISOString(),
+    actualizadoPor: usuario.id,
+  };
+  await idb.guardar(store, nuevo);
+  const op: OutboxOp = {
+    id: uuid(), entidad: store, entidadId: nuevo.id, accion: "guardar",
+    fechaEncolada: new Date().toISOString(), reintentos: 0,
+  };
+  await idb.guardar("outbox", op);
+  await registrarBitacora(usuario, store, nuevo.id, accion, detalleBitacora);
+  return nuevo;
+}
+
+/** Backoff exponencial para reintentos: 10 s × reintentos², tope 5 min. */
+export function backoffSegundos(reintentos: number): number {
+  return Math.min(10 * reintentos * reintentos, 300);
+}
+
+export async function sincronizar(
+  enLinea: boolean,
+  usuario: { id: string; rol?: string },
+  onProgreso?: (hecho: number, total: number) => void
+): Promise<{ sincronizados: number; conflictos: number; reprogramados: number }> {
+  const ops = await getOutbox();
+  if (!ops.length) return { sincronizados: 0, conflictos: 0, reprogramados: 0 };
+
+  /* Sin conexión: cada intento incrementa el contador y reprograma con backoff (§11). */
+  if (!enLinea) {
+    const ahora = Date.now();
+    for (const op of ops) {
+      const reintentos = (op.reintentos ?? 0) + 1;
+      const siguiente = new Date(ahora + backoffSegundos(reintentos) * 1000).toISOString();
+      await idb.guardar("outbox", { ...op, reintentos, siguienteIntento: siguiente });
+    }
+    await registrarBitacora(usuario, "outbox", "-", "sync", `Sin conexión: ${ops.length} operación(es) reprogramada(s) con backoff`);
+    return { sincronizados: 0, conflictos: 0, reprogramados: ops.length };
+  }
+
+  const ahora = Date.now();
+  const vencidas = ops.filter((o) => !o.siguienteIntento || new Date(o.siguienteIntento).getTime() <= ahora);
+  const enEspera = ops.length - vencidas.length;
+  if (!vencidas.length) {
+    return { sincronizados: 0, conflictos: 0, reprogramados: enEspera };
+  }
+  let hechos = 0;
+  let conflictos = 0;
+  for (const op of vencidas) {
+    await new Promise((r) => setTimeout(r, 350));
+    const obj = await idb.porId<{ id: string; syncEstado?: string }>(op.entidad, op.entidadId);
+    if (obj) {
+      const forzado = (obj as { conflictoForzado?: boolean }).conflictoForzado;
+      if (forzado) {
+        const conf: Conflicto = {
+          id: uuid(), entidad: op.entidad, entidadId: op.entidadId,
+          local: obj,
+          servidor: { ...obj, versionLocal: ((obj as { versionLocal?: number }).versionLocal ?? 1) + 3, avanceDia: 0.02, notaServidor: "Versión modificada en el servidor por otro usuario" },
+          fecha: new Date().toISOString(),
+        };
+        await idb.guardar("conflictos", conf);
+        await idb.guardar(op.entidad, { ...obj, syncEstado: "conflict" });
+        await registrarBitacora(usuario, op.entidad, op.entidadId, "conflicto", "Conflicto detectado durante la sincronización");
+        conflictos++;
+      } else {
+        await idb.guardar(op.entidad, { ...obj, syncEstado: "synced" });
+        await registrarBitacora(usuario, op.entidad, op.entidadId, "sync", "Sincronizado correctamente (simulado)");
+      }
+    }
+    if (obj) {
+      const conflicto = Boolean((obj as { conflictoForzado?: boolean }).conflictoForzado);
+      await registrarEvento("sync_op", { entidad: op.entidad, conflicto });
+    }
+    await idb.eliminar("outbox", op.id);
+    hechos++;
+    onProgreso?.(hechos, vencidas.length);
+  }
+  await idb.kvSet("ultimaSync", new Date().toISOString());
+  return { sincronizados: hechos - conflictos, conflictos, reprogramados: enEspera };
+}
+
+export async function getUltimaSync(): Promise<string | null> {
+  return (await idb.kvGet<string>("ultimaSync")) ?? null;
+}
+
+export async function resolverConflicto(
+  conf: Conflicto,
+  resolucion: "mia" | "otra" | "combinado",
+  combinado?: Record<string, unknown>,
+  usuario?: { id: string; rol?: string }
+): Promise<void> {
+  let final: Record<string, unknown>;
+  if (resolucion === "mia") final = conf.local as Record<string, unknown>;
+  else if (resolucion === "otra") final = conf.servidor as Record<string, unknown>;
+  else final = { ...(conf.local as Record<string, unknown>), ...(combinado ?? {}) };
+  final.syncEstado = "synced";
+  final.versionLocal = ((final.versionLocal as number) ?? 1) + 1;
+  await idb.guardar(conf.entidad, final as { id: string });
+  await idb.eliminar("conflictos", conf.id);
+  await registrarBitacora(usuario ?? { id: "u-admin" }, conf.entidad, conf.entidadId, "sync", `Conflicto resuelto: ${resolucion}`);
+}
+
+export async function simularConflicto(reporteId: string, usuario: { id: string; rol?: string }): Promise<void> {
+  const r = await idb.porId<ReporteDiario>("reportes", reporteId);
+  if (r) {
+    await idb.guardar("reportes", { ...r, conflictoForzado: true, syncEstado: "pending" } as ReporteDiario);
+    const op: OutboxOp = { id: uuid(), entidad: "reportes", entidadId: reporteId, accion: "guardar", fechaEncolada: new Date().toISOString(), reintentos: 0 };
+    await idb.guardar("outbox", op);
+    await registrarBitacora(usuario, "reportes", reporteId, "demo", "Conflicto simulado programado para la próxima sincronización");
+  }
+}
+
+/* ================= expedientes: escrituras con guardas ================= */
+
+export async function guardarExpediente(
+  e: Expediente, usuario: { id: string; rol?: string }, detalle: string
+): Promise<Expediente> {
+  return guardarConOutbox("expedientes", e, usuario, detalle);
+}
+
+export async function guardarLineaBase(lb: LineaBase, usuario: { id: string; rol?: string }, detalle: string): Promise<void> {
+  await guardarConOutbox("lineasBase", lb, usuario, detalle);
+}
+
+export async function guardarComponentes(cs: Componente[], usuario: { id: string; rol?: string }, detalle: string): Promise<void> {
+  await idb.guardarMuchos("componentes", cs);
+  await registrarBitacora(usuario, "componentes", cs[0]?.expedienteId ?? "-", "editar", detalle);
+}
+
+/** Asignación / reasignación de Jefe de Obra: solo el Líder; congela línea base v1. */
+export async function asignarJefeObra(
+  expediente: Expediente,
+  jefeObraId: string,
+  motivo: string,
+  usuario: { id: string; rol?: string }
+): Promise<Expediente> {
+  return asignarEquipo(expediente, [jefeObraId], [], motivo, usuario);
+}
+
+/**
+ * Asignación múltiple de equipo (observación 4): un expediente puede tener VARIOS
+ * jefes de obra y varios supervisores de frente — por especialidades involucradas,
+ * alcance, duración y relevos del proyecto. Solo el Líder (o Administrador) asigna;
+ * cierra asignaciones abiertas, congela la línea base y enlaza supervisores.
+ */
+export async function asignarEquipo(
+  expediente: Expediente,
+  jefesObraIds: string[],
+  supervisoresIds: string[],
+  motivo: string,
+  usuario: { id: string; rol?: string }
+): Promise<Expediente> {
+  if (usuario.rol !== "lider_proyecto" && usuario.rol !== "administrador") {
+    throw new Error("Solo el Líder de Proyecto asigna Jefes de Obra y Supervisores");
+  }
+  if (!jefesObraIds.length && !supervisoresIds.length) {
+    throw new Error("Selecciona al menos un Jefe de Obra o Supervisor");
+  }
+  const ahora = new Date().toISOString().slice(0, 10);
+  const asignaciones = expediente.asignaciones.map((a) =>
+    a.hasta === null ? { ...a, hasta: ahora, motivo: `${a.motivo} (reasignado)` } : a
+  );
+  const jefes = [...new Set(jefesObraIds)].filter(Boolean);
+  const sups = [...new Set(supervisoresIds)].filter(Boolean);
+  asignaciones.push({
+    jefeObraId: jefes[0] ?? "",
+    jefesObraIds: jefes,
+    supervisoresIds: sups,
+    desde: ahora,
+    hasta: null,
+    motivo,
+    porUsuarioId: usuario.id,
+  });
+  const nuevo: Expediente = {
+    ...expediente,
+    jefeObraId: jefes[0] ?? expediente.jefeObraId,
+    jefesObraIds: jefes,
+    supervisoresIds: sups,
+    asignaciones,
+    estado: expediente.estado === "LISTO_PARA_ASIGNAR" ? "ASIGNADO" : expediente.estado,
+    actualizadoEn: new Date().toISOString(),
+    actualizadoPor: usuario.id,
+    syncEstado: "pending",
+    versionLocal: (expediente.versionLocal ?? 0) + 1,
+  };
+  await idb.guardar("expedientes", nuevo);
+
+  /* Enlaza/desvincula supervisores: Usuario.expedienteId define a qué expediente
+     reporta cada supervisor de frente (permiso de escritura por asignación). */
+  const usuariosActuales = await idb.todos<Usuario>("usuarios");
+  for (const u of usuariosActuales) {
+    if (u.rol !== "supervisor_frente") continue;
+    const debeEstar = sups.includes(u.id);
+    const estaEnlazado = u.expedienteId === expediente.id;
+    if (debeEstar && !estaEnlazado) {
+      await idb.guardar("usuarios", { ...u, expedienteId: expediente.id });
+    } else if (!debeEstar && estaEnlazado) {
+      await idb.guardar("usuarios", { ...u, expedienteId: undefined });
+    }
+  }
+
+  const lb = await getLineaBaseVigente(expediente.id);
+  if (lb && !lb.congeladaEn) {
+    await idb.guardar("lineasBase", { ...lb, congeladaEn: new Date().toISOString(), vigente: true });
+  }
+  const op: OutboxOp = { id: uuid(), entidad: "expedientes", entidadId: nuevo.id, accion: "guardar", fechaEncolada: new Date().toISOString(), reintentos: 0 };
+  await idb.guardar("outbox", op);
+  await registrarBitacora(
+    usuario,
+    "expedientes",
+    nuevo.id,
+    "asignar",
+    `Equipo asignado: ${jefes.length} jefe(s) de obra y ${sups.length} supervisor(es) — ${motivo}`
+  );
+  return nuevo;
+}
+
+/** Reportes: valida propiedad antes de escribir (regla de integridad §I). */
+export async function guardarReporte(
+  r: ReporteDiario, usuario: Usuario, detalle: string
+): Promise<ReporteDiario> {
+  const exp = await idb.porId<Expediente>("expedientes", r.expedienteId);
+  if (!exp) throw new Error("Expediente no encontrado");
+  if (!puedeEscribirFrente(usuario, exp, r.frente)) {
+    await registrarBitacora(usuario, "reportes", r.id, "permiso", `Escritura rechazada: sin asignación en ${exp.codigo}`);
+    throw new Error("Sin permiso para escribir en este expediente");
+  }
+  const nuevo = { ...r, autorId: r.autorId ?? usuario.id };
+  return guardarConOutbox("reportes", nuevo, usuario, detalle);
+}
+
+async function exigirCuadrillaAsignada(t: Tareo, usuario: Usuario): Promise<void> {
+  const [exp, cuadrilla] = await Promise.all([
+    idb.porId<Expediente>("expedientes", t.expedienteId),
+    idb.porId<Cuadrilla>("cuadrillas", t.cuadrillaId),
+  ]);
+  if (!exp) throw new Error("Expediente no encontrado");
+  if (!cuadrilla || cuadrilla.expedienteId !== exp.id || !puedeEscribirFrente(usuario, exp, cuadrilla.frente)) {
+    throw new Error("La cuadrilla no pertenece a una obra y frente que tengas asignados");
+  }
+}
+
+export async function guardarTareo(t: Tareo, usuario: Usuario, detalle: string): Promise<Tareo> {
+  await exigirCuadrillaAsignada(t, usuario);
+  const nuevo = { ...t, autorId: t.autorId ?? usuario.id };
+  return guardarConOutbox("tareos", nuevo, usuario, detalle);
+}
+
+/** Validación del Líder: operación de oficina, escribe directo (online). */
+/* ---------- validación: solo el Líder responsable de la obra ---------- */
+
+async function exigirLiderDe(usuario: { id: string; rol?: string }, expedienteId: string): Promise<void> {
+  const exp = await idb.porId<Expediente>("expedientes", expedienteId);
+  if (usuario.rol !== "lider_proyecto" || exp?.liderId !== usuario.id) {
+    await registrarBitacora(usuario, "expedientes", expedienteId, "permiso", "Validación rechazada: no es el Líder de la obra");
+    throw new Error("Sin permiso: solo el Líder de esta obra valida sus reportes");
+  }
+}
+
+export async function validarReporte(r: ReporteDiario, usuario: { id: string; rol?: string }): Promise<void> {
+  await exigirLiderDe(usuario, r.expedienteId);
+  const validado: ReporteDiario = {
+    ...r,
+    estado: "validado",
+    validadoPorId: usuario.id,
+    telemetria: { ...r.telemetria, validadoEn: new Date().toISOString() },
+  };
+  await guardarConOutbox("reportes", validado, usuario, `Reporte N.º ${r.numero} (${r.frente}) validado — Curva S recalculada`, "validar");
+  if (!r.rectificadoDe) return;
+  const original = await idb.porId<ReporteDiario>("reportes", r.rectificadoDe);
+  if (original) {
+    await guardarConOutbox("reportes", { ...original, estado: "rectificado" }, usuario, `Reporte N.º ${original.numero} reemplazado por su rectificación`, "rectificar");
+  }
+}
+
+export async function devolverReporte(r: ReporteDiario, comentario: string, usuario: { id: string; rol?: string }): Promise<void> {
+  await exigirLiderDe(usuario, r.expedienteId);
+  await guardarConOutbox("reportes", { ...r, estado: "devuelto", observaciones: comentario }, usuario, `Reporte N.º ${r.numero} devuelto con observaciones: ${comentario}`, "editar");
+}
+
+export async function solicitarRectificacion(
+  original: ReporteDiario, motivo: string, usuario: { id: string; rol?: string }
+): Promise<ReporteDiario> {
+  await exigirLiderDe(usuario, original.expedienteId);
+  if (original.estado !== "validado") throw new Error("Solo se rectifica un reporte validado");
+  const todos = await idb.todos<ReporteDiario>("reportes");
+  if (todos.some((r) => r.rectificadoDe === original.id && esCopiaPendiente(r))) {
+    throw new Error(`El reporte N.º ${original.numero} ya tiene una rectificación abierta`);
+  }
+  const copia = crearCopiaRectificacion(original, {
+    id: `r-${original.numero}-${original.frente.slice(0, 3)}-rect-${uuid().slice(0, 8)}`,
+    motivo, usuarioId: usuario.id, ahora: new Date().toISOString(),
+  });
+  return guardarConOutbox("reportes", copia, usuario, `Rectificación del reporte N.º ${original.numero} pedida al Jefe de Obra: ${motivo}`, "rectificar");
+}
+
+export async function validarTareo(t: Tareo, usuario: { id: string; rol?: string }): Promise<void> {
+  await exigirLiderDe(usuario, t.expedienteId);
+  const validado: Tareo = { ...t, estado: "validado", telemetria: { ...t.telemetria, validadoEn: new Date().toISOString() } };
+  await guardarConOutbox("tareos", validado, usuario, `Tareo ${t.fecha} (${t.cuadrillaId}) validado`, "validar");
+}
+
+export async function guardarValorizacion(v: Valorizacion, usuario: { id: string; rol?: string }, detalle: string): Promise<Valorizacion> {
+  return guardarConOutbox("valorizaciones", v, usuario, detalle);
+}
+
+export async function guardarSolicitudCambio(sc: SolicitudCambio, usuario: { id: string; rol?: string }, detalle: string): Promise<SolicitudCambio> {
+  return guardarConOutbox("solicitudesCambio", sc, usuario, detalle);
+}
+
+/* ============ gestión ampliada (v3): escrituras con outbox ============ */
+
+export async function guardarParteEquipo(p: ParteEquipo, usuario: { id: string; rol?: string }, detalle: string): Promise<ParteEquipo> {
+  return guardarConOutbox("equiposParte", p, usuario, detalle);
+}
+export async function eliminarParteEquipo(id: string, usuario: { id: string; rol?: string }): Promise<void> {
+  await idb.eliminar("equiposParte", id);
+  await registrarBitacora(usuario, "equiposParte", id, "eliminar", "Parte de equipo eliminado");
+}
+export async function guardarOrden(o: OrdenTrabajo, usuario: { id: string; rol?: string }, detalle: string): Promise<OrdenTrabajo> {
+  return guardarConOutbox("ordenes", o, usuario, detalle);
+}
+export async function guardarPedido(p: PedidoMaterial, usuario: { id: string; rol?: string }, detalle: string): Promise<PedidoMaterial> {
+  return guardarConOutbox("pedidos", p, usuario, detalle);
+}
+export async function guardarNC(n: NoConformidad, usuario: { id: string; rol?: string }, detalle: string): Promise<NoConformidad> {
+  return guardarConOutbox("ncs", n, usuario, detalle);
+}
+export async function guardarIncidente(i: IncidenteHSE, usuario: { id: string; rol?: string }, detalle: string): Promise<IncidenteHSE> {
+  return guardarConOutbox("incidentes", i, usuario, detalle);
+}
+export async function guardarActa(a: Acta, usuario: { id: string; rol?: string }, detalle: string): Promise<Acta> {
+  return guardarConOutbox("actas", a, usuario, detalle);
+}

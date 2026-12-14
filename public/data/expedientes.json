@@ -1,0 +1,273 @@
+[
+ {
+  "id": "exp-001",
+  "codigo": "EXP-2026-001",
+  "nombre": "Sistema de Protección Atmosférica — Oficinas XP",
+  "estado": "EN_EJECUCION",
+  "adjudicacion": {
+   "cliente": "Cliente Minero (demo)",
+   "proceso": "LIC-2026-0147",
+   "oc": "OC 4400669180",
+   "fechaAdjudicacion": "2026-11-10",
+   "fechaInicioPrevista": "2026-11-26",
+   "plazoDias": 25,
+   "garantiaMeses": 6,
+   "ubicacion": "Plataforma XP, Chuquibambilla, Grau, Apurímac"
+  },
+  "liderId": "u-lider1",
+  "jefeObraId": "u-020",
+  "jefesObraIds": [
+   "u-020"
+  ],
+  "supervisoresIds": [
+   "u-sup1",
+   "u-sup2"
+  ],
+  "lineaBaseVigente": 1,
+  "asignaciones": [
+   {
+    "jefeObraId": "u-020",
+    "jefesObraIds": [
+     "u-020"
+    ],
+    "supervisoresIds": [
+     "u-sup1",
+     "u-sup2"
+    ],
+    "desde": "2026-11-19",
+    "hasta": null,
+    "motivo": "Asignación inicial — civil y electromecánica",
+    "porUsuarioId": "u-lider1"
+   }
+  ],
+  "detalleObra": {
+   "completo": true,
+   "checklist": {
+    "caracteristicas": true,
+    "componentes": true,
+    "frentes": true,
+    "cuadrillas": true,
+    "recursos": true,
+    "entregables": true,
+    "riesgos": true
+   },
+   "aceptadaEn": "2026-11-24T09:30:00-05:00",
+   "descripcion": "Suministro e instalación del sistema de protección atmosférica y puesta a tierra de las oficinas XP, incluyendo obras civiles, estructuras metálicas, mediciones y señalética.",
+   "ubicacionTexto": "Plataforma XP, campamento minero, Chuquibambilla (Grau, Apurímac)",
+   "coordenadas": {
+    "lat": null,
+    "lng": null
+   },
+   "altitudMsnm": 4100,
+   "climaEsperado": "Tormentas eléctricas vespertinas frecuentes; lluvias intermitentes.",
+   "restriccionesAcceso": "Acceso coordinado con control de mina; permisos de trabajo en altura.",
+   "horariosTurnos": "Turno día 07:30–17:00; régimen 14x7.",
+   "rosterTrabajo": "Cuadrilla civil y montaje (7) + cuadrilla electromecánica (7).",
+   "requisitosSeguridad": "Charla de 5 minutos diaria; arnés de cuerpo entero en altura; anunciador de tormenta.",
+   "riesgos": [
+    {
+     "id": "r1",
+     "descripcion": "Tormentas eléctricas en trabajo en altura",
+     "contingencia": "Desalojo a refugio según anunciador; paralización y registro de horas."
+    },
+    {
+     "id": "r2",
+     "descripcion": "Retraso en permisos de acceso del cliente",
+     "contingencia": "Coordinación previa con supervisión del cliente; registro de horas no productivas."
+    }
+   ]
+  },
+  "entregables": [
+   {
+    "id": "e1",
+    "nombre": "Planos as-built eléctricos",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e2",
+    "nombre": "Planos as-built civiles",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e3",
+    "nombre": "Protocolo de medición de continuidad",
+    "estado": "en_revision"
+   },
+   {
+    "id": "e4",
+    "nombre": "Protocolo de tensión de toque y paso",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e5",
+    "nombre": "Protocolo de resistencia de puesta a tierra",
+    "estado": "en_revision"
+   },
+   {
+    "id": "e6",
+    "nombre": "Señalética y plano de cobertura",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e7",
+    "nombre": "Informe final detallado",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e8",
+    "nombre": "Informe de liberación de área",
+    "estado": "pendiente"
+   }
+  ],
+  "creadoPor": "u-lider1",
+  "creadoEn": "2026-11-13T10:00:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-24T09:30:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "exp-002",
+  "codigo": "EXP-2026-002",
+  "nombre": "Mantenimiento de tableros eléctricos — Taller Chuquibambilla",
+  "estado": "LISTO_PARA_ASIGNAR",
+  "adjudicacion": {
+   "cliente": "Cliente Minero (demo)",
+   "proceso": "LIC-2026-0162",
+   "oc": "OC 4400669455",
+   "fechaAdjudicacion": "2026-11-28",
+   "fechaInicioPrevista": "2026-12-20",
+   "plazoDias": 10,
+   "garantiaMeses": 6,
+   "ubicacion": "Taller central, Chuquibambilla, Grau, Apurímac"
+  },
+  "liderId": "u-lider1",
+  "jefeObraId": null,
+  "jefesObraIds": [],
+  "supervisoresIds": [],
+  "lineaBaseVigente": 1,
+  "asignaciones": [],
+  "detalleObra": {
+   "completo": false,
+   "checklist": {
+    "caracteristicas": false,
+    "componentes": false,
+    "frentes": false,
+    "cuadrillas": false,
+    "recursos": false,
+    "entregables": false,
+    "riesgos": false
+   },
+   "aceptadaEn": null
+  },
+  "entregables": [
+   {
+    "id": "e1",
+    "nombre": "Informe de termografía",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e2",
+    "nombre": "Protocolo de pruebas",
+    "estado": "pendiente"
+   }
+  ],
+  "creadoPor": "u-lider1",
+  "creadoEn": "2026-12-03T11:00:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-03T12:20:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "exp-003",
+  "codigo": "EXP-2026-003",
+  "nombre": "Puesta a tierra de subestación auxiliar SE-2",
+  "estado": "EN_EJECUCION",
+  "adjudicacion": {
+   "cliente": "Cliente Minero (demo)",
+   "proceso": "LIC-2026-0151",
+   "oc": "OC 4400669312",
+   "fechaAdjudicacion": "2026-11-18",
+   "fechaInicioPrevista": "2026-11-26",
+   "plazoDias": 25,
+   "garantiaMeses": 6,
+   "ubicacion": "Subestación SE-2, Apurímac"
+  },
+  "liderId": "u-lider2",
+  "jefeObraId": "u-021",
+  "jefesObraIds": [
+   "u-021"
+  ],
+  "supervisoresIds": [],
+  "lineaBaseVigente": 2,
+  "asignaciones": [
+   {
+    "jefeObraId": "u-021",
+    "jefesObraIds": [
+     "u-021"
+    ],
+    "supervisoresIds": [],
+    "desde": "2026-11-20",
+    "hasta": null,
+    "motivo": "Asignación inicial",
+    "porUsuarioId": "u-lider2"
+   }
+  ],
+  "detalleObra": {
+   "completo": true,
+   "checklist": {
+    "caracteristicas": true,
+    "componentes": true,
+    "frentes": true,
+    "cuadrillas": true,
+    "recursos": true,
+    "entregables": true,
+    "riesgos": true
+   },
+   "aceptadaEn": "2026-11-23T08:00:00-05:00",
+   "descripcion": "Sistema de puesta a tierra de la subestación auxiliar SE-2 con pozos, malla 4/0 AWG y mediciones.",
+   "ubicacionTexto": "Subestación SE-2",
+   "coordenadas": {
+    "lat": null,
+    "lng": null
+   },
+   "altitudMsnm": 3900,
+   "climaEsperado": "Vientos y lluvias",
+   "restriccionesAcceso": "Trabajo energizado cercano: permisos especiales",
+   "horariosTurnos": "Turno día 07:30–17:00",
+   "rosterTrabajo": "Cuadrilla electromecánica (7)",
+   "requisitosSeguridad": "Charla diaria; distancias de seguridad",
+   "riesgos": [
+    {
+     "id": "r1",
+     "descripcion": "Cercanía a instalaciones energizadas",
+     "contingencia": "Bloqueo y etiquetado; vigía permanente"
+    }
+   ]
+  },
+  "entregables": [
+   {
+    "id": "e1",
+    "nombre": "Protocolo de resistencia de puesta a tierra",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e2",
+    "nombre": "Planos as-built",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e3",
+    "nombre": "Informe final",
+    "estado": "pendiente"
+   }
+  ],
+  "creadoPor": "u-lider2",
+  "creadoEn": "2026-11-19T09:00:00-05:00",
+  "actualizadoPor": "u-lider2",
+  "actualizadoEn": "2026-11-23T08:00:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ }
+]

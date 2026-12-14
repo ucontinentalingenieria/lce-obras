@@ -1,0 +1,50 @@
+[
+ {
+  "id": "pe-001", "expedienteId": "exp-001", "fecha": "2026-03-23", "recursoId": "e-001",
+  "horometroInicio": 4210.5, "horometroFin": 4218.5, "horasTrabajo": 8, "combustible": 42.5,
+  "estadoOperativo": "operativo", "operador": "C. Huamán", "observacion": "",
+  "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "pe-002", "expedienteId": "exp-001", "fecha": "2026-03-23", "recursoId": "e-002",
+  "horometroInicio": 1892.0, "horometroFin": 1900.0, "horasTrabajo": 8, "combustible": 58.0,
+  "estadoOperativo": "operativo", "operador": "R. Quispe", "observacion": "Fuga leve en manguera hidráulica — programar revisión",
+  "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "pe-003", "expedienteId": "exp-001", "fecha": "2026-03-23", "recursoId": "e-003",
+  "horometroInicio": 877.2, "horometroFin": 881.2, "horasTrabajo": 4, "combustible": 12.0,
+  "estadoOperativo": "mantenimiento", "operador": "—", "observacion": "Mantenimiento preventivo de 500 h",
+  "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "pe-004", "expedienteId": "exp-001", "fecha": "2026-03-24", "recursoId": "e-001",
+  "horometroInicio": 4218.5, "horometroFin": 4226.5, "horasTrabajo": 8, "combustible": 43.1,
+  "estadoOperativo": "operativo", "operador": "C. Huamán", "observacion": "",
+  "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "pe-005", "expedienteId": "exp-001", "fecha": "2026-03-24", "recursoId": "e-002",
+  "horometroInicio": 1900.0, "horometroFin": 1900.0, "horasTrabajo": 0, "combustible": 0,
+  "estadoOperativo": "averiado", "operador": "—", "observacion": "Falla de sistema eléctrico — en reparación (taller)",
+  "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "pe-006", "expedienteId": "exp-001", "fecha": "2026-03-24", "recursoId": "e-003",
+  "horometroInicio": 881.2, "horometroFin": 889.2, "horasTrabajo": 8, "combustible": 24.5,
+  "estadoOperativo": "operativo", "operador": "L. Ccama", "observacion": "",
+  "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "pe-007", "expedienteId": "exp-001", "fecha": "2026-03-25", "recursoId": "e-001",
+  "horometroInicio": 4226.5, "horometroFin": 4234.5, "horasTrabajo": 8, "combustible": 41.8,
+  "estadoOperativo": "operativo", "operador": "C. Huamán", "observacion": "",
+  "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "pe-008", "expedienteId": "exp-001", "fecha": "2026-03-25", "recursoId": "e-003",
+  "horometroInicio": 889.2, "horometroFin": 897.2, "horasTrabajo": 8, "combustible": 25.2,
+  "estadoOperativo": "operativo", "operador": "L. Ccama", "observacion": "",
+  "syncEstado": "synced", "versionLocal": 1
+ }
+]

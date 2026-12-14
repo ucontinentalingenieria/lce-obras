@@ -1,0 +1,25 @@
+[
+ {
+  "id": "inc-001", "expedienteId": "exp-001", "fecha": "2026-03-15", "tipo": "casi_accidente",
+  "descripcion": "Durante el izaje de la viga V-7, una eslinga se deslizó 20 cm por falta de tensión previa; nadie resultó expuesto y la carga no se soltó.",
+  "accion": "Suspensión inmediata del izaje, re-inspección de estrobos y charla de 5 min sobre amarras y centro de gravedad.",
+  "responsableId": "u-020", "severidad": "media", "estado": "cerrado",
+  "cierreNota": "Verificado el 16/03: plan de izaje actualizado con puntales y eslingas de repuesto en obra.",
+  "porId": "u-sup1", "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "inc-002", "expedienteId": "exp-001", "fecha": "2026-03-19", "tipo": "acta_observacion",
+  "descripcion": "Supervisor del cliente observó 2 operarios sin lentes de seguridad en el frente electromecánico.",
+  "accion": "Retiro temporal del frente, entrega de EPP y recapacitación; registro en matriz de disciplinas.",
+  "responsableId": "u-sup2", "severidad": "baja", "estado": "cerrado",
+  "cierreNota": "EPP repuesto y disciplina recuperada al 100 % el mismo día.",
+  "porId": "u-020", "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "inc-003", "expedienteId": "exp-001", "fecha": "2026-03-24", "tipo": "incidente",
+  "descripcion": "Chispeó el arrancador de la compactadora durante el inicio de turno; se activó la protección y no hubo lesionados.",
+  "accion": "Equipo puesto fuera de servicio, revisión por el electricista y reposición del contactor.",
+  "responsableId": "u-sup1", "severidad": "media", "estado": "abierto",
+  "porId": "u-020", "syncEstado": "synced", "versionLocal": 1
+ }
+]

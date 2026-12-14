@@ -1,0 +1,114 @@
+[
+ {
+  "id": "t-001",
+  "nombre": "Carlos Ramírez Quispe",
+  "categoria": "Operario civil",
+  "cuadrilla": "c-civil-1",
+  "activo": true,
+  "tarifaHH": 4.8
+ },
+ {
+  "id": "t-002",
+  "nombre": "Pedro Condori Mamani",
+  "categoria": "Oficial civil",
+  "cuadrilla": "c-civil-1",
+  "activo": true,
+  "tarifaHH": 3.8
+ },
+ {
+  "id": "t-003",
+  "nombre": "Juan Huanca Ttito",
+  "categoria": "Oficial civil",
+  "cuadrilla": "c-civil-1",
+  "activo": true,
+  "tarifaHH": 3.8
+ },
+ {
+  "id": "t-004",
+  "nombre": "Marco Quispe Mamani",
+  "categoria": "Ayudante",
+  "cuadrilla": "c-civil-1",
+  "activo": true,
+  "tarifaHH": 3.2
+ },
+ {
+  "id": "t-005",
+  "nombre": "Diego Flores Ramos",
+  "categoria": "Ayudante",
+  "cuadrilla": "c-civil-1",
+  "activo": true,
+  "tarifaHH": 3.2
+ },
+ {
+  "id": "t-006",
+  "nombre": "Jorge Ccama Pati",
+  "categoria": "Operario andamiero",
+  "cuadrilla": "c-civil-1",
+  "activo": true,
+  "tarifaHH": 4.8
+ },
+ {
+  "id": "t-007",
+  "nombre": "Luis Cusí Paredes",
+  "categoria": "Oficial montajista",
+  "cuadrilla": "c-civil-1",
+  "activo": true,
+  "tarifaHH": 3.9
+ },
+ {
+  "id": "t-008",
+  "nombre": "Luis Huamán Salvatierra",
+  "categoria": "Operario electricista",
+  "cuadrilla": "c-eme-1",
+  "activo": true,
+  "tarifaHH": 5
+ },
+ {
+  "id": "t-009",
+  "nombre": "Ricardo Sulla Chávez",
+  "categoria": "Oficial electricista",
+  "cuadrilla": "c-eme-1",
+  "activo": true,
+  "tarifaHH": 3.9
+ },
+ {
+  "id": "t-010",
+  "nombre": "Óscar Mendoza Ccahuana",
+  "categoria": "Operario soldador",
+  "cuadrilla": "c-eme-1",
+  "activo": true,
+  "tarifaHH": 5.2
+ },
+ {
+  "id": "t-011",
+  "nombre": "Iván Ttito Condori",
+  "categoria": "Ayudante",
+  "cuadrilla": "c-eme-1",
+  "activo": true,
+  "tarifaHH": 3.2
+ },
+ {
+  "id": "t-012",
+  "nombre": "Raúl Puma Achahui",
+  "categoria": "Oficial montajista",
+  "cuadrilla": "c-eme-1",
+  "activo": true,
+  "tarifaHH": 3.9
+ },
+ {
+  "id": "t-013",
+  "nombre": "Édgar Villca Rojas",
+  "categoria": "Operario andamiero",
+  "cuadrilla": "c-eme-1",
+  "activo": true,
+  "tarifaHH": 4.8
+ },
+ {
+  "id": "t-014",
+  "nombre": "Samuel Ríos Apaza",
+  "categoria": "Ayudante",
+  "cuadrilla": "c-eme-1",
+  "activo": true,
+  "tarifaHH": 3.2
+ }
+]

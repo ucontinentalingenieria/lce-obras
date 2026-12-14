@@ -1,0 +1,23 @@
+[
+ {
+  "id": "c-civil-1",
+  "nombre": "Cuadrilla Civil y Montaje",
+  "frente": "civil",
+  "supervisorId": "u-sup1",
+  "expedienteId": "exp-001"
+ },
+ {
+  "id": "c-eme-1",
+  "nombre": "Cuadrilla Electromecánica",
+  "frente": "electromecanico",
+  "supervisorId": "u-sup2",
+  "expedienteId": "exp-001"
+ },
+ {
+  "id": "c-eme-3",
+  "nombre": "Cuadrilla Electromecánica SE-2",
+  "frente": "electromecanico",
+  "supervisorId": "u-021",
+  "expedienteId": "exp-003"
+ }
+]

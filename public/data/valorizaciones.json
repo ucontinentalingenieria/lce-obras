@@ -1,0 +1,136 @@
+[
+ {
+  "id": "v-exp-001-03",
+  "expedienteId": "exp-001",
+  "periodo": "2026-12",
+  "estado": "borrador",
+  "lineas": [
+   {
+    "partidaId": "w-1.1",
+    "avanceAcum": 0.4,
+    "montoAcum": 187.98
+   },
+   {
+    "partidaId": "w-1.2",
+    "avanceAcum": 0.4,
+    "montoAcum": 1133.45
+   },
+   {
+    "partidaId": "w-1.3",
+    "avanceAcum": 0.4,
+    "montoAcum": 185.88
+   },
+   {
+    "partidaId": "w-1.4",
+    "avanceAcum": 0.4,
+    "montoAcum": 1992.81
+   },
+   {
+    "partidaId": "w-2.1",
+    "avanceAcum": 0.4,
+    "montoAcum": 1447.66
+   },
+   {
+    "partidaId": "w-2.2",
+    "avanceAcum": 0.4,
+    "montoAcum": 306.19
+   },
+   {
+    "partidaId": "w-2.3",
+    "avanceAcum": 0.4,
+    "montoAcum": 108.93
+   },
+   {
+    "partidaId": "w-2.4",
+    "avanceAcum": 0.4,
+    "montoAcum": 59.72
+   },
+   {
+    "partidaId": "w-2.5",
+    "avanceAcum": 0.4,
+    "montoAcum": 258.66
+   },
+   {
+    "partidaId": "w-2.6",
+    "avanceAcum": 0.4,
+    "montoAcum": 2024.7
+   },
+   {
+    "partidaId": "w-3.1",
+    "avanceAcum": 0.4,
+    "montoAcum": 609.58
+   },
+   {
+    "partidaId": "w-3.2",
+    "avanceAcum": 0.4,
+    "montoAcum": 1634.09
+   },
+   {
+    "partidaId": "w-3.3",
+    "avanceAcum": 0.4,
+    "montoAcum": 606.52
+   },
+   {
+    "partidaId": "w-3.4",
+    "avanceAcum": 0.4,
+    "montoAcum": 283.38
+   },
+   {
+    "partidaId": "w-3.5",
+    "avanceAcum": 0.4,
+    "montoAcum": 171.71
+   },
+   {
+    "partidaId": "w-3.6",
+    "avanceAcum": 0.4,
+    "montoAcum": 96.37
+   },
+   {
+    "partidaId": "w-3.7",
+    "avanceAcum": 0.4,
+    "montoAcum": 422.96
+   },
+   {
+    "partidaId": "w-4.1",
+    "avanceAcum": 0.4,
+    "montoAcum": 1427.88
+   },
+   {
+    "partidaId": "w-4.2",
+    "avanceAcum": 0.4,
+    "montoAcum": 1861.42
+   },
+   {
+    "partidaId": "w-5.1",
+    "avanceAcum": 0.4,
+    "montoAcum": 540.13
+   },
+   {
+    "partidaId": "w-5.2",
+    "avanceAcum": 0.4,
+    "montoAcum": 127.4
+   },
+   {
+    "partidaId": "w-5.3",
+    "avanceAcum": 0.4,
+    "montoAcum": 37.81
+   },
+   {
+    "partidaId": "w-6.1",
+    "avanceAcum": 0.4,
+    "montoAcum": 115.74
+   }
+  ],
+  "conformidadCliente": {
+   "fecha": null,
+   "por": null
+  },
+  "presentadaEn": null,
+  "creadoPor": "u-lider1",
+  "creadoEn": "2026-12-13T08:00:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-13T08:00:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ }
+]

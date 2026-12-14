@@ -1,0 +1,6085 @@
+[
+ {
+  "id": "rd-exp-001-d01-civil",
+  "expedienteId": "exp-001",
+  "numero": 1,
+  "fecha": "2026-11-26",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.136,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.136,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.136,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.136,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.017,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.017,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.017,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.017,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.017,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.017,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.017,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-002",
+     "cantidad": 5
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [
+   {
+    "id": "ev-1",
+    "partidaId": "w-1.1",
+    "archivoId": "blob-1",
+    "tomadaEn": "2026-11-26T10:14:00-05:00",
+    "gps": {
+     "lat": null,
+     "lng": null
+    },
+    "pie": "Frente civil — excavación de zapatas, día 1"
+   },
+   {
+    "id": "ev-2",
+    "partidaId": "w-1.2",
+    "archivoId": "blob-2",
+    "tomadaEn": "2026-11-26T10:14:00-05:00",
+    "gps": {
+     "lat": null,
+     "lng": null
+    },
+    "pie": "Frente civil — habilitación de acero, día 1"
+   },
+   {
+    "id": "ev-3",
+    "partidaId": "w-2.1",
+    "archivoId": "blob-3",
+    "tomadaEn": "2026-11-26T10:14:00-05:00",
+    "gps": {
+     "lat": null,
+     "lng": null
+    },
+    "pie": "Frente civil — andamios, día 1"
+   }
+  ],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0085,
+  "avanceAcumulado": 0.0085,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "conforme",
+   "por": "u-cli",
+   "en": "2026-11-28T10:00:00-05:00",
+   "comentario": "Conforme con el avance del primer día"
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-11-26T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-27T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d01-eme",
+  "expedienteId": "exp-001",
+  "numero": 1,
+  "fecha": "2026-11-26",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.126,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.126,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.126,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.042,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.042,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-008",
+     "cantidad": 5
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [
+   {
+    "id": "ev-4",
+    "partidaId": "w-3.1",
+    "archivoId": "blob-4",
+    "tomadaEn": "2026-11-26T10:14:00-05:00",
+    "gps": {
+     "lat": null,
+     "lng": null
+    },
+    "pie": "Frente electromecánico — excavación de pozos P.T., día 1"
+   },
+   {
+    "id": "ev-5",
+    "partidaId": "w-3.2",
+    "archivoId": "blob-5",
+    "tomadaEn": "2026-11-26T10:14:00-05:00",
+    "gps": {
+     "lat": null,
+     "lng": null
+    },
+    "pie": "Frente electromecánico — pozos de puesta a tierra, día 1"
+   }
+  ],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0105,
+  "avanceAcumulado": 0.0105,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-11-26T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-27T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d02-civil",
+  "expedienteId": "exp-001",
+  "numero": 2,
+  "fecha": "2026-11-27",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.009,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-003",
+     "cantidad": 6
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [
+   {
+    "id": "ev-6",
+    "partidaId": "w-1.4",
+    "archivoId": "blob-6",
+    "tomadaEn": "2026-11-27T10:14:00-05:00",
+    "gps": {
+     "lat": null,
+     "lng": null
+    },
+    "pie": "Frente civil — vaciado de concreto, día 2"
+   },
+   {
+    "id": "ev-7",
+    "partidaId": "w-2.2",
+    "archivoId": "blob-7",
+    "tomadaEn": "2026-11-27T10:14:00-05:00",
+    "gps": {
+     "lat": null,
+     "lng": null
+    },
+    "pie": "Frente civil — columnas metálicas, día 2"
+   }
+  ],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0045,
+  "avanceAcumulado": 0.013,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-11-27T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-28T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d02-eme",
+  "expedienteId": "exp-001",
+  "numero": 2,
+  "fecha": "2026-11-27",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.066,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.066,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.066,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.022,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.022,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-009",
+     "cantidad": 6
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0055,
+  "avanceAcumulado": 0.016,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-11-27T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-28T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d03-civil",
+  "expedienteId": "exp-001",
+  "numero": 3,
+  "fecha": "2026-11-28",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.152,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.152,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.152,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.152,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.019,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-004",
+     "cantidad": 7
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0095,
+  "avanceAcumulado": 0.0225,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-11-28T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-29T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d03-eme",
+  "expedienteId": "exp-001",
+  "numero": 3,
+  "fecha": "2026-11-28",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.138,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.138,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.138,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.046,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.046,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-010",
+     "cantidad": 7
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0115,
+  "avanceAcumulado": 0.0275,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-11-28T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-29T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d04-civil",
+  "expedienteId": "exp-001",
+  "numero": 4,
+  "fecha": "2026-11-29",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.184,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.184,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.184,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.184,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.023,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 8,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-005",
+     "cantidad": 8
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0115,
+  "avanceAcumulado": 0.034,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-11-29T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-30T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d04-eme",
+  "expedienteId": "exp-001",
+  "numero": 4,
+  "fecha": "2026-11-29",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.174,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.174,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.029,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.029,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.029,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.029,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.029,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.174,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.029,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.029,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.058,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.058,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 8,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 8,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-011",
+     "cantidad": 8
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0145,
+  "avanceAcumulado": 0.042,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-11-29T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-30T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d05-civil",
+  "expedienteId": "exp-001",
+  "numero": 5,
+  "fecha": "2026-11-30",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.16,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.16,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.16,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.16,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.02,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.02,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.02,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.02,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.02,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.02,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.02,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-006",
+     "cantidad": 4
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.01,
+  "avanceAcumulado": 0.044,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-11-30T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-01T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d05-eme",
+  "expedienteId": "exp-001",
+  "numero": 5,
+  "fecha": "2026-11-30",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.144,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.144,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.144,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.048,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.048,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-012",
+     "cantidad": 4
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.012,
+  "avanceAcumulado": 0.054,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-11-30T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-01T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d06-civil",
+  "expedienteId": "exp-001",
+  "numero": 6,
+  "fecha": "2026-12-01",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.024,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-001",
+     "cantidad": 5
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.012,
+  "avanceAcumulado": 0.056,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-01T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-02T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d06-eme",
+  "expedienteId": "exp-001",
+  "numero": 6,
+  "fecha": "2026-12-01",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.168,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.168,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.168,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.056,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.056,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-007",
+     "cantidad": 5
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.014,
+  "avanceAcumulado": 0.068,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-01T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-02T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d07-civil",
+  "expedienteId": "exp-001",
+  "numero": 7,
+  "fecha": "2026-12-02",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.264,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.264,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.264,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.264,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.033,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.033,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.033,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.033,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.033,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.033,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.033,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-002",
+     "cantidad": 6
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0165,
+  "avanceAcumulado": 0.0725,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-02T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-03T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d07-eme",
+  "expedienteId": "exp-001",
+  "numero": 7,
+  "fecha": "2026-12-02",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.246,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.246,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.041,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.041,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.041,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.041,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.041,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.246,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.041,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.041,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.082,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.082,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-008",
+     "cantidad": 6
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0205,
+  "avanceAcumulado": 0.0885,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-02T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-03T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d08-civil",
+  "expedienteId": "exp-001",
+  "numero": 8,
+  "fecha": "2026-12-03",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.024,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-003",
+     "cantidad": 7
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.012,
+  "avanceAcumulado": 0.0845,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-03T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-04T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d08-eme",
+  "expedienteId": "exp-001",
+  "numero": 8,
+  "fecha": "2026-12-03",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.168,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.168,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.168,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.028,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.056,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.056,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-009",
+     "cantidad": 7
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.014,
+  "avanceAcumulado": 0.1025,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-03T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-04T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d09-civil",
+  "expedienteId": "exp-001",
+  "numero": 9,
+  "fecha": "2026-12-04",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "lluvia",
+   "nota": "Lluvia desde el mediodía"
+  },
+  "paralizaciones": [
+   {
+    "inicio": "13:00",
+    "fin": "16:00",
+    "motivo": "lluvia",
+    "nota": "Lluvia moderada — se suspendió movimiento de tierras",
+    "horas": 3
+   }
+  ],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.01,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-004",
+     "cantidad": 8
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 5
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 5
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.005,
+  "avanceAcumulado": 0.0895,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-04T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-05T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d09-eme",
+  "expedienteId": "exp-001",
+  "numero": 9,
+  "fecha": "2026-12-04",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "lluvia",
+   "nota": "Lluvia desde el mediodía"
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.024,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-010",
+     "cantidad": 8
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.006,
+  "avanceAcumulado": 0.1085,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-04T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-05T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d10-civil",
+  "expedienteId": "exp-001",
+  "numero": 10,
+  "fecha": "2026-12-05",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.056,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.056,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.056,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.056,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.007,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-005",
+     "cantidad": 4
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0035,
+  "avanceAcumulado": 0.093,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-05T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-06T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d10-eme",
+  "expedienteId": "exp-001",
+  "numero": 10,
+  "fecha": "2026-12-05",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.054,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.054,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.054,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.018,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.018,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-011",
+     "cantidad": 4
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0045,
+  "avanceAcumulado": 0.113,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-05T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-06T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d11-civil",
+  "expedienteId": "exp-001",
+  "numero": 11,
+  "fecha": "2026-12-06",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.088,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.088,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.088,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.088,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.011,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-006",
+     "cantidad": 5
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0055,
+  "avanceAcumulado": 0.0985,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-06T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-07T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d11-eme",
+  "expedienteId": "exp-001",
+  "numero": 11,
+  "fecha": "2026-12-06",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.078,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.078,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.013,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.013,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.013,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.013,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.013,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.078,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.013,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.013,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.026,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.026,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-012",
+     "cantidad": 5
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0065,
+  "avanceAcumulado": 0.1195,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-06T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-07T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d12-civil",
+  "expedienteId": "exp-001",
+  "numero": 12,
+  "fecha": "2026-12-07",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.01,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-001",
+     "cantidad": 6
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.005,
+  "avanceAcumulado": 0.1035,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-07T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-08T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d12-eme",
+  "expedienteId": "exp-001",
+  "numero": 12,
+  "fecha": "2026-12-07",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.024,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-007",
+     "cantidad": 6
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.006,
+  "avanceAcumulado": 0.1255,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-07T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-08T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d13-civil",
+  "expedienteId": "exp-001",
+  "numero": 13,
+  "fecha": "2026-12-08",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.192,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.024,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-002",
+     "cantidad": 7
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.012,
+  "avanceAcumulado": 0.1155,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-08T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-09T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d13-eme",
+  "expedienteId": "exp-001",
+  "numero": 13,
+  "fecha": "2026-12-08",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.18,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.18,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.03,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.03,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.03,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.03,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.03,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.18,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.03,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.03,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.06,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.06,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-008",
+     "cantidad": 7
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.015,
+  "avanceAcumulado": 0.1405,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-08T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-09T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d14-civil",
+  "expedienteId": "exp-001",
+  "numero": 14,
+  "fecha": "2026-12-09",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "tormenta",
+   "nota": "Tormenta eléctrica al mediodía"
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.152,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.152,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.152,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.152,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.019,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-003",
+     "cantidad": 8
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 1,
+   "observaciones": "Caída leve de material durante montaje — sin lesiones; se refuerza señalización"
+  },
+  "avanceDia": 0.0095,
+  "avanceAcumulado": 0.125,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-09T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-10T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d14-eme",
+  "expedienteId": "exp-001",
+  "numero": 14,
+  "fecha": "2026-12-09",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "tormenta",
+   "nota": "Tormenta eléctrica al mediodía"
+  },
+  "paralizaciones": [
+   {
+    "inicio": "11:00",
+    "fin": "12:30",
+    "motivo": "tormenta_electrica",
+    "nota": "Tormenta eléctrica — desalojo temporal según protocolo",
+    "horas": 1.5
+   }
+  ],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.138,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.138,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.138,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.023,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.046,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.046,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-009",
+     "cantidad": 8
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 5
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 1,
+   "observaciones": "Caída leve de material durante montaje — sin lesiones; se refuerza señalización"
+  },
+  "avanceDia": 0.0115,
+  "avanceAcumulado": 0.152,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-09T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-10T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d15-civil",
+  "expedienteId": "exp-001",
+  "numero": 15,
+  "fecha": "2026-12-10",
+  "frente": "civil",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.168,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.168,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.168,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.168,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.021,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.021,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-004",
+     "cantidad": 4
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0105,
+  "avanceAcumulado": 0.1355,
+  "autorId": "u-sup1",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-10T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-11T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d15-eme",
+  "expedienteId": "exp-001",
+  "numero": 15,
+  "fecha": "2026-12-10",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.15,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.15,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.025,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.025,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.025,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.025,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.025,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.15,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.025,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.025,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.05,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.05,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-010",
+     "cantidad": 4
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0125,
+  "avanceAcumulado": 0.1645,
+  "autorId": "u-sup2",
+  "validadoPorId": "u-lider1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-10T07:12:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-11T09:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d16-civil",
+  "expedienteId": "exp-001",
+  "numero": 16,
+  "fecha": "2026-12-11",
+  "frente": "civil",
+  "estado": "enviado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.056,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.056,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.056,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.056,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.007,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.007,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-005",
+     "cantidad": 5
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0035,
+  "avanceAcumulado": 0.139,
+  "autorId": "u-sup1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-11T07:12:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-12-11T18:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d16-eme",
+  "expedienteId": "exp-001",
+  "numero": 16,
+  "fecha": "2026-12-11",
+  "frente": "electromecanico",
+  "estado": "enviado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.054,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.054,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.054,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.018,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.018,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-011",
+     "cantidad": 5
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0045,
+  "avanceAcumulado": 0.169,
+  "autorId": "u-sup2",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-11T07:12:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-12-11T18:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d17-civil",
+  "expedienteId": "exp-001",
+  "numero": 17,
+  "fecha": "2026-12-12",
+  "frente": "civil",
+  "estado": "enviado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.009,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.009,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-006",
+     "cantidad": 6
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0045,
+  "avanceAcumulado": 0.1435,
+  "autorId": "u-sup1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-12T07:12:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-12-12T18:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d17-eme",
+  "expedienteId": "exp-001",
+  "numero": 17,
+  "fecha": "2026-12-12",
+  "frente": "electromecanico",
+  "estado": "enviado",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.066,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.066,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.066,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.011,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.022,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.022,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-012",
+     "cantidad": 6
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.0055,
+  "avanceAcumulado": 0.1745,
+  "autorId": "u-sup2",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-12T07:12:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-12-12T18:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d18-civil",
+  "expedienteId": "exp-001",
+  "numero": 18,
+  "fecha": "2026-12-13",
+  "frente": "civil",
+  "estado": "borrador",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-1.1",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.2",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.3",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-1.4",
+    "metradoDia": 0.08,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.1",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.2",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.3",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.4",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.5",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-2.6",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-6.1",
+    "metradoDia": 0.01,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-001",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-002",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-003",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-004",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-005",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-006",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-007",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-001",
+     "cantidad": 7
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-009",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-013",
+     "horas": 4
+    },
+    {
+     "recursoId": "s-001",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-005",
+     "horas": 6
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.005,
+  "avanceAcumulado": 0.1485,
+  "autorId": "u-sup1",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-13T07:12:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-12-13T17:50:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-001-d18-eme",
+  "expedienteId": "exp-001",
+  "numero": 18,
+  "fecha": "2026-12-13",
+  "frente": "electromecanico",
+  "estado": "borrador",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "w-3.1",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.2",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.3",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.4",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.5",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.6",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-3.7",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.1",
+    "metradoDia": 0.072,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-4.2",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.1",
+    "metradoDia": 0.012,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.2",
+    "metradoDia": 0.024,
+    "observacion": ""
+   },
+   {
+    "partidaId": "w-5.3",
+    "metradoDia": 0.024,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-007",
+     "cantidad": 7
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-003",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    },
+    {
+     "recursoId": "e-011",
+     "horas": 6
+    },
+    {
+     "recursoId": "e-015",
+     "horas": 3
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0.006,
+  "avanceAcumulado": 0.1805,
+  "autorId": "u-sup2",
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-13T07:12:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-12-13T17:50:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-003-d01-eme",
+  "expedienteId": "exp-003",
+  "numero": 1,
+  "fecha": "2026-11-26",
+  "frente": "electromecanico",
+  "estado": "validado",
+  "clima": {
+   "condicion": "despejado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "e3-w-3.1",
+    "metradoDia": 0.114,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.2",
+    "metradoDia": 0.114,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.3",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.4",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.5",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.6",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.7",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-4.1",
+    "metradoDia": 0.114,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-4.2",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-5.1",
+    "metradoDia": 0.019,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-5.2",
+    "metradoDia": 0.038,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-5.3",
+    "metradoDia": 0.038,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-009",
+     "cantidad": 3
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    }
+   ]
+  },
+  "evidencias": [
+   {
+    "id": "ev-8",
+    "partidaId": "e3-w-3.1",
+    "archivoId": "blob-8",
+    "tomadaEn": "2026-11-26T10:14:00-05:00",
+    "gps": {
+     "lat": null,
+     "lng": null
+    },
+    "pie": "SE-2 — pozo de puesta a tierra, día 1"
+   }
+  ],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0,
+  "avanceAcumulado": 0,
+  "autorId": "u-021",
+  "validadoPorId": "u-lider2",
+  "telemetria": {
+   "inicioEdicion": "2026-11-26T07:20:00-05:00",
+   "finEdicion": "2026-11-26T17:40:00-05:00",
+   "segundosEdicion": 380,
+   "enviadoEn": "2026-11-26T18:10:00-05:00",
+   "dentroDeJornada": true,
+   "validadoEn": "2026-11-27T09:20:00-05:00"
+  },
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-021",
+  "creadoEn": "2026-11-26T07:20:00-05:00",
+  "actualizadoPor": "u-lider2",
+  "actualizadoEn": "2026-11-27T09:20:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "rd-exp-003-d02-eme",
+  "expedienteId": "exp-003",
+  "numero": 2,
+  "fecha": "2026-11-27",
+  "frente": "electromecanico",
+  "estado": "devuelto",
+  "clima": {
+   "condicion": "nublado",
+   "nota": ""
+  },
+  "paralizaciones": [],
+  "avances": [
+   {
+    "partidaId": "e3-w-3.1",
+    "metradoDia": 0.06,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.2",
+    "metradoDia": 0.06,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.3",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.4",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.5",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.6",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-3.7",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-4.1",
+    "metradoDia": 0.06,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-4.2",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-5.1",
+    "metradoDia": 0.01,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-5.2",
+    "metradoDia": 0.02,
+    "observacion": ""
+   },
+   {
+    "partidaId": "e3-w-5.3",
+    "metradoDia": 0.02,
+    "observacion": ""
+   }
+  ],
+  "personal": [
+   {
+    "personalId": "t-008",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-009",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-010",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-011",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-012",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-013",
+    "horas": 9.5,
+    "rolEnObra": ""
+   },
+   {
+    "personalId": "t-014",
+    "horas": 9.5,
+    "rolEnObra": ""
+   }
+  ],
+  "recursos": {
+   "materiales": [
+    {
+     "recursoId": "m-009",
+     "cantidad": 3
+    }
+   ],
+   "equipos": [
+    {
+     "recursoId": "e-007",
+     "horas": 4
+    }
+   ]
+  },
+  "evidencias": [],
+  "seguridad": {
+   "charla5min": true,
+   "incidentes": 0,
+   "observaciones": ""
+  },
+  "avanceDia": 0,
+  "avanceAcumulado": 0,
+  "autorId": "u-021",
+  "observaciones": "Revisar el metrado de pozos de puesta a tierra: no coincide con lo programado. Subsanar las observaciones y reenviar.",
+  "telemetria": {
+   "inicioEdicion": "2026-11-27T07:20:00-05:00",
+   "finEdicion": "2026-11-27T17:40:00-05:00",
+   "segundosEdicion": 440,
+   "enviadoEn": "2026-11-27T18:10:00-05:00",
+   "dentroDeJornada": true
+  },
+  "conformidadCliente": {
+   "estado": "pendiente",
+   "por": null,
+   "en": null,
+   "comentario": ""
+  },
+  "creadoPor": "u-021",
+  "creadoEn": "2026-11-27T07:20:00-05:00",
+  "actualizadoPor": "u-021",
+  "actualizadoEn": "2026-11-28T08:40:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ }
+]

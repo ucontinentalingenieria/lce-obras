@@ -1,0 +1,20 @@
+{
+ "jornadaNormalHoras": 8,
+ "horaLimiteEnvio": "18:30",
+ "umbralParalizacionHoras": 8,
+ "umbralAtrasoPp": 5,
+ "regimenTurnos": "14x7",
+ "fechaSimulada": "2026-12-13",
+ "diasProyeccion": 5,
+ "motivosParalizacion": [
+  "tormenta_electrica",
+  "lluvia",
+  "coordinacion_cliente",
+  "falta_permiso",
+  "otros"
+ ],
+ "altaContraste": false,
+ "modoOscuro": false,
+ "susRespuestas": null,
+ "likertRespuestas": null
+}

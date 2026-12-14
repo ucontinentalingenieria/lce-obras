@@ -1,0 +1,275 @@
+[
+ {
+  "id": "m-001",
+  "tipo": "material",
+  "nombre": "Concreto premezclado",
+  "unidad": "m3",
+  "precio": 148.5
+ },
+ {
+  "id": "m-002",
+  "tipo": "material",
+  "nombre": "Cemento HS",
+  "unidad": "bls",
+  "precio": 34
+ },
+ {
+  "id": "m-003",
+  "tipo": "material",
+  "nombre": "Fierro corrugado 5/8\"",
+  "unidad": "und",
+  "precio": 28.5
+ },
+ {
+  "id": "m-004",
+  "tipo": "material",
+  "nombre": "Fierro corrugado 3/8\"",
+  "unidad": "und",
+  "precio": 14.2
+ },
+ {
+  "id": "m-005",
+  "tipo": "material",
+  "nombre": "Alambre n.º 8",
+  "unidad": "kg",
+  "precio": 6.8
+ },
+ {
+  "id": "m-006",
+  "tipo": "material",
+  "nombre": "Alambre n.º 16",
+  "unidad": "kg",
+  "precio": 5.9
+ },
+ {
+  "id": "m-007",
+  "tipo": "material",
+  "nombre": "Conductor de cobre desnudo 120 mm²",
+  "unidad": "m",
+  "precio": 42.3
+ },
+ {
+  "id": "m-008",
+  "tipo": "material",
+  "nombre": "Conductor de cobre desnudo 4/0 AWG",
+  "unidad": "m",
+  "precio": 28.4
+ },
+ {
+  "id": "m-009",
+  "tipo": "material",
+  "nombre": "Conductor de cobre desnudo 2/0 AWG",
+  "unidad": "m",
+  "precio": 19.8
+ },
+ {
+  "id": "m-010",
+  "tipo": "material",
+  "nombre": "Conector Burndy 4/0–4/0",
+  "unidad": "und",
+  "precio": 18.6
+ },
+ {
+  "id": "m-011",
+  "tipo": "material",
+  "nombre": "Varilla de cobre 3/4\" x 2.4 m",
+  "unidad": "und",
+  "precio": 95
+ },
+ {
+  "id": "m-012",
+  "tipo": "material",
+  "nombre": "Bentonita",
+  "unidad": "bls",
+  "precio": 12.5
+ },
+ {
+  "id": "m-013",
+  "tipo": "material",
+  "nombre": "Cemento conductivo",
+  "unidad": "bls",
+  "precio": 28
+ },
+ {
+  "id": "m-014",
+  "tipo": "material",
+  "nombre": "Caja de registro de PVC",
+  "unidad": "und",
+  "precio": 8.9
+ },
+ {
+  "id": "m-015",
+  "tipo": "material",
+  "nombre": "Captor aéreo Thompson",
+  "unidad": "und",
+  "precio": 165
+ },
+ {
+  "id": "m-016",
+  "tipo": "material",
+  "nombre": "Pernos J de anclaje 5/8\"",
+  "unidad": "und",
+  "precio": 3.4
+ },
+ {
+  "id": "m-017",
+  "tipo": "material",
+  "nombre": "Calaminón TR4",
+  "unidad": "und",
+  "precio": 58
+ },
+ {
+  "id": "m-018",
+  "tipo": "material",
+  "nombre": "Pintura base zincromato",
+  "unidad": "gln",
+  "precio": 24.5
+ },
+ {
+  "id": "m-019",
+  "tipo": "material",
+  "nombre": "Sikagrout 212",
+  "unidad": "und",
+  "precio": 32
+ },
+ {
+  "id": "m-020",
+  "tipo": "material",
+  "nombre": "Letreros de aluminio",
+  "unidad": "und",
+  "precio": 85
+ },
+ {
+  "id": "e-001",
+  "tipo": "equipo",
+  "nombre": "Camión grúa (incl. operador y rigger)",
+  "unidad": "HE",
+  "precio": 85
+ },
+ {
+  "id": "e-002",
+  "tipo": "equipo",
+  "nombre": "Compresora",
+  "unidad": "HE",
+  "precio": 25
+ },
+ {
+  "id": "e-003",
+  "tipo": "equipo",
+  "nombre": "Computadora portátil",
+  "unidad": "HE",
+  "precio": 5
+ },
+ {
+  "id": "e-004",
+  "tipo": "equipo",
+  "nombre": "Escalera extensible",
+  "unidad": "HE",
+  "precio": 3
+ },
+ {
+  "id": "e-005",
+  "tipo": "equipo",
+  "nombre": "Máquina de soldar",
+  "unidad": "HE",
+  "precio": 12
+ },
+ {
+  "id": "e-006",
+  "tipo": "equipo",
+  "nombre": "Pistola de calor",
+  "unidad": "HE",
+  "precio": 4
+ },
+ {
+  "id": "e-007",
+  "tipo": "equipo",
+  "nombre": "Prensaterminales Burndy",
+  "unidad": "HE",
+  "precio": 6
+ },
+ {
+  "id": "e-008",
+  "tipo": "equipo",
+  "nombre": "Prensaterminales hidráulico",
+  "unidad": "HE",
+  "precio": 8
+ },
+ {
+  "id": "e-009",
+  "tipo": "equipo",
+  "nombre": "Retroexcavadora (incl. operador y vigía)",
+  "unidad": "HE",
+  "precio": 95
+ },
+ {
+  "id": "e-010",
+  "tipo": "equipo",
+  "nombre": "Rotomartillo",
+  "unidad": "HE",
+  "precio": 6
+ },
+ {
+  "id": "e-011",
+  "tipo": "equipo",
+  "nombre": "Taladro inalámbrico",
+  "unidad": "HE",
+  "precio": 2.5
+ },
+ {
+  "id": "e-012",
+  "tipo": "equipo",
+  "nombre": "Telurómetro",
+  "unidad": "HE",
+  "precio": 15
+ },
+ {
+  "id": "e-013",
+  "tipo": "equipo",
+  "nombre": "Vibradora de concreto",
+  "unidad": "HE",
+  "precio": 18
+ },
+ {
+  "id": "e-014",
+  "tipo": "equipo",
+  "nombre": "Vibroapisonador",
+  "unidad": "HE",
+  "precio": 20
+ },
+ {
+  "id": "e-015",
+  "tipo": "equipo",
+  "nombre": "Camión (incl. operador)",
+  "unidad": "HE",
+  "precio": 60
+ },
+ {
+  "id": "e-016",
+  "tipo": "equipo",
+  "nombre": "Mezcladora tipo trompo eléctrica",
+  "unidad": "HE",
+  "precio": 15
+ },
+ {
+  "id": "e-017",
+  "tipo": "equipo",
+  "nombre": "Eslingas",
+  "unidad": "HE",
+  "precio": 2
+ },
+ {
+  "id": "e-018",
+  "tipo": "equipo",
+  "nombre": "Arnés de cuerpo entero",
+  "unidad": "HE",
+  "precio": 2.5
+ },
+ {
+  "id": "s-001",
+  "tipo": "subcontrata",
+  "nombre": "Alquiler de andamio (cuerpo/día)",
+  "unidad": "cuerpo/día",
+  "precio": 8
+ }
+]

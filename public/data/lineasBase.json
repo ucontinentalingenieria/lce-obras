@@ -1,0 +1,1971 @@
+[
+ {
+  "id": "lb-exp-001-1",
+  "expedienteId": "exp-001",
+  "version": 1,
+  "vigente": true,
+  "congeladaEn": "2026-11-19T08:00:00-05:00",
+  "costoDirecto": 39102.45,
+  "gastosGeneralesPct": 15,
+  "utilidadPct": 10,
+  "grupos": [
+   {
+    "id": "g-1",
+    "codigo": "1",
+    "nombre": "Obras civiles",
+    "peso": 0.2238,
+    "frente": "civil"
+   },
+   {
+    "id": "g-2",
+    "codigo": "2",
+    "nombre": "Estructuras metálicas",
+    "peso": 0.2689,
+    "frente": "civil"
+   },
+   {
+    "id": "g-3",
+    "codigo": "3",
+    "nombre": "Sistema de puesta a tierra",
+    "peso": 0.2445,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "g-4",
+    "codigo": "4",
+    "nombre": "Sistema de protección atmosférica",
+    "peso": 0.2103,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "g-5",
+    "codigo": "5",
+    "nombre": "Señalética",
+    "peso": 0.0451,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "g-6",
+    "codigo": "6",
+    "nombre": "Orden y limpieza",
+    "peso": 0.0074,
+    "frente": "civil"
+   }
+  ],
+  "partidas": [
+   {
+    "id": "w-1.1",
+    "grupoId": "g-1",
+    "codigo": "1.1",
+    "descripcion": "Excavación para zapatas (manual)",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 58.74,
+    "peso": 0.0537,
+    "precioRef": 469.94
+   },
+   {
+    "id": "w-1.2",
+    "grupoId": "g-1",
+    "codigo": "1.2",
+    "descripcion": "Habilitación de acero de refuerzo y pernos de anclaje",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 354.2,
+    "peso": 0.3238,
+    "precioRef": 2833.62
+   },
+   {
+    "id": "w-1.3",
+    "grupoId": "g-1",
+    "codigo": "1.3",
+    "descripcion": "Encofrado y desencofrado",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 58.09,
+    "peso": 0.0531,
+    "precioRef": 464.69
+   },
+   {
+    "id": "w-1.4",
+    "grupoId": "g-1",
+    "codigo": "1.4",
+    "descripcion": "Aplicación de concreto premezclado",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 622.75,
+    "peso": 0.5693,
+    "precioRef": 4982.02
+   },
+   {
+    "id": "w-2.1",
+    "grupoId": "g-2",
+    "codigo": "2.1",
+    "descripcion": "Montaje y desmontaje de andamios (3 cuerpos)",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 3619.14,
+    "peso": 0.3442,
+    "precioRef": 3619.14
+   },
+   {
+    "id": "w-2.2",
+    "grupoId": "g-2",
+    "codigo": "2.2",
+    "descripcion": "Columnas metálicas",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 765.47,
+    "peso": 0.0728,
+    "precioRef": 765.47
+   },
+   {
+    "id": "w-2.3",
+    "grupoId": "g-2",
+    "codigo": "2.3",
+    "descripcion": "Vigas metálicas",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 272.33,
+    "peso": 0.0259,
+    "precioRef": 272.33
+   },
+   {
+    "id": "w-2.4",
+    "grupoId": "g-2",
+    "codigo": "2.4",
+    "descripcion": "Correas metálicas superiores",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 149.31,
+    "peso": 0.0142,
+    "precioRef": 149.31
+   },
+   {
+    "id": "w-2.5",
+    "grupoId": "g-2",
+    "codigo": "2.5",
+    "descripcion": "Canaletas y bajantes pluviales",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 646.65,
+    "peso": 0.0615,
+    "precioRef": 646.65
+   },
+   {
+    "id": "w-2.6",
+    "grupoId": "g-2",
+    "codigo": "2.6",
+    "descripcion": "Cobertura TR-4",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 5061.75,
+    "peso": 0.4814,
+    "precioRef": 5061.75
+   },
+   {
+    "id": "w-3.1",
+    "grupoId": "g-3",
+    "codigo": "3.1",
+    "descripcion": "Excavación para pozos de puesta a tierra (incluye relleno)",
+    "unidad": "und",
+    "metrado": 6,
+    "precioUnit": 253.99,
+    "peso": 0.1594,
+    "precioRef": 1523.95
+   },
+   {
+    "id": "w-3.2",
+    "grupoId": "g-3",
+    "codigo": "3.2",
+    "descripcion": "Instalación de pozo de puesta a tierra",
+    "unidad": "und",
+    "metrado": 6,
+    "precioUnit": 680.87,
+    "peso": 0.4273,
+    "precioRef": 4085.22
+   },
+   {
+    "id": "w-3.3",
+    "grupoId": "g-3",
+    "codigo": "3.3",
+    "descripcion": "Instalación de malla a tierra 4/0 AWG",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 1516.3,
+    "peso": 0.1586,
+    "precioRef": 1516.3
+   },
+   {
+    "id": "w-3.4",
+    "grupoId": "g-3",
+    "codigo": "3.4",
+    "descripcion": "Punto de aterramiento en 2/0 AWG",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 708.44,
+    "peso": 0.0741,
+    "precioRef": 708.44
+   },
+   {
+    "id": "w-3.5",
+    "grupoId": "g-3",
+    "codigo": "3.5",
+    "descripcion": "Medición de resistencia de puesta a tierra",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 429.27,
+    "peso": 0.0449,
+    "precioRef": 429.27
+   },
+   {
+    "id": "w-3.6",
+    "grupoId": "g-3",
+    "codigo": "3.6",
+    "descripcion": "Medición de continuidad estructural",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 240.93,
+    "peso": 0.0252,
+    "precioRef": 240.93
+   },
+   {
+    "id": "w-3.7",
+    "grupoId": "g-3",
+    "codigo": "3.7",
+    "descripcion": "Medición de tensión de toque y paso",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 1057.4,
+    "peso": 0.1106,
+    "precioRef": 1057.4
+   },
+   {
+    "id": "w-4.1",
+    "grupoId": "g-4",
+    "codigo": "4.1",
+    "descripcion": "Instalación de captor Thompson 1/2\" x 24\" (con extensión)",
+    "unidad": "und",
+    "metrado": 6,
+    "precioUnit": 594.95,
+    "peso": 0.4341,
+    "precioRef": 3569.71
+   },
+   {
+    "id": "w-4.2",
+    "grupoId": "g-4",
+    "codigo": "4.2",
+    "descripcion": "Bajante de pararrayo (Cu desnudo 70 mm²)",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 4653.54,
+    "peso": 0.5659,
+    "precioRef": 4653.54
+   },
+   {
+    "id": "w-5.1",
+    "grupoId": "g-5",
+    "codigo": "5.1",
+    "descripcion": "Mapa de cobertura de protección atmosférica (1.2 x 0.80 m)",
+    "unidad": "und",
+    "metrado": 1,
+    "precioUnit": 1350.33,
+    "peso": 0.7657,
+    "precioRef": 1350.33
+   },
+   {
+    "id": "w-5.2",
+    "grupoId": "g-5",
+    "codigo": "5.2",
+    "descripcion": "Señalética de límite de protección atmosférica (0.40 x 0.70 m)",
+    "unidad": "und",
+    "metrado": 2,
+    "precioUnit": 159.25,
+    "peso": 0.1806,
+    "precioRef": 318.49
+   },
+   {
+    "id": "w-5.3",
+    "grupoId": "g-5",
+    "codigo": "5.3",
+    "descripcion": "Señalética de área protegida en alerta roja (refugio)",
+    "unidad": "und",
+    "metrado": 2,
+    "precioUnit": 47.26,
+    "peso": 0.0536,
+    "precioRef": 94.52
+   },
+   {
+    "id": "w-6.1",
+    "grupoId": "g-6",
+    "codigo": "6.1",
+    "descripcion": "Orden y limpieza",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 289.36,
+    "peso": 1,
+    "precioRef": 289.36
+   }
+  ],
+  "programado": [
+   {
+    "id": "exp-001-c-01",
+    "dia": 1,
+    "fecha": "2026-11-26",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.0299
+   },
+   {
+    "id": "exp-001-c-02",
+    "dia": 2,
+    "fecha": "2026-11-27",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.0746
+   },
+   {
+    "id": "exp-001-c-03",
+    "dia": 3,
+    "fecha": "2026-11-28",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.1343
+   },
+   {
+    "id": "exp-001-c-04",
+    "dia": 4,
+    "fecha": "2026-11-29",
+    "programadoDia": 0.0896,
+    "programadoAcum": 0.2239
+   },
+   {
+    "id": "exp-001-c-05",
+    "dia": 5,
+    "fecha": "2026-11-30",
+    "programadoDia": 0.0746,
+    "programadoAcum": 0.2985
+   },
+   {
+    "id": "exp-001-c-06",
+    "dia": 6,
+    "fecha": "2026-12-01",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.3582
+   },
+   {
+    "id": "exp-001-c-07",
+    "dia": 7,
+    "fecha": "2026-12-02",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.403
+   },
+   {
+    "id": "exp-001-c-08",
+    "dia": 8,
+    "fecha": "2026-12-03",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.4478
+   },
+   {
+    "id": "exp-001-c-09",
+    "dia": 9,
+    "fecha": "2026-12-04",
+    "programadoDia": 0.0746,
+    "programadoAcum": 0.5224
+   },
+   {
+    "id": "exp-001-c-10",
+    "dia": 10,
+    "fecha": "2026-12-05",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.5522
+   },
+   {
+    "id": "exp-001-c-11",
+    "dia": 11,
+    "fecha": "2026-12-06",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.5821
+   },
+   {
+    "id": "exp-001-c-12",
+    "dia": 12,
+    "fecha": "2026-12-07",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.6119
+   },
+   {
+    "id": "exp-001-c-13",
+    "dia": 13,
+    "fecha": "2026-12-08",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.6269
+   },
+   {
+    "id": "exp-001-c-14",
+    "dia": 14,
+    "fecha": "2026-12-09",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.6716
+   },
+   {
+    "id": "exp-001-c-15",
+    "dia": 15,
+    "fecha": "2026-12-10",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.7015
+   },
+   {
+    "id": "exp-001-c-16",
+    "dia": 16,
+    "fecha": "2026-12-11",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.7313
+   },
+   {
+    "id": "exp-001-c-17",
+    "dia": 17,
+    "fecha": "2026-12-12",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.7463
+   },
+   {
+    "id": "exp-001-c-18",
+    "dia": 18,
+    "fecha": "2026-12-13",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.7612
+   },
+   {
+    "id": "exp-001-c-19",
+    "dia": 19,
+    "fecha": "2026-12-14",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.791
+   },
+   {
+    "id": "exp-001-c-20",
+    "dia": 20,
+    "fecha": "2026-12-15",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.8358
+   },
+   {
+    "id": "exp-001-c-21",
+    "dia": 21,
+    "fecha": "2026-12-16",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.8806
+   },
+   {
+    "id": "exp-001-c-22",
+    "dia": 22,
+    "fecha": "2026-12-17",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.8955
+   },
+   {
+    "id": "exp-001-c-23",
+    "dia": 23,
+    "fecha": "2026-12-18",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.9104
+   },
+   {
+    "id": "exp-001-c-24",
+    "dia": 24,
+    "fecha": "2026-12-19",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.9701
+   },
+   {
+    "id": "exp-001-c-25",
+    "dia": 25,
+    "fecha": "2026-12-20",
+    "programadoDia": 0.0299,
+    "programadoAcum": 1
+   }
+  ],
+  "creadoPor": "u-lider1",
+  "creadoEn": "2026-11-19T08:00:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-19T08:00:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "lb-exp-002-1",
+  "expedienteId": "exp-002",
+  "version": 1,
+  "vigente": true,
+  "congeladaEn": null,
+  "costoDirecto": 39102.45,
+  "gastosGeneralesPct": 15,
+  "utilidadPct": 10,
+  "grupos": [
+   {
+    "id": "e3-g-1",
+    "codigo": "1",
+    "nombre": "Obras civiles",
+    "peso": 0.2238,
+    "frente": "civil"
+   },
+   {
+    "id": "e3-g-2",
+    "codigo": "2",
+    "nombre": "Estructuras metálicas",
+    "peso": 0.2689,
+    "frente": "civil"
+   },
+   {
+    "id": "e3-g-3",
+    "codigo": "3",
+    "nombre": "Sistema de puesta a tierra",
+    "peso": 0.2445,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "e3-g-4",
+    "codigo": "4",
+    "nombre": "Sistema de protección atmosférica",
+    "peso": 0.2103,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "e3-g-5",
+    "codigo": "5",
+    "nombre": "Señalética",
+    "peso": 0.0451,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "e3-g-6",
+    "codigo": "6",
+    "nombre": "Orden y limpieza",
+    "peso": 0.0074,
+    "frente": "civil"
+   }
+  ],
+  "partidas": [
+   {
+    "id": "e3-w-1.1",
+    "grupoId": "e3-g-1",
+    "codigo": "1.1",
+    "descripcion": "Excavación para zapatas (manual)",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 58.74,
+    "peso": 0.0537,
+    "precioRef": 469.94
+   },
+   {
+    "id": "e3-w-1.2",
+    "grupoId": "e3-g-1",
+    "codigo": "1.2",
+    "descripcion": "Habilitación de acero de refuerzo y pernos de anclaje",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 354.2,
+    "peso": 0.3238,
+    "precioRef": 2833.62
+   },
+   {
+    "id": "e3-w-1.3",
+    "grupoId": "e3-g-1",
+    "codigo": "1.3",
+    "descripcion": "Encofrado y desencofrado",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 58.09,
+    "peso": 0.0531,
+    "precioRef": 464.69
+   },
+   {
+    "id": "e3-w-1.4",
+    "grupoId": "e3-g-1",
+    "codigo": "1.4",
+    "descripcion": "Aplicación de concreto premezclado",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 622.75,
+    "peso": 0.5693,
+    "precioRef": 4982.02
+   },
+   {
+    "id": "e3-w-2.1",
+    "grupoId": "e3-g-2",
+    "codigo": "2.1",
+    "descripcion": "Montaje y desmontaje de andamios (3 cuerpos)",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 3619.14,
+    "peso": 0.3442,
+    "precioRef": 3619.14
+   },
+   {
+    "id": "e3-w-2.2",
+    "grupoId": "e3-g-2",
+    "codigo": "2.2",
+    "descripcion": "Columnas metálicas",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 765.47,
+    "peso": 0.0728,
+    "precioRef": 765.47
+   },
+   {
+    "id": "e3-w-2.3",
+    "grupoId": "e3-g-2",
+    "codigo": "2.3",
+    "descripcion": "Vigas metálicas",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 272.33,
+    "peso": 0.0259,
+    "precioRef": 272.33
+   },
+   {
+    "id": "e3-w-2.4",
+    "grupoId": "e3-g-2",
+    "codigo": "2.4",
+    "descripcion": "Correas metálicas superiores",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 149.31,
+    "peso": 0.0142,
+    "precioRef": 149.31
+   },
+   {
+    "id": "e3-w-2.5",
+    "grupoId": "e3-g-2",
+    "codigo": "2.5",
+    "descripcion": "Canaletas y bajantes pluviales",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 646.65,
+    "peso": 0.0615,
+    "precioRef": 646.65
+   },
+   {
+    "id": "e3-w-2.6",
+    "grupoId": "e3-g-2",
+    "codigo": "2.6",
+    "descripcion": "Cobertura TR-4",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 5061.75,
+    "peso": 0.4814,
+    "precioRef": 5061.75
+   },
+   {
+    "id": "e3-w-3.1",
+    "grupoId": "e3-g-3",
+    "codigo": "3.1",
+    "descripcion": "Excavación para pozos de puesta a tierra (incluye relleno)",
+    "unidad": "und",
+    "metrado": 6,
+    "precioUnit": 253.99,
+    "peso": 0.1594,
+    "precioRef": 1523.95
+   },
+   {
+    "id": "e3-w-3.2",
+    "grupoId": "e3-g-3",
+    "codigo": "3.2",
+    "descripcion": "Instalación de pozo de puesta a tierra",
+    "unidad": "und",
+    "metrado": 6,
+    "precioUnit": 680.87,
+    "peso": 0.4273,
+    "precioRef": 4085.22
+   },
+   {
+    "id": "e3-w-3.3",
+    "grupoId": "e3-g-3",
+    "codigo": "3.3",
+    "descripcion": "Instalación de malla a tierra 4/0 AWG",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 1516.3,
+    "peso": 0.1586,
+    "precioRef": 1516.3
+   },
+   {
+    "id": "e3-w-3.4",
+    "grupoId": "e3-g-3",
+    "codigo": "3.4",
+    "descripcion": "Punto de aterramiento en 2/0 AWG",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 708.44,
+    "peso": 0.0741,
+    "precioRef": 708.44
+   },
+   {
+    "id": "e3-w-3.5",
+    "grupoId": "e3-g-3",
+    "codigo": "3.5",
+    "descripcion": "Medición de resistencia de puesta a tierra",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 429.27,
+    "peso": 0.0449,
+    "precioRef": 429.27
+   },
+   {
+    "id": "e3-w-3.6",
+    "grupoId": "e3-g-3",
+    "codigo": "3.6",
+    "descripcion": "Medición de continuidad estructural",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 240.93,
+    "peso": 0.0252,
+    "precioRef": 240.93
+   },
+   {
+    "id": "e3-w-3.7",
+    "grupoId": "e3-g-3",
+    "codigo": "3.7",
+    "descripcion": "Medición de tensión de toque y paso",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 1057.4,
+    "peso": 0.1106,
+    "precioRef": 1057.4
+   },
+   {
+    "id": "e3-w-4.1",
+    "grupoId": "e3-g-4",
+    "codigo": "4.1",
+    "descripcion": "Instalación de captor Thompson 1/2\" x 24\" (con extensión)",
+    "unidad": "und",
+    "metrado": 6,
+    "precioUnit": 594.95,
+    "peso": 0.4341,
+    "precioRef": 3569.71
+   },
+   {
+    "id": "e3-w-4.2",
+    "grupoId": "e3-g-4",
+    "codigo": "4.2",
+    "descripcion": "Bajante de pararrayo (Cu desnudo 70 mm²)",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 4653.54,
+    "peso": 0.5659,
+    "precioRef": 4653.54
+   },
+   {
+    "id": "e3-w-5.1",
+    "grupoId": "e3-g-5",
+    "codigo": "5.1",
+    "descripcion": "Mapa de cobertura de protección atmosférica (1.2 x 0.80 m)",
+    "unidad": "und",
+    "metrado": 1,
+    "precioUnit": 1350.33,
+    "peso": 0.7657,
+    "precioRef": 1350.33
+   },
+   {
+    "id": "e3-w-5.2",
+    "grupoId": "e3-g-5",
+    "codigo": "5.2",
+    "descripcion": "Señalética de límite de protección atmosférica (0.40 x 0.70 m)",
+    "unidad": "und",
+    "metrado": 2,
+    "precioUnit": 159.25,
+    "peso": 0.1806,
+    "precioRef": 318.49
+   },
+   {
+    "id": "e3-w-5.3",
+    "grupoId": "e3-g-5",
+    "codigo": "5.3",
+    "descripcion": "Señalética de área protegida en alerta roja (refugio)",
+    "unidad": "und",
+    "metrado": 2,
+    "precioUnit": 47.26,
+    "peso": 0.0536,
+    "precioRef": 94.52
+   },
+   {
+    "id": "e3-w-6.1",
+    "grupoId": "e3-g-6",
+    "codigo": "6.1",
+    "descripcion": "Orden y limpieza",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 289.36,
+    "peso": 1,
+    "precioRef": 289.36
+   }
+  ],
+  "programado": [
+   {
+    "id": "exp-002-c-01",
+    "dia": 1,
+    "fecha": "2026-12-20",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.0299
+   },
+   {
+    "id": "exp-002-c-02",
+    "dia": 2,
+    "fecha": "2026-12-21",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.0746
+   },
+   {
+    "id": "exp-002-c-03",
+    "dia": 3,
+    "fecha": "2026-12-22",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.1343
+   },
+   {
+    "id": "exp-002-c-04",
+    "dia": 4,
+    "fecha": "2026-12-23",
+    "programadoDia": 0.0896,
+    "programadoAcum": 0.2239
+   },
+   {
+    "id": "exp-002-c-05",
+    "dia": 5,
+    "fecha": "2026-12-24",
+    "programadoDia": 0.0746,
+    "programadoAcum": 0.2985
+   },
+   {
+    "id": "exp-002-c-06",
+    "dia": 6,
+    "fecha": "2026-12-25",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.3582
+   },
+   {
+    "id": "exp-002-c-07",
+    "dia": 7,
+    "fecha": "2026-12-26",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.403
+   },
+   {
+    "id": "exp-002-c-08",
+    "dia": 8,
+    "fecha": "2026-12-27",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.4478
+   },
+   {
+    "id": "exp-002-c-09",
+    "dia": 9,
+    "fecha": "2026-12-28",
+    "programadoDia": 0.0746,
+    "programadoAcum": 0.5224
+   },
+   {
+    "id": "exp-002-c-10",
+    "dia": 10,
+    "fecha": "2026-12-29",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.5522
+   },
+   {
+    "id": "exp-002-c-11",
+    "dia": 11,
+    "fecha": "2026-12-30",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.5821
+   },
+   {
+    "id": "exp-002-c-12",
+    "dia": 12,
+    "fecha": "2026-12-31",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.6119
+   },
+   {
+    "id": "exp-002-c-13",
+    "dia": 13,
+    "fecha": "2027-01-01",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.6269
+   },
+   {
+    "id": "exp-002-c-14",
+    "dia": 14,
+    "fecha": "2027-01-02",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.6716
+   },
+   {
+    "id": "exp-002-c-15",
+    "dia": 15,
+    "fecha": "2027-01-03",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.7015
+   },
+   {
+    "id": "exp-002-c-16",
+    "dia": 16,
+    "fecha": "2027-01-04",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.7313
+   },
+   {
+    "id": "exp-002-c-17",
+    "dia": 17,
+    "fecha": "2027-01-05",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.7463
+   },
+   {
+    "id": "exp-002-c-18",
+    "dia": 18,
+    "fecha": "2027-01-06",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.7612
+   },
+   {
+    "id": "exp-002-c-19",
+    "dia": 19,
+    "fecha": "2027-01-07",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.791
+   },
+   {
+    "id": "exp-002-c-20",
+    "dia": 20,
+    "fecha": "2027-01-08",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.8358
+   },
+   {
+    "id": "exp-002-c-21",
+    "dia": 21,
+    "fecha": "2027-01-09",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.8806
+   },
+   {
+    "id": "exp-002-c-22",
+    "dia": 22,
+    "fecha": "2027-01-10",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.8955
+   },
+   {
+    "id": "exp-002-c-23",
+    "dia": 23,
+    "fecha": "2027-01-11",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.9104
+   },
+   {
+    "id": "exp-002-c-24",
+    "dia": 24,
+    "fecha": "2027-01-12",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.9701
+   },
+   {
+    "id": "exp-002-c-25",
+    "dia": 25,
+    "fecha": "2027-01-13",
+    "programadoDia": 0.0299,
+    "programadoAcum": 1
+   }
+  ],
+  "creadoPor": "u-lider1",
+  "creadoEn": "2026-11-13T10:00:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-13T10:00:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "lb-exp-003-1",
+  "expedienteId": "exp-003",
+  "version": 1,
+  "vigente": false,
+  "congeladaEn": "2026-11-20T08:00:00-05:00",
+  "costoDirecto": 39102.45,
+  "gastosGeneralesPct": 15,
+  "utilidadPct": 10,
+  "grupos": [
+   {
+    "id": "e3-g-1",
+    "codigo": "1",
+    "nombre": "Obras civiles",
+    "peso": 0.2238,
+    "frente": "civil"
+   },
+   {
+    "id": "e3-g-2",
+    "codigo": "2",
+    "nombre": "Estructuras metálicas",
+    "peso": 0.2689,
+    "frente": "civil"
+   },
+   {
+    "id": "e3-g-3",
+    "codigo": "3",
+    "nombre": "Sistema de puesta a tierra",
+    "peso": 0.2445,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "e3-g-4",
+    "codigo": "4",
+    "nombre": "Sistema de protección atmosférica",
+    "peso": 0.2103,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "e3-g-5",
+    "codigo": "5",
+    "nombre": "Señalética",
+    "peso": 0.0451,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "e3-g-6",
+    "codigo": "6",
+    "nombre": "Orden y limpieza",
+    "peso": 0.0074,
+    "frente": "civil"
+   }
+  ],
+  "partidas": [
+   {
+    "id": "e3-w-1.1",
+    "grupoId": "e3-g-1",
+    "codigo": "1.1",
+    "descripcion": "Excavación para zapatas (manual)",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 58.74,
+    "peso": 0.0537,
+    "precioRef": 469.94
+   },
+   {
+    "id": "e3-w-1.2",
+    "grupoId": "e3-g-1",
+    "codigo": "1.2",
+    "descripcion": "Habilitación de acero de refuerzo y pernos de anclaje",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 354.2,
+    "peso": 0.3238,
+    "precioRef": 2833.62
+   },
+   {
+    "id": "e3-w-1.3",
+    "grupoId": "e3-g-1",
+    "codigo": "1.3",
+    "descripcion": "Encofrado y desencofrado",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 58.09,
+    "peso": 0.0531,
+    "precioRef": 464.69
+   },
+   {
+    "id": "e3-w-1.4",
+    "grupoId": "e3-g-1",
+    "codigo": "1.4",
+    "descripcion": "Aplicación de concreto premezclado",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 622.75,
+    "peso": 0.5693,
+    "precioRef": 4982.02
+   },
+   {
+    "id": "e3-w-2.1",
+    "grupoId": "e3-g-2",
+    "codigo": "2.1",
+    "descripcion": "Montaje y desmontaje de andamios (3 cuerpos)",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 3619.14,
+    "peso": 0.3442,
+    "precioRef": 3619.14
+   },
+   {
+    "id": "e3-w-2.2",
+    "grupoId": "e3-g-2",
+    "codigo": "2.2",
+    "descripcion": "Columnas metálicas",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 765.47,
+    "peso": 0.0728,
+    "precioRef": 765.47
+   },
+   {
+    "id": "e3-w-2.3",
+    "grupoId": "e3-g-2",
+    "codigo": "2.3",
+    "descripcion": "Vigas metálicas",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 272.33,
+    "peso": 0.0259,
+    "precioRef": 272.33
+   },
+   {
+    "id": "e3-w-2.4",
+    "grupoId": "e3-g-2",
+    "codigo": "2.4",
+    "descripcion": "Correas metálicas superiores",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 149.31,
+    "peso": 0.0142,
+    "precioRef": 149.31
+   },
+   {
+    "id": "e3-w-2.5",
+    "grupoId": "e3-g-2",
+    "codigo": "2.5",
+    "descripcion": "Canaletas y bajantes pluviales",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 646.65,
+    "peso": 0.0615,
+    "precioRef": 646.65
+   },
+   {
+    "id": "e3-w-2.6",
+    "grupoId": "e3-g-2",
+    "codigo": "2.6",
+    "descripcion": "Cobertura TR-4",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 5061.75,
+    "peso": 0.4814,
+    "precioRef": 5061.75
+   },
+   {
+    "id": "e3-w-3.1",
+    "grupoId": "e3-g-3",
+    "codigo": "3.1",
+    "descripcion": "Excavación para pozos de puesta a tierra (incluye relleno)",
+    "unidad": "und",
+    "metrado": 6,
+    "precioUnit": 253.99,
+    "peso": 0.1594,
+    "precioRef": 1523.95
+   },
+   {
+    "id": "e3-w-3.2",
+    "grupoId": "e3-g-3",
+    "codigo": "3.2",
+    "descripcion": "Instalación de pozo de puesta a tierra",
+    "unidad": "und",
+    "metrado": 6,
+    "precioUnit": 680.87,
+    "peso": 0.4273,
+    "precioRef": 4085.22
+   },
+   {
+    "id": "e3-w-3.3",
+    "grupoId": "e3-g-3",
+    "codigo": "3.3",
+    "descripcion": "Instalación de malla a tierra 4/0 AWG",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 1516.3,
+    "peso": 0.1586,
+    "precioRef": 1516.3
+   },
+   {
+    "id": "e3-w-3.4",
+    "grupoId": "e3-g-3",
+    "codigo": "3.4",
+    "descripcion": "Punto de aterramiento en 2/0 AWG",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 708.44,
+    "peso": 0.0741,
+    "precioRef": 708.44
+   },
+   {
+    "id": "e3-w-3.5",
+    "grupoId": "e3-g-3",
+    "codigo": "3.5",
+    "descripcion": "Medición de resistencia de puesta a tierra",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 429.27,
+    "peso": 0.0449,
+    "precioRef": 429.27
+   },
+   {
+    "id": "e3-w-3.6",
+    "grupoId": "e3-g-3",
+    "codigo": "3.6",
+    "descripcion": "Medición de continuidad estructural",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 240.93,
+    "peso": 0.0252,
+    "precioRef": 240.93
+   },
+   {
+    "id": "e3-w-3.7",
+    "grupoId": "e3-g-3",
+    "codigo": "3.7",
+    "descripcion": "Medición de tensión de toque y paso",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 1057.4,
+    "peso": 0.1106,
+    "precioRef": 1057.4
+   },
+   {
+    "id": "e3-w-4.1",
+    "grupoId": "e3-g-4",
+    "codigo": "4.1",
+    "descripcion": "Instalación de captor Thompson 1/2\" x 24\" (con extensión)",
+    "unidad": "und",
+    "metrado": 6,
+    "precioUnit": 594.95,
+    "peso": 0.4341,
+    "precioRef": 3569.71
+   },
+   {
+    "id": "e3-w-4.2",
+    "grupoId": "e3-g-4",
+    "codigo": "4.2",
+    "descripcion": "Bajante de pararrayo (Cu desnudo 70 mm²)",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 4653.54,
+    "peso": 0.5659,
+    "precioRef": 4653.54
+   },
+   {
+    "id": "e3-w-5.1",
+    "grupoId": "e3-g-5",
+    "codigo": "5.1",
+    "descripcion": "Mapa de cobertura de protección atmosférica (1.2 x 0.80 m)",
+    "unidad": "und",
+    "metrado": 1,
+    "precioUnit": 1350.33,
+    "peso": 0.7657,
+    "precioRef": 1350.33
+   },
+   {
+    "id": "e3-w-5.2",
+    "grupoId": "e3-g-5",
+    "codigo": "5.2",
+    "descripcion": "Señalética de límite de protección atmosférica (0.40 x 0.70 m)",
+    "unidad": "und",
+    "metrado": 2,
+    "precioUnit": 159.25,
+    "peso": 0.1806,
+    "precioRef": 318.49
+   },
+   {
+    "id": "e3-w-5.3",
+    "grupoId": "e3-g-5",
+    "codigo": "5.3",
+    "descripcion": "Señalética de área protegida en alerta roja (refugio)",
+    "unidad": "und",
+    "metrado": 2,
+    "precioUnit": 47.26,
+    "peso": 0.0536,
+    "precioRef": 94.52
+   },
+   {
+    "id": "e3-w-6.1",
+    "grupoId": "e3-g-6",
+    "codigo": "6.1",
+    "descripcion": "Orden y limpieza",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 289.36,
+    "peso": 1,
+    "precioRef": 289.36
+   }
+  ],
+  "programado": [
+   {
+    "id": "exp-003-c-01",
+    "dia": 1,
+    "fecha": "2026-11-26",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.0299
+   },
+   {
+    "id": "exp-003-c-02",
+    "dia": 2,
+    "fecha": "2026-11-27",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.0746
+   },
+   {
+    "id": "exp-003-c-03",
+    "dia": 3,
+    "fecha": "2026-11-28",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.1343
+   },
+   {
+    "id": "exp-003-c-04",
+    "dia": 4,
+    "fecha": "2026-11-29",
+    "programadoDia": 0.0896,
+    "programadoAcum": 0.2239
+   },
+   {
+    "id": "exp-003-c-05",
+    "dia": 5,
+    "fecha": "2026-11-30",
+    "programadoDia": 0.0746,
+    "programadoAcum": 0.2985
+   },
+   {
+    "id": "exp-003-c-06",
+    "dia": 6,
+    "fecha": "2026-12-01",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.3582
+   },
+   {
+    "id": "exp-003-c-07",
+    "dia": 7,
+    "fecha": "2026-12-02",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.403
+   },
+   {
+    "id": "exp-003-c-08",
+    "dia": 8,
+    "fecha": "2026-12-03",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.4478
+   },
+   {
+    "id": "exp-003-c-09",
+    "dia": 9,
+    "fecha": "2026-12-04",
+    "programadoDia": 0.0746,
+    "programadoAcum": 0.5224
+   },
+   {
+    "id": "exp-003-c-10",
+    "dia": 10,
+    "fecha": "2026-12-05",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.5522
+   },
+   {
+    "id": "exp-003-c-11",
+    "dia": 11,
+    "fecha": "2026-12-06",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.5821
+   },
+   {
+    "id": "exp-003-c-12",
+    "dia": 12,
+    "fecha": "2026-12-07",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.6119
+   },
+   {
+    "id": "exp-003-c-13",
+    "dia": 13,
+    "fecha": "2026-12-08",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.6269
+   },
+   {
+    "id": "exp-003-c-14",
+    "dia": 14,
+    "fecha": "2026-12-09",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.6716
+   },
+   {
+    "id": "exp-003-c-15",
+    "dia": 15,
+    "fecha": "2026-12-10",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.7015
+   },
+   {
+    "id": "exp-003-c-16",
+    "dia": 16,
+    "fecha": "2026-12-11",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.7313
+   },
+   {
+    "id": "exp-003-c-17",
+    "dia": 17,
+    "fecha": "2026-12-12",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.7463
+   },
+   {
+    "id": "exp-003-c-18",
+    "dia": 18,
+    "fecha": "2026-12-13",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.7612
+   },
+   {
+    "id": "exp-003-c-19",
+    "dia": 19,
+    "fecha": "2026-12-14",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.791
+   },
+   {
+    "id": "exp-003-c-20",
+    "dia": 20,
+    "fecha": "2026-12-15",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.8358
+   },
+   {
+    "id": "exp-003-c-21",
+    "dia": 21,
+    "fecha": "2026-12-16",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.8806
+   },
+   {
+    "id": "exp-003-c-22",
+    "dia": 22,
+    "fecha": "2026-12-17",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.8955
+   },
+   {
+    "id": "exp-003-c-23",
+    "dia": 23,
+    "fecha": "2026-12-18",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.9104
+   },
+   {
+    "id": "exp-003-c-24",
+    "dia": 24,
+    "fecha": "2026-12-19",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.9701
+   },
+   {
+    "id": "exp-003-c-25",
+    "dia": 25,
+    "fecha": "2026-12-20",
+    "programadoDia": 0.0299,
+    "programadoAcum": 1
+   }
+  ],
+  "creadoPor": "u-lider1",
+  "creadoEn": "2026-11-20T08:00:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-11-20T08:00:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "lb-exp-003-2",
+  "expedienteId": "exp-003",
+  "version": 2,
+  "vigente": true,
+  "congeladaEn": "2026-12-08T11:00:00-05:00",
+  "costoDirecto": 39356.36,
+  "gastosGeneralesPct": 15,
+  "utilidadPct": 10,
+  "grupos": [
+   {
+    "id": "e3-g-1",
+    "codigo": "1",
+    "nombre": "Obras civiles",
+    "peso": 0.2223,
+    "frente": "civil"
+   },
+   {
+    "id": "e3-g-2",
+    "codigo": "2",
+    "nombre": "Estructuras metálicas",
+    "peso": 0.2672,
+    "frente": "civil"
+   },
+   {
+    "id": "e3-g-3",
+    "codigo": "3",
+    "nombre": "Sistema de puesta a tierra",
+    "peso": 0.2494,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "e3-g-4",
+    "codigo": "4",
+    "nombre": "Sistema de protección atmosférica",
+    "peso": 0.2089,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "e3-g-5",
+    "codigo": "5",
+    "nombre": "Señalética",
+    "peso": 0.0448,
+    "frente": "electromecanico"
+   },
+   {
+    "id": "e3-g-6",
+    "codigo": "6",
+    "nombre": "Orden y limpieza",
+    "peso": 0.0074,
+    "frente": "civil"
+   }
+  ],
+  "partidas": [
+   {
+    "id": "e3-w-1.1",
+    "grupoId": "e3-g-1",
+    "codigo": "1.1",
+    "descripcion": "Excavación para zapatas (manual)",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 58.74,
+    "peso": 0.0479,
+    "precioRef": 469.94
+   },
+   {
+    "id": "e3-w-1.2",
+    "grupoId": "e3-g-1",
+    "codigo": "1.2",
+    "descripcion": "Habilitación de acero de refuerzo y pernos de anclaje",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 354.2,
+    "peso": 0.2887,
+    "precioRef": 2833.62
+   },
+   {
+    "id": "e3-w-1.3",
+    "grupoId": "e3-g-1",
+    "codigo": "1.3",
+    "descripcion": "Encofrado y desencofrado",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 58.09,
+    "peso": 0.0473,
+    "precioRef": 464.69
+   },
+   {
+    "id": "e3-w-1.4",
+    "grupoId": "e3-g-1",
+    "codigo": "1.4",
+    "descripcion": "Aplicación de concreto premezclado",
+    "unidad": "und",
+    "metrado": 8,
+    "precioUnit": 622.75,
+    "peso": 0.5076,
+    "precioRef": 4982.02
+   },
+   {
+    "id": "e3-w-2.1",
+    "grupoId": "e3-g-2",
+    "codigo": "2.1",
+    "descripcion": "Montaje y desmontaje de andamios (3 cuerpos)",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 3619.14,
+    "peso": 0.3687,
+    "precioRef": 3619.14
+   },
+   {
+    "id": "e3-w-2.2",
+    "grupoId": "e3-g-2",
+    "codigo": "2.2",
+    "descripcion": "Columnas metálicas",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 765.47,
+    "peso": 0.078,
+    "precioRef": 765.47
+   },
+   {
+    "id": "e3-w-2.3",
+    "grupoId": "e3-g-2",
+    "codigo": "2.3",
+    "descripcion": "Vigas metálicas",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 272.33,
+    "peso": 0.0277,
+    "precioRef": 272.33
+   },
+   {
+    "id": "e3-w-2.4",
+    "grupoId": "e3-g-2",
+    "codigo": "2.4",
+    "descripcion": "Correas metálicas superiores",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 149.31,
+    "peso": 0.0152,
+    "precioRef": 149.31
+   },
+   {
+    "id": "e3-w-2.5",
+    "grupoId": "e3-g-2",
+    "codigo": "2.5",
+    "descripcion": "Canaletas y bajantes pluviales",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 646.65,
+    "peso": 0.0659,
+    "precioRef": 646.65
+   },
+   {
+    "id": "e3-w-2.6",
+    "grupoId": "e3-g-2",
+    "codigo": "2.6",
+    "descripcion": "Cobertura TR-4",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 5061.75,
+    "peso": 0.5157,
+    "precioRef": 5061.75
+   },
+   {
+    "id": "e3-w-3.1",
+    "grupoId": "e3-g-3",
+    "codigo": "3.1",
+    "descripcion": "Excavación para pozos de puesta a tierra (incluye relleno)",
+    "unidad": "und",
+    "metrado": 7,
+    "precioUnit": 253.99,
+    "peso": 0.1811,
+    "precioRef": 1777.93
+   },
+   {
+    "id": "e3-w-3.2",
+    "grupoId": "e3-g-3",
+    "codigo": "3.2",
+    "descripcion": "Instalación de pozo de puesta a tierra",
+    "unidad": "und",
+    "metrado": 6,
+    "precioUnit": 680.87,
+    "peso": 0.4162,
+    "precioRef": 4085.22
+   },
+   {
+    "id": "e3-w-3.3",
+    "grupoId": "e3-g-3",
+    "codigo": "3.3",
+    "descripcion": "Instalación de malla a tierra 4/0 AWG",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 1516.3,
+    "peso": 0.1545,
+    "precioRef": 1516.3
+   },
+   {
+    "id": "e3-w-3.4",
+    "grupoId": "e3-g-3",
+    "codigo": "3.4",
+    "descripcion": "Punto de aterramiento en 2/0 AWG",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 708.44,
+    "peso": 0.0722,
+    "precioRef": 708.44
+   },
+   {
+    "id": "e3-w-3.5",
+    "grupoId": "e3-g-3",
+    "codigo": "3.5",
+    "descripcion": "Medición de resistencia de puesta a tierra",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 429.27,
+    "peso": 0.0437,
+    "precioRef": 429.27
+   },
+   {
+    "id": "e3-w-3.6",
+    "grupoId": "e3-g-3",
+    "codigo": "3.6",
+    "descripcion": "Medición de continuidad estructural",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 240.93,
+    "peso": 0.0245,
+    "precioRef": 240.93
+   },
+   {
+    "id": "e3-w-3.7",
+    "grupoId": "e3-g-3",
+    "codigo": "3.7",
+    "descripcion": "Medición de tensión de toque y paso",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 1057.4,
+    "peso": 0.1077,
+    "precioRef": 1057.4
+   },
+   {
+    "id": "e3-w-4.1",
+    "grupoId": "e3-g-4",
+    "codigo": "4.1",
+    "descripcion": "Instalación de captor Thompson 1/2\" x 24\" (con extensión)",
+    "unidad": "und",
+    "metrado": 6,
+    "precioUnit": 594.95,
+    "peso": 0.3637,
+    "precioRef": 3569.71
+   },
+   {
+    "id": "e3-w-4.2",
+    "grupoId": "e3-g-4",
+    "codigo": "4.2",
+    "descripcion": "Bajante de pararrayo (Cu desnudo 70 mm²)",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 4653.54,
+    "peso": 0.4741,
+    "precioRef": 4653.54
+   },
+   {
+    "id": "e3-w-5.1",
+    "grupoId": "e3-g-5",
+    "codigo": "5.1",
+    "descripcion": "Mapa de cobertura de protección atmosférica (1.2 x 0.80 m)",
+    "unidad": "und",
+    "metrado": 1,
+    "precioUnit": 1350.33,
+    "peso": 0.1376,
+    "precioRef": 1350.33
+   },
+   {
+    "id": "e3-w-5.2",
+    "grupoId": "e3-g-5",
+    "codigo": "5.2",
+    "descripcion": "Señalética de límite de protección atmosférica (0.40 x 0.70 m)",
+    "unidad": "und",
+    "metrado": 2,
+    "precioUnit": 159.25,
+    "peso": 0.0324,
+    "precioRef": 318.49
+   },
+   {
+    "id": "e3-w-5.3",
+    "grupoId": "e3-g-5",
+    "codigo": "5.3",
+    "descripcion": "Señalética de área protegida en alerta roja (refugio)",
+    "unidad": "und",
+    "metrado": 2,
+    "precioUnit": 47.26,
+    "peso": 0.0096,
+    "precioRef": 94.52
+   },
+   {
+    "id": "e3-w-6.1",
+    "grupoId": "e3-g-6",
+    "codigo": "6.1",
+    "descripcion": "Orden y limpieza",
+    "unidad": "glb",
+    "metrado": 1,
+    "precioUnit": 289.36,
+    "peso": 0.0295,
+    "precioRef": 289.36
+   }
+  ],
+  "programado": [
+   {
+    "id": "exp-003-c-01",
+    "dia": 1,
+    "fecha": "2026-11-26",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.0299
+   },
+   {
+    "id": "exp-003-c-02",
+    "dia": 2,
+    "fecha": "2026-11-27",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.0746
+   },
+   {
+    "id": "exp-003-c-03",
+    "dia": 3,
+    "fecha": "2026-11-28",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.1343
+   },
+   {
+    "id": "exp-003-c-04",
+    "dia": 4,
+    "fecha": "2026-11-29",
+    "programadoDia": 0.0896,
+    "programadoAcum": 0.2239
+   },
+   {
+    "id": "exp-003-c-05",
+    "dia": 5,
+    "fecha": "2026-11-30",
+    "programadoDia": 0.0746,
+    "programadoAcum": 0.2985
+   },
+   {
+    "id": "exp-003-c-06",
+    "dia": 6,
+    "fecha": "2026-12-01",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.3582
+   },
+   {
+    "id": "exp-003-c-07",
+    "dia": 7,
+    "fecha": "2026-12-02",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.403
+   },
+   {
+    "id": "exp-003-c-08",
+    "dia": 8,
+    "fecha": "2026-12-03",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.4478
+   },
+   {
+    "id": "exp-003-c-09",
+    "dia": 9,
+    "fecha": "2026-12-04",
+    "programadoDia": 0.0746,
+    "programadoAcum": 0.5224
+   },
+   {
+    "id": "exp-003-c-10",
+    "dia": 10,
+    "fecha": "2026-12-05",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.5522
+   },
+   {
+    "id": "exp-003-c-11",
+    "dia": 11,
+    "fecha": "2026-12-06",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.5821
+   },
+   {
+    "id": "exp-003-c-12",
+    "dia": 12,
+    "fecha": "2026-12-07",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.6119
+   },
+   {
+    "id": "exp-003-c-13",
+    "dia": 13,
+    "fecha": "2026-12-08",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.6269
+   },
+   {
+    "id": "exp-003-c-14",
+    "dia": 14,
+    "fecha": "2026-12-09",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.6716
+   },
+   {
+    "id": "exp-003-c-15",
+    "dia": 15,
+    "fecha": "2026-12-10",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.7015
+   },
+   {
+    "id": "exp-003-c-16",
+    "dia": 16,
+    "fecha": "2026-12-11",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.7313
+   },
+   {
+    "id": "exp-003-c-17",
+    "dia": 17,
+    "fecha": "2026-12-12",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.7463
+   },
+   {
+    "id": "exp-003-c-18",
+    "dia": 18,
+    "fecha": "2026-12-13",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.7612
+   },
+   {
+    "id": "exp-003-c-19",
+    "dia": 19,
+    "fecha": "2026-12-14",
+    "programadoDia": 0.0299,
+    "programadoAcum": 0.791
+   },
+   {
+    "id": "exp-003-c-20",
+    "dia": 20,
+    "fecha": "2026-12-15",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.8358
+   },
+   {
+    "id": "exp-003-c-21",
+    "dia": 21,
+    "fecha": "2026-12-16",
+    "programadoDia": 0.0448,
+    "programadoAcum": 0.8806
+   },
+   {
+    "id": "exp-003-c-22",
+    "dia": 22,
+    "fecha": "2026-12-17",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.8955
+   },
+   {
+    "id": "exp-003-c-23",
+    "dia": 23,
+    "fecha": "2026-12-18",
+    "programadoDia": 0.0149,
+    "programadoAcum": 0.9104
+   },
+   {
+    "id": "exp-003-c-24",
+    "dia": 24,
+    "fecha": "2026-12-19",
+    "programadoDia": 0.0597,
+    "programadoAcum": 0.9701
+   },
+   {
+    "id": "exp-003-c-25",
+    "dia": 25,
+    "fecha": "2026-12-20",
+    "programadoDia": 0.0299,
+    "programadoAcum": 1
+   }
+  ],
+  "creadoPor": "u-lider1",
+  "creadoEn": "2026-12-08T11:00:00-05:00",
+  "actualizadoPor": "u-lider1",
+  "actualizadoEn": "2026-12-08T11:00:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced",
+  "motivoRevision": "Zanja adicional por colado de material en pozo P.T. N.º 5 — metrado de pozos de puesta a tierra 6 → 7 und (SC aprobada)."
+ }
+]

@@ -1,0 +1,141 @@
+/*
+ * Envoltorio mínimo de IndexedDB (sin dependencias).
+ * Almacenes: kv, meta de entidades, blobs de evidencias, outbox, conflictos y telemetría.
+ */
+
+const DB_NAME = "lce-obras";
+const DB_VERSION = 3;
+
+let dbPromise: Promise<IDBDatabase> | null = null;
+
+function abrirDB(): Promise<IDBDatabase> {
+  if (typeof indexedDB === "undefined") {
+    return Promise.reject(new Error("IndexedDB no disponible"));
+  }
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        // Almacén clave-valor para sesión, config y banderas
+        if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+        // Entidades con clave "id"
+        for (const store of [
+          "usuarios", "expedientes", "lineasBase", "componentes", "solicitudesCambio",
+          "reportes", "tareos", "cuadrillas", "personal", "recursos", "valorizaciones",
+          "bitacora",
+          /* v3: gestión ampliada — equipos, órdenes, pedidos, NC, incidentes, actas */
+          "equiposParte", "ordenes", "pedidos", "ncs", "incidentes", "actas",
+        ]) {
+          if (!db.objectStoreNames.contains(store)) db.createObjectStore(store, { keyPath: "id" });
+        }
+        if (!db.objectStoreNames.contains("outbox")) db.createObjectStore("outbox", { keyPath: "id" });
+        if (!db.objectStoreNames.contains("conflictos")) db.createObjectStore("conflictos", { keyPath: "id" });
+        if (!db.objectStoreNames.contains("telemetria")) db.createObjectStore("telemetria", { keyPath: "id" });
+        // Blobs de evidencias: clave = archivoId
+        if (!db.objectStoreNames.contains("blobs")) db.createObjectStore("blobs");
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  return dbPromise;
+}
+
+function tx<T>(
+  store: string,
+  modo: IDBTransactionMode,
+  fn: (s: IDBObjectStore) => IDBRequest<T> | void
+): Promise<T | undefined> {
+  return abrirDB().then(
+    (db) =>
+      new Promise<T | undefined>((resolve, reject) => {
+        const t = db.transaction(store, modo);
+        const s = t.objectStore(store);
+        let req: IDBRequest<T> | void;
+        try {
+          req = fn(s);
+        } catch (e) {
+          reject(e);
+          return;
+        }
+        t.oncomplete = () => resolve(req ? (req as IDBRequest<T>).result : undefined);
+        t.onerror = () => reject(t.error);
+        t.onabort = () => reject(t.error);
+      })
+  );
+}
+
+/* ---------- kv ---------- */
+export async function kvGet<T>(clave: string): Promise<T | undefined> {
+  return tx<T>("kv", "readonly", (s) => s.get(clave) as IDBRequest<T>);
+}
+export async function kvSet<T>(clave: string, valor: T): Promise<void> {
+  await tx("kv", "readwrite", (s) => {
+    s.put(valor, clave);
+  });
+}
+export async function kvDel(clave: string): Promise<void> {
+  await tx("kv", "readwrite", (s) => {
+    s.delete(clave);
+  });
+}
+
+/* ---------- entidades genéricas (keyPath id) ---------- */
+export async function todos<T>(store: string): Promise<T[]> {
+  const r = await tx<T[]>("" + store, "readonly", (s) => s.getAll() as IDBRequest<T[]>);
+  return r ?? [];
+}
+export async function porId<T>(store: string, id: string): Promise<T | undefined> {
+  const r = await tx<T>(store, "readonly", (s) => s.get(id) as IDBRequest<T>);
+  return r;
+}
+export async function guardar<T extends { id: string }>(store: string, obj: T): Promise<void> {
+  await tx(store, "readwrite", (s) => {
+    s.put(obj);
+  });
+}
+export async function guardarMuchos<T extends { id: string }>(store: string, objs: T[]): Promise<void> {
+  await tx(store, "readwrite", (s) => {
+    for (const o of objs) s.put(o);
+  });
+}
+export async function eliminar(store: string, id: string): Promise<void> {
+  await tx(store, "readwrite", (s) => {
+    s.delete(id);
+  });
+}
+export async function vaciar(store: string): Promise<void> {
+  await tx(store, "readwrite", (s) => {
+    s.clear();
+  });
+}
+
+/* ---------- blobs de evidencias ---------- */
+export async function guardarBlob(archivoId: string, blob: Blob): Promise<void> {
+  await tx("blobs", "readwrite", (s) => {
+    s.put(blob, archivoId);
+  });
+}
+export async function obtenerBlob(archivoId: string): Promise<Blob | undefined> {
+  return tx<Blob>("blobs", "readonly", (s) => s.get(archivoId) as IDBRequest<Blob>);
+}
+export async function eliminarBlob(archivoId: string): Promise<void> {
+  await tx("blobs", "readwrite", (s) => {
+    s.delete(archivoId);
+  });
+}
+
+/* ---------- reinicio total (datos de demostración) ---------- */
+export async function reiniciarTodo(): Promise<void> {
+  const db = await abrirDB();
+  const nombres = Array.from(db.objectStoreNames);
+  await Promise.all(
+    nombres.map(
+      (n) =>
+        tx(n, "readwrite", (s) => {
+          s.clear();
+        }).catch(() => undefined)
+    )
+  );
+}

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "acta-001", "expedienteId": "exp-001", "tipo": "inicio", "fecha": "2026-03-08",
+  "cuerpo": "En la Plataforma XP, Chuquibambilla, Grau — Apurímac, a los 8 días del mes de marzo de 2026, se deja constancia del inicio de la ejecución de la obra «Sistema de Protección Atmosférica — Oficinas XP», correspondiente a la OC 4400669180. El plazo contractual es de 25 días calendario. Participaron el Jefe de Obra de LCE Ingeniería y Construcción S.A.C. y el supervisor designado por el Cliente Minero, quienes verificaron la entrega del frente y las condiciones de partida.",
+  "referencias": "OC 4400669180 · Línea base v1",
+  "porId": "u-lider1", "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "acta-002", "expedienteId": "exp-001", "tipo": "paralizacion", "fecha": "2026-03-16",
+  "cuerpo": "A las 13:10 horas del 16 de marzo de 2026 se registró la paralización parcial de los trabajos en altura en el frente civil, por tormenta eléctrica sobre la Plataforma XP. La actividad se reanudó a las 14:55 horas (1.75 h). El personal se retiró a las zonas de seguridad y se aplicó el protocolo de suspensión por condiciones climáticas adversas.",
+  "referencias": "Reporte diario N.º 7 (frente civil)",
+  "porId": "u-020", "syncEstado": "synced", "versionLocal": 1
+ }
+]

@@ -1,0 +1,87 @@
+[
+ {
+  "id": "u-admin",
+  "nombre": "Grecia Paccara — Adm. y Talento Humano",
+  "usuario": "admin",
+  "rol": "administrador",
+  "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
+  "activo": true
+ },
+ {
+  "id": "u-lider1",
+  "nombre": "Carlos Marreros Davila — Gerente de Operaciones",
+  "usuario": "lider1",
+  "rol": "lider_proyecto",
+  "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
+  "activo": true
+ },
+ {
+  "id": "u-lider2",
+  "nombre": "Romulo Alejo Huaraca — Contabilidad",
+  "usuario": "lider2",
+  "rol": "lider_proyecto",
+  "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
+  "activo": true
+ },
+ {
+  "id": "u-020",
+  "nombre": "Max Gallegos Quilla — Jefe Oficina Técnica",
+  "usuario": "jefe1",
+  "rol": "jefe_obra",
+  "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
+  "activo": true
+ },
+ {
+  "id": "u-021",
+  "nombre": "Dennis Yucra Machuca — Jefe de Producción",
+  "usuario": "jefe2",
+  "rol": "jefe_obra",
+  "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
+  "activo": true
+ },
+ {
+  "id": "u-022",
+  "nombre": "Jaime Ramos Carrasco — Jefe de Proyectos TI",
+  "usuario": "jefe3",
+  "rol": "jefe_obra",
+  "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
+  "activo": true
+ },
+ {
+  "id": "u-sup1",
+  "nombre": "Jesús Quispe Choquepuri — Supervisor OT (Civil)",
+  "usuario": "sup1",
+  "rol": "supervisor_frente",
+  "frente": "civil",
+  "expedienteId": "exp-001",
+  "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
+  "activo": true
+ },
+ {
+  "id": "u-sup2",
+  "nombre": "Juvenal Checcori Iberos — Supervisor Electromecánico",
+  "usuario": "sup2",
+  "rol": "supervisor_frente",
+  "frente": "electromecanico",
+  "expedienteId": "exp-001",
+  "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
+  "activo": true
+ },
+ {
+  "id": "u-ger",
+  "nombre": "Erick Paccara Mamani — Gerente General",
+  "usuario": "gerencia",
+  "rol": "gerencia",
+  "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
+  "activo": true
+ },
+ {
+  "id": "u-cli",
+  "nombre": "Supervisor del Cliente (demo)",
+  "usuario": "cliente",
+  "rol": "cliente",
+  "obrasCompartidasIds": ["exp-001", "exp-003"],
+  "hash": "e4820416857081917449dac83bb6b8bbc84c1bb8295ce96499e4c9d2b349ab16",
+  "activo": true
+ }
+]

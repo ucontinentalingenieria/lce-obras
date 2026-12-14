@@ -1,0 +1,13 @@
+[
+ {
+  "id": "sc-001",
+  "expedienteId": "exp-001",
+  "partidaId": "w-1.4",
+  "metradoPropuesto": 9,
+  "motivo": "En campo se identificó una zapata adicional (Z5) no prevista en el plan; se requiere ampliar el metrado de concreto de 8 a 9 und.",
+  "estado": "pendiente",
+  "porUsuarioId": "u-020",
+  "resueltaPorId": null,
+  "fecha": "2026-12-05T16:40:00-05:00"
+ }
+]

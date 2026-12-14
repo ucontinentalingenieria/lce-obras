@@ -1,0 +1,25 @@
+[
+ {
+  "id": "nc-001", "expedienteId": "exp-001", "numero": 1, "fecha": "2026-03-14", "origen": "reporte",
+  "referenciaId": "rep-05",
+  "descripcion": "Soportería del ducto instalada sin pintura anticorrosiva en soldaduras de campo, contrary al procedimiento de revestimientos (PR-LCE-014).",
+  "gravedad": "mayor", "planAccion": "Reprocesar soldaduras (cepillado + pintura epóxica) en 8 soportes; verificación visual por supervisor y registro fotográfico.",
+  "responsableId": "u-020", "fechaCompromiso": "2026-03-19", "estado": "cerrada",
+  "cierreNota": "Cerrada el 18/03: 8/8 soportes reprocesados y verificados con evidencia fotográfica.",
+  "porId": "u-lider1", "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "nc-002", "expedienteId": "exp-001", "numero": 2, "fecha": "2026-03-21", "origen": "valorizacion",
+  "descripcion": "Valorización del periodo incluye metrado de cable en bandeja sin respaldo del reporte diario correspondiente (día 13, frente electromecánico).",
+  "gravedad": "menor", "planAccion": "Adjuntar reporte corregido y recalcular línea de la valorización antes de presentar.",
+  "responsableId": "u-020", "fechaCompromiso": "2026-03-25", "estado": "tratamiento",
+  "porId": "u-lider1", "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "nc-003", "expedienteId": "exp-001", "numero": 3, "fecha": "2026-03-24", "origen": "libre",
+  "descripcion": "Bandejas de cableado instaladas con curvatura menor al radio mínimo indicado por el fabricante (300 mm) en el tramo entre columnas C-4 y C-6.",
+  "gravedad": "mayor", "planAccion": "Rehacer el tramo afectado (12 m) con radio ≥ 300 mm; medir con plantilla y documentar; inspección conjunta con el cliente.",
+  "responsableId": "u-sup2", "fechaCompromiso": "2026-03-27", "estado": "abierta",
+  "porId": "u-lider1", "syncEstado": "synced", "versionLocal": 1
+ }
+]

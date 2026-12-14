@@ -1,0 +1,2352 @@
+[
+ {
+  "id": "tr-exp-001-2026-11-26-c-civil-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-11-26",
+  "cuadrillaId": "c-civil-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-001",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-002",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-003",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-004",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-005",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-006",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-007",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-26T17:05:00-05:00",
+   "validadoEn": "2026-11-27T09:00:00-05:00"
+  },
+  "autorId": "u-sup1",
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-11-26T07:40:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-11-26T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-11-26-c-eme-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-11-26",
+  "cuadrillaId": "c-eme-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-26T17:05:00-05:00",
+   "validadoEn": "2026-11-27T09:00:00-05:00"
+  },
+  "autorId": "u-sup2",
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-11-26T07:40:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-11-26T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-11-27-c-civil-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-11-27",
+  "cuadrillaId": "c-civil-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-001",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-002",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-003",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-004",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-005",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-006",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-007",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-27T17:05:00-05:00",
+   "validadoEn": "2026-11-28T09:00:00-05:00"
+  },
+  "autorId": "u-sup1",
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-11-27T07:40:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-11-27T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-11-27-c-eme-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-11-27",
+  "cuadrillaId": "c-eme-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-27T17:05:00-05:00",
+   "validadoEn": "2026-11-28T09:00:00-05:00"
+  },
+  "autorId": "u-sup2",
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-11-27T07:40:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-11-27T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-11-28-c-civil-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-11-28",
+  "cuadrillaId": "c-civil-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-001",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-002",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-003",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-004",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-005",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-006",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-007",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-28T17:05:00-05:00",
+   "validadoEn": "2026-11-29T09:00:00-05:00"
+  },
+  "autorId": "u-sup1",
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-11-28T07:40:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-11-28T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-11-28-c-eme-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-11-28",
+  "cuadrillaId": "c-eme-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-28T17:05:00-05:00",
+   "validadoEn": "2026-11-29T09:00:00-05:00"
+  },
+  "autorId": "u-sup2",
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-11-28T07:40:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-11-28T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-11-29-c-civil-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-11-29",
+  "cuadrillaId": "c-civil-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-001",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-002",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-003",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-004",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-005",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-006",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-007",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "civil",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-29T17:05:00-05:00",
+   "validadoEn": "2026-11-30T09:00:00-05:00"
+  },
+  "autorId": "u-sup1",
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-11-29T07:40:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-11-29T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-11-29-c-eme-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-11-29",
+  "cuadrillaId": "c-eme-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "18:30",
+    "horasNormales": 8,
+    "horasExtra": 0,
+    "horasNoProductivas": 3,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-29T17:05:00-05:00",
+   "validadoEn": "2026-11-30T09:00:00-05:00"
+  },
+  "autorId": "u-sup2",
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-11-29T07:40:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-11-29T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-11-30-c-civil-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-11-30",
+  "cuadrillaId": "c-civil-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-001",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-002",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-003",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-004",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-005",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-006",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-007",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-30T17:05:00-05:00",
+   "validadoEn": "2026-12-01T09:00:00-05:00"
+  },
+  "autorId": "u-sup1",
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-11-30T07:40:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-11-30T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-11-30-c-eme-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-11-30",
+  "cuadrillaId": "c-eme-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-30T17:05:00-05:00",
+   "validadoEn": "2026-12-01T09:00:00-05:00"
+  },
+  "autorId": "u-sup2",
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-11-30T07:40:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-11-30T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-01-c-civil-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-01",
+  "cuadrillaId": "c-civil-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-001",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-002",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-003",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-004",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-005",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-006",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-007",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-12-01T17:05:00-05:00",
+   "validadoEn": "2026-12-02T09:00:00-05:00"
+  },
+  "autorId": "u-sup1",
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-01T07:40:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-12-01T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-01-c-eme-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-01",
+  "cuadrillaId": "c-eme-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-12-01T17:05:00-05:00",
+   "validadoEn": "2026-12-02T09:00:00-05:00"
+  },
+  "autorId": "u-sup2",
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-01T07:40:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-12-01T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-02-c-civil-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-02",
+  "cuadrillaId": "c-civil-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-001",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-002",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-003",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-004",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-005",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-006",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-007",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-12-02T17:05:00-05:00",
+   "validadoEn": "2026-12-03T09:00:00-05:00"
+  },
+  "autorId": "u-sup1",
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-02T07:40:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-12-02T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-02-c-eme-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-02",
+  "cuadrillaId": "c-eme-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-12-02T17:05:00-05:00",
+   "validadoEn": "2026-12-03T09:00:00-05:00"
+  },
+  "autorId": "u-sup2",
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-02T07:40:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-12-02T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-03-c-civil-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-03",
+  "cuadrillaId": "c-civil-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-001",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-002",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-003",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-004",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-005",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-006",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-007",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-12-03T17:05:00-05:00",
+   "validadoEn": "2026-12-04T09:00:00-05:00"
+  },
+  "autorId": "u-sup1",
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-03T07:40:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-12-03T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-03-c-eme-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-03",
+  "cuadrillaId": "c-eme-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-12-03T17:05:00-05:00",
+   "validadoEn": "2026-12-04T09:00:00-05:00"
+  },
+  "autorId": "u-sup2",
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-03T07:40:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-12-03T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-04-c-civil-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-04",
+  "cuadrillaId": "c-civil-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-001",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-002",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-003",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-004",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-005",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-006",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-007",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-12-04T17:05:00-05:00",
+   "validadoEn": "2026-12-05T09:00:00-05:00"
+  },
+  "autorId": "u-sup1",
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-04T07:40:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-12-04T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-04-c-eme-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-04",
+  "cuadrillaId": "c-eme-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-12-04T17:05:00-05:00",
+   "validadoEn": "2026-12-05T09:00:00-05:00"
+  },
+  "autorId": "u-sup2",
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-04T07:40:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-12-04T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-05-c-civil-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-05",
+  "cuadrillaId": "c-civil-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-001",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-002",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-003",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-004",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-005",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-006",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-007",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-12-05T17:05:00-05:00",
+   "validadoEn": "2026-12-06T09:00:00-05:00"
+  },
+  "autorId": "u-sup1",
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-05T07:40:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-12-05T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-05-c-eme-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-05",
+  "cuadrillaId": "c-eme-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-12-05T17:05:00-05:00",
+   "validadoEn": "2026-12-06T09:00:00-05:00"
+  },
+  "autorId": "u-sup2",
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-05T07:40:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-12-05T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-06-c-civil-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-06",
+  "cuadrillaId": "c-civil-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-001",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-002",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-003",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-004",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-005",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-006",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-007",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "civil",
+    "partidaId": ""
+   }
+  ],
+  "estado": "devuelto",
+  "telemetria": {
+   "enviadoEn": "2026-12-06T17:05:00-05:00"
+  },
+  "autorId": "u-sup1",
+  "creadoPor": "u-sup1",
+  "creadoEn": "2026-12-06T07:40:00-05:00",
+  "actualizadoPor": "u-sup1",
+  "actualizadoEn": "2026-12-06T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-001-2026-12-06-c-eme-1",
+  "expedienteId": "exp-001",
+  "fecha": "2026-12-06",
+  "cuadrillaId": "c-eme-1",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "devuelto",
+  "telemetria": {
+   "enviadoEn": "2026-12-06T17:05:00-05:00"
+  },
+  "autorId": "u-sup2",
+  "creadoPor": "u-sup2",
+  "creadoEn": "2026-12-06T07:40:00-05:00",
+  "actualizadoPor": "u-sup2",
+  "actualizadoEn": "2026-12-06T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-003-2026-11-26-c-eme-3",
+  "expedienteId": "exp-003",
+  "fecha": "2026-11-26",
+  "cuadrillaId": "c-eme-3",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-26T17:05:00-05:00",
+   "validadoEn": "2026-11-27T09:00:00-05:00"
+  },
+  "autorId": "u-021",
+  "creadoPor": "u-021",
+  "creadoEn": "2026-11-26T07:40:00-05:00",
+  "actualizadoPor": "u-021",
+  "actualizadoEn": "2026-11-26T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "tr-exp-003-2026-11-27-c-eme-3",
+  "expedienteId": "exp-003",
+  "fecha": "2026-11-27",
+  "cuadrillaId": "c-eme-3",
+  "turno": "dia",
+  "registros": [
+   {
+    "personalId": "t-008",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-009",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-010",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-011",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-012",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-013",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   },
+   {
+    "personalId": "t-014",
+    "estado": "presente",
+    "entrada": "07:30",
+    "salida": "17:00",
+    "horasNormales": 8,
+    "horasExtra": 1.5,
+    "horasNoProductivas": 0,
+    "frenteId": "electromecanico",
+    "partidaId": ""
+   }
+  ],
+  "estado": "validado",
+  "telemetria": {
+   "enviadoEn": "2026-11-27T17:05:00-05:00",
+   "validadoEn": "2026-11-28T09:00:00-05:00"
+  },
+  "autorId": "u-021",
+  "creadoPor": "u-021",
+  "creadoEn": "2026-11-27T07:40:00-05:00",
+  "actualizadoPor": "u-021",
+  "actualizadoEn": "2026-11-27T17:05:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ }
+]

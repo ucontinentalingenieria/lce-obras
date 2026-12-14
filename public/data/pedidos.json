@@ -1,0 +1,34 @@
+[
+ {
+  "id": "ped-001", "expedienteId": "exp-001", "numero": 1, "fecha": "2026-03-20",
+  "solicitanteId": "u-020", "destino": "Frente civil y montaje — Plataforma XP",
+  "lineas": [
+   { "recursoId": "m-002", "cantidad": 40, "comentario": "Solados y bases de equipos" },
+   { "recursoId": "m-005", "cantidad": 12 }
+  ],
+  "urgencia": "normal", "nota": "Para la partida de bases de equipos del bloque XP-1.",
+  "estado": "aprobado", "resueltoPorId": "u-lider1", "resolucion": "Aprobado contra almacén central; entrega el 22/03.",
+  "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "ped-002", "expedienteId": "exp-001", "numero": 2, "fecha": "2026-03-24",
+  "solicitanteId": "u-sup2", "destino": "Frente electromecánico — Sala eléctrica XP",
+  "lineas": [
+   { "recursoId": "m-007", "cantidad": 180, "comentario": "Bajadas a tablero principal" },
+   { "recursoId": "m-008", "cantidad": 90 }
+  ],
+  "urgencia": "alta", "nota": "Stock actual alcanza para 2 días; sin esto se detiene el cableado del tablero.",
+  "estado": "pendiente",
+  "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "ped-003", "expedienteId": "exp-001", "numero": 3, "fecha": "2026-03-25",
+  "solicitanteId": "u-020", "destino": "Almacén de obra — Plataforma XP",
+  "lineas": [
+   { "recursoId": "m-004", "cantidad": 25 }
+  ],
+  "urgencia": "normal", "nota": "Reposición semanal de fierro para soportería.",
+  "estado": "pendiente",
+  "syncEstado": "synced", "versionLocal": 1
+ }
+]

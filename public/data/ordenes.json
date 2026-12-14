@@ -1,0 +1,29 @@
+[
+ {
+  "id": "ord-001", "expedienteId": "exp-001", "numero": 1, "fecha": "2026-03-12", "hora": "10:15",
+  "instruye": "Ing. Paredes — Supervisión del Cliente",
+  "instruccion": "Reubicar el punto de anclaje del sistema de puesta a tierra del edificio XP-2 hacia la cara norte, para liberar el pasaje de camiones de la mina.",
+  "afectaPlazo": true, "afectaCosto": true,
+  "respuesta": "Reubicación ejecutada el 14/03 con cuadrilla propia; costo estimado 0.4 % del contrato. Se remite croquis y metrado para aprobación.",
+  "estado": "respondida", "registradaPorId": "u-020",
+  "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "ord-002", "expedienteId": "exp-001", "numero": 2, "fecha": "2026-03-18", "hora": "14:40",
+  "instruye": "Ing. Paredes — Supervisión del Cliente",
+  "instruccion": "Ampliar el metrado de pararrayos del bloque administrativo de 4 a 6 unidades, por cambio del criterio de cobertura indicado por el área de seguridad de la mina.",
+  "afectaPlazo": false, "afectaCosto": true,
+  "respuesta": "",
+  "estado": "registrada", "registradaPorId": "u-020",
+  "syncEstado": "synced", "versionLocal": 1
+ },
+ {
+  "id": "ord-003", "expedienteId": "exp-001", "numero": 3, "fecha": "2026-03-22", "hora": "09:05",
+  "instruye": "Cpt. Salas — SSOMA Minera",
+  "instruccion": "Suspender trabajos en altura entre las 13:00 y 15:00 mientras opere la volquetta de explosivos por la vía de acceso a la plataforma XP.",
+  "afectaPlazo": true, "afectaCosto": false,
+  "respuesta": "Acordado. Se ajustó el programa del 23/03: izaje en la mañana y actividades a nivel de piso en la tarde.",
+  "estado": "cerrada", "registradaPorId": "u-020",
+  "syncEstado": "synced", "versionLocal": 1
+ }
+]

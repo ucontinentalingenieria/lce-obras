@@ -1,0 +1,187 @@
+[
+ {
+  "id": "pr-270",
+  "numero": "270/2025",
+  "cliente": "Cliente Minero (demo)",
+  "version": 0,
+  "estado": "aprobada",
+  "tecnica": {
+   "antecedentes": "El cliente requiere garantizar la seguridad de las personas y equipamiento de las oficinas XP frente a descargas atmosféricas, conforme al análisis de riesgo de la plataforma.",
+   "alcance": [
+    "Suministro e instalación de sistema de protección atmosférica (captor Thompson, bajantes).",
+    "Sistema de puesta a tierra con pozos, malla 4/0 AWG y puntos de aterramiento.",
+    "Obras civiles complementarias (zapatas) y montaje de estructuras metálicas.",
+    "Señalética de protección atmosférica y mapa de cobertura.",
+    "Pruebas de medición (resistencia, continuidad, toque y paso) y entregables de liberación."
+   ],
+   "entregables": [
+    "Informe final detallado",
+    "Protocolos de continuidad, toque y paso, y resistencia de puesta a tierra",
+    "Plano de cobertura y señalética",
+    "Informe final de liberación de área",
+    "Planos as-built eléctricos y civiles"
+   ],
+   "consideraciones": [
+    "Trabajo en altura en campamento minero (4,100 msnm).",
+    "Coordinación diaria con supervisión del cliente.",
+    "Paralizaciones por tormentas eléctricas según anunciador.",
+    "Cronograma sujeto a condiciones climáticas."
+   ],
+   "plazoDias": 30,
+   "inicioTrasOCDias": 10,
+   "garantiaMeses": 6,
+   "validezOfertaDias": 15
+  },
+  "economica": {
+   "partidas": [
+    {
+     "codigo": "1.01",
+     "nombre": "Obras preliminares",
+     "unidad": "glb",
+     "cantidad": 1,
+     "precio": 163.2
+    },
+    {
+     "codigo": "2.01",
+     "nombre": "Zapatas",
+     "unidad": "glb",
+     "cantidad": 1,
+     "precio": 4935.94
+    },
+    {
+     "codigo": "3.01",
+     "nombre": "Fabricación de estructuras metálicas",
+     "unidad": "glb",
+     "cantidad": 1,
+     "precio": 16485.03
+    },
+    {
+     "codigo": "4.01",
+     "nombre": "Instalación de estructuras metálicas",
+     "unidad": "glb",
+     "cantidad": 1,
+     "precio": 5930.46
+    },
+    {
+     "codigo": "5.01",
+     "nombre": "Sistema de puesta a tierra",
+     "unidad": "glb",
+     "cantidad": 1,
+     "precio": 5392.19
+    },
+    {
+     "codigo": "6.01",
+     "nombre": "Sistema de protección atmosférica",
+     "unidad": "glb",
+     "cantidad": 1,
+     "precio": 4637.52
+    },
+    {
+     "codigo": "7.01",
+     "nombre": "Señalética",
+     "unidad": "glb",
+     "cantidad": 1,
+     "precio": 993.49
+    },
+    {
+     "codigo": "8.01",
+     "nombre": "Entregables",
+     "unidad": "glb",
+     "cantidad": 1,
+     "precio": 564.62
+    }
+   ],
+   "gastosGeneralesPct": 15,
+   "utilidadPct": 10
+  },
+  "historial": [
+   {
+    "version": 0,
+    "fecha": "2026-02-20",
+    "por": "u-otp",
+    "cambio": "Emisión inicial"
+   }
+  ],
+  "creadoPor": "u-otp",
+  "creadoEn": "2026-02-20T10:00:00-05:00",
+  "actualizadoPor": "u-otp",
+  "actualizadoEn": "2026-02-20T10:00:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ },
+ {
+  "id": "pr-271",
+  "numero": "271/2025",
+  "cliente": "Cliente Minero (demo)",
+  "version": 0,
+  "estado": "borrador",
+  "tecnica": {
+   "antecedentes": "Mantenimiento preventivo de tableros eléctricos del taller de Chuquibambilla.",
+   "alcance": [
+    "Inspección y termografía de tableros",
+    "Limpieza y ajuste",
+    "Reemplazo de interruptores termomagnéticos",
+    "Pruebas y protocolo de entrega"
+   ],
+   "entregables": [
+    "Informe de termografía",
+    "Protocolo de pruebas"
+   ],
+   "consideraciones": [
+    "Trabajos sin interrumpir operación del taller."
+   ],
+   "plazoDias": 10,
+   "inicioTrasOCDias": 5,
+   "garantiaMeses": 6,
+   "validezOfertaDias": 15
+  },
+  "economica": {
+   "partidas": [
+    {
+     "codigo": "1.01",
+     "nombre": "Inspección y termografía de tableros",
+     "unidad": "glb",
+     "cantidad": 1,
+     "precio": 850
+    },
+    {
+     "codigo": "1.02",
+     "nombre": "Limpieza y ajuste de tableros",
+     "unidad": "glb",
+     "cantidad": 1,
+     "precio": 1200
+    },
+    {
+     "codigo": "1.03",
+     "nombre": "Reemplazo de interruptores termomagnéticos",
+     "unidad": "und",
+     "cantidad": 12,
+     "precio": 145
+    },
+    {
+     "codigo": "1.04",
+     "nombre": "Pruebas y protocolo de entrega",
+     "unidad": "glb",
+     "cantidad": 1,
+     "precio": 680
+    }
+   ],
+   "gastosGeneralesPct": 15,
+   "utilidadPct": 10
+  },
+  "historial": [
+   {
+    "version": 0,
+    "fecha": "2026-03-20",
+    "por": "u-otp",
+    "cambio": "Emisión inicial (borrador)"
+   }
+  ],
+  "creadoPor": "u-otp",
+  "creadoEn": "2026-03-20T10:00:00-05:00",
+  "actualizadoPor": "u-otp",
+  "actualizadoEn": "2026-03-20T10:00:00-05:00",
+  "versionLocal": 1,
+  "syncEstado": "synced"
+ }
+]

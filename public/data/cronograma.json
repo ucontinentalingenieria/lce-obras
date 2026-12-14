@@ -1,0 +1,202 @@
+[
+ {
+  "id": "c-01",
+  "proyectoId": "p-4400669180",
+  "dia": 1,
+  "fecha": "2026-03-08",
+  "programadoDia": 0.0299,
+  "programadoAcum": 0.0299
+ },
+ {
+  "id": "c-02",
+  "proyectoId": "p-4400669180",
+  "dia": 2,
+  "fecha": "2026-03-09",
+  "programadoDia": 0.0448,
+  "programadoAcum": 0.0746
+ },
+ {
+  "id": "c-03",
+  "proyectoId": "p-4400669180",
+  "dia": 3,
+  "fecha": "2026-03-10",
+  "programadoDia": 0.0597,
+  "programadoAcum": 0.1343
+ },
+ {
+  "id": "c-04",
+  "proyectoId": "p-4400669180",
+  "dia": 4,
+  "fecha": "2026-03-11",
+  "programadoDia": 0.0896,
+  "programadoAcum": 0.2239
+ },
+ {
+  "id": "c-05",
+  "proyectoId": "p-4400669180",
+  "dia": 5,
+  "fecha": "2026-03-12",
+  "programadoDia": 0.0746,
+  "programadoAcum": 0.2985
+ },
+ {
+  "id": "c-06",
+  "proyectoId": "p-4400669180",
+  "dia": 6,
+  "fecha": "2026-03-13",
+  "programadoDia": 0.0597,
+  "programadoAcum": 0.3582
+ },
+ {
+  "id": "c-07",
+  "proyectoId": "p-4400669180",
+  "dia": 7,
+  "fecha": "2026-03-14",
+  "programadoDia": 0.0448,
+  "programadoAcum": 0.403
+ },
+ {
+  "id": "c-08",
+  "proyectoId": "p-4400669180",
+  "dia": 8,
+  "fecha": "2026-03-15",
+  "programadoDia": 0.0448,
+  "programadoAcum": 0.4478
+ },
+ {
+  "id": "c-09",
+  "proyectoId": "p-4400669180",
+  "dia": 9,
+  "fecha": "2026-03-16",
+  "programadoDia": 0.0746,
+  "programadoAcum": 0.5224
+ },
+ {
+  "id": "c-10",
+  "proyectoId": "p-4400669180",
+  "dia": 10,
+  "fecha": "2026-03-17",
+  "programadoDia": 0.0299,
+  "programadoAcum": 0.5522
+ },
+ {
+  "id": "c-11",
+  "proyectoId": "p-4400669180",
+  "dia": 11,
+  "fecha": "2026-03-18",
+  "programadoDia": 0.0299,
+  "programadoAcum": 0.5821
+ },
+ {
+  "id": "c-12",
+  "proyectoId": "p-4400669180",
+  "dia": 12,
+  "fecha": "2026-03-19",
+  "programadoDia": 0.0299,
+  "programadoAcum": 0.6119
+ },
+ {
+  "id": "c-13",
+  "proyectoId": "p-4400669180",
+  "dia": 13,
+  "fecha": "2026-03-20",
+  "programadoDia": 0.0149,
+  "programadoAcum": 0.6269
+ },
+ {
+  "id": "c-14",
+  "proyectoId": "p-4400669180",
+  "dia": 14,
+  "fecha": "2026-03-21",
+  "programadoDia": 0.0448,
+  "programadoAcum": 0.6716
+ },
+ {
+  "id": "c-15",
+  "proyectoId": "p-4400669180",
+  "dia": 15,
+  "fecha": "2026-03-22",
+  "programadoDia": 0.0299,
+  "programadoAcum": 0.7015
+ },
+ {
+  "id": "c-16",
+  "proyectoId": "p-4400669180",
+  "dia": 16,
+  "fecha": "2026-03-23",
+  "programadoDia": 0.0299,
+  "programadoAcum": 0.7313
+ },
+ {
+  "id": "c-17",
+  "proyectoId": "p-4400669180",
+  "dia": 17,
+  "fecha": "2026-03-24",
+  "programadoDia": 0.0149,
+  "programadoAcum": 0.7463
+ },
+ {
+  "id": "c-18",
+  "proyectoId": "p-4400669180",
+  "dia": 18,
+  "fecha": "2026-03-25",
+  "programadoDia": 0.0149,
+  "programadoAcum": 0.7612
+ },
+ {
+  "id": "c-19",
+  "proyectoId": "p-4400669180",
+  "dia": 19,
+  "fecha": "2026-03-26",
+  "programadoDia": 0.0299,
+  "programadoAcum": 0.791
+ },
+ {
+  "id": "c-20",
+  "proyectoId": "p-4400669180",
+  "dia": 20,
+  "fecha": "2026-03-27",
+  "programadoDia": 0.0448,
+  "programadoAcum": 0.8358
+ },
+ {
+  "id": "c-21",
+  "proyectoId": "p-4400669180",
+  "dia": 21,
+  "fecha": "2026-03-28",
+  "programadoDia": 0.0448,
+  "programadoAcum": 0.8806
+ },
+ {
+  "id": "c-22",
+  "proyectoId": "p-4400669180",
+  "dia": 22,
+  "fecha": "2026-03-29",
+  "programadoDia": 0.0149,
+  "programadoAcum": 0.8955
+ },
+ {
+  "id": "c-23",
+  "proyectoId": "p-4400669180",
+  "dia": 23,
+  "fecha": "2026-03-30",
+  "programadoDia": 0.0149,
+  "programadoAcum": 0.9104
+ },
+ {
+  "id": "c-24",
+  "proyectoId": "p-4400669180",
+  "dia": 24,
+  "fecha": "2026-03-31",
+  "programadoDia": 0.0597,
+  "programadoAcum": 0.9701
+ },
+ {
+  "id": "c-25",
+  "proyectoId": "p-4400669180",
+  "dia": 25,
+  "fecha": "2026-04-01",
+  "programadoDia": 0.0299,
+  "programadoAcum": 1
+ }
+]

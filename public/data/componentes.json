@@ -1,0 +1,132 @@
+[
+ {
+  "id": "exp-001-co1",
+  "expedienteId": "exp-001",
+  "nombre": "Obras civiles y zapatas",
+  "partidaIds": [
+   "w-1.1",
+   "w-1.2",
+   "w-1.3",
+   "w-1.4"
+  ]
+ },
+ {
+  "id": "exp-001-co2",
+  "expedienteId": "exp-001",
+  "nombre": "Estructuras metálicas y cobertura",
+  "partidaIds": [
+   "w-2.1",
+   "w-2.2",
+   "w-2.3",
+   "w-2.4",
+   "w-2.5",
+   "w-2.6"
+  ]
+ },
+ {
+  "id": "exp-001-co3",
+  "expedienteId": "exp-001",
+  "nombre": "Malla de puesta a tierra",
+  "partidaIds": [
+   "w-3.1",
+   "w-3.2",
+   "w-3.3",
+   "w-3.4"
+  ]
+ },
+ {
+  "id": "exp-001-co4",
+  "expedienteId": "exp-001",
+  "nombre": "Mediciones y protocolos",
+  "partidaIds": [
+   "w-3.5",
+   "w-3.6",
+   "w-3.7"
+  ]
+ },
+ {
+  "id": "exp-001-co5",
+  "expedienteId": "exp-001",
+  "nombre": "Sistema de captación (protección atmosférica)",
+  "partidaIds": [
+   "w-4.1",
+   "w-4.2"
+  ]
+ },
+ {
+  "id": "exp-001-co6",
+  "expedienteId": "exp-001",
+  "nombre": "Señalética y refugios",
+  "partidaIds": [
+   "w-5.1",
+   "w-5.2",
+   "w-5.3",
+   "w-6.1"
+  ]
+ },
+ {
+  "id": "exp-003-co1",
+  "expedienteId": "exp-003",
+  "nombre": "Obras civiles y zapatas",
+  "partidaIds": [
+   "e3-w-1.1",
+   "e3-w-1.2",
+   "e3-w-1.3",
+   "e3-w-1.4"
+  ]
+ },
+ {
+  "id": "exp-003-co2",
+  "expedienteId": "exp-003",
+  "nombre": "Estructuras metálicas y cobertura",
+  "partidaIds": [
+   "e3-w-2.1",
+   "e3-w-2.2",
+   "e3-w-2.3",
+   "e3-w-2.4",
+   "e3-w-2.5",
+   "e3-w-2.6"
+  ]
+ },
+ {
+  "id": "exp-003-co3",
+  "expedienteId": "exp-003",
+  "nombre": "Malla de puesta a tierra",
+  "partidaIds": [
+   "e3-w-3.1",
+   "e3-w-3.2",
+   "e3-w-3.3",
+   "e3-w-3.4"
+  ]
+ },
+ {
+  "id": "exp-003-co4",
+  "expedienteId": "exp-003",
+  "nombre": "Mediciones y protocolos",
+  "partidaIds": [
+   "e3-w-3.5",
+   "e3-w-3.6",
+   "e3-w-3.7"
+  ]
+ },
+ {
+  "id": "exp-003-co5",
+  "expedienteId": "exp-003",
+  "nombre": "Sistema de captación (protección atmosférica)",
+  "partidaIds": [
+   "e3-w-4.1",
+   "e3-w-4.2"
+  ]
+ },
+ {
+  "id": "exp-003-co6",
+  "expedienteId": "exp-003",
+  "nombre": "Señalética y refugios",
+  "partidaIds": [
+   "e3-w-5.1",
+   "e3-w-5.2",
+   "e3-w-5.3",
+   "e3-w-6.1"
+  ]
+ }
+]

@@ -1,0 +1,63 @@
+[
+ {
+  "id": "p-4400669180",
+  "codigoOC": "4400669180",
+  "nombre": "Sistema de Protección Atmosférica — Oficinas XP",
+  "cliente": "Cliente Minero (demo)",
+  "ubicacion": "Plataforma XP, Chuquibambilla, Grau, Apurímac",
+  "propuestaId": "pr-270",
+  "fechaInicio": "2026-03-08",
+  "duracionDias": 25,
+  "estado": "en_ejecucion",
+  "monto": {
+   "costoDirecto": 39102.45,
+   "gastosGeneralesPct": 15,
+   "utilidadPct": 10,
+   "total": 48878.07,
+   "moneda": "USD",
+   "igv": "no_incluido"
+  },
+  "entregables": [
+   {
+    "id": "e1",
+    "nombre": "Planos as-built eléctricos",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e2",
+    "nombre": "Planos as-built civiles",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e3",
+    "nombre": "Protocolo de medición de continuidad",
+    "estado": "en_revision"
+   },
+   {
+    "id": "e4",
+    "nombre": "Protocolo de tensión de toque y paso",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e5",
+    "nombre": "Protocolo de resistencia de puesta a tierra",
+    "estado": "en_revision"
+   },
+   {
+    "id": "e6",
+    "nombre": "Señalética y plano de cobertura",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e7",
+    "nombre": "Informe final detallado",
+    "estado": "pendiente"
+   },
+   {
+    "id": "e8",
+    "nombre": "Informe de liberación de área",
+    "estado": "pendiente"
+   }
+  ]
+ }
+]
