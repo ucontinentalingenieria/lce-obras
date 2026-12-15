@@ -59,7 +59,9 @@ export interface Usuario {
   id: string;
   nombre: string;
   usuario: string; // nombre de inicio de sesión
-  hash?: string; // SHA-256(sal + contraseña) — simulado, solo prototipo
+  hash?: string; // Exclusivo de los perfiles locales de demostración
+  original?: boolean;
+  versionCuenta?: number;
   rol: Rol;
   frente?: Frente;
   cuadrillaId?: string;
@@ -70,6 +72,7 @@ export interface Usuario {
 }
 
 export interface Sesion {
+  tokenDemo?: string;
   usuarioId: string;
   iniciadaEn: string; // ISO
   expiraEn: string; // ISO — 12 h (efímera) · 30 días (persistente)
@@ -451,6 +454,12 @@ export interface BitacoraEntrada {
 }
 
 export interface OutboxOp {
+  autor?: string;
+  obra?: string;
+  asignar?: boolean;
+  error?: string;
+  base?: number;
+  anterior?: string; // operación local a confirmar antes de enviar esta versión
   id: string;
   entidad: string;
   entidadId: string;
@@ -463,6 +472,8 @@ export interface OutboxOp {
 }
 
 export interface Conflicto {
+  revisionNube?: number;
+  autor?: string;
   id: string;
   entidad: string;
   entidadId: string;

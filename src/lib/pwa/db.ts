@@ -111,6 +111,30 @@ export async function vaciar(store: string): Promise<void> {
   });
 }
 
+export type Escritura = { store: string; id: string; valor?: unknown };
+
+/** Confirmar siempre juntos el registro, su revisión y la operación pendiente. */
+export async function lote(cambios: Escritura[]): Promise<void> {
+  if (!cambios.length) return;
+  const db = await abrirDB();
+  await new Promise<void>((resolve, reject) => {
+    const t = db.transaction([...new Set(cambios.map(c => c.store))], "readwrite");
+    t.oncomplete = () => resolve();
+    t.onabort = () => reject(t.error ?? new Error("Escritura cancelada"));
+    try {
+      for (const {store, id, valor} of cambios) {
+        const s = t.objectStore(store);
+        if (valor === undefined) s.delete(id);
+        else if (s.keyPath === null) s.put(valor, id);
+        else s.put(valor);
+      }
+    } catch (e) {
+      t.abort();
+      reject(e);
+    }
+  });
+}
+
 /* ---------- blobs de evidencias ---------- */
 export async function guardarBlob(archivoId: string, blob: Blob): Promise<void> {
   await tx("blobs", "readwrite", (s) => {

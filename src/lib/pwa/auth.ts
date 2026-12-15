@@ -1,11 +1,11 @@
 /*
- * Autenticación simulada del prototipo (§B del prompt adicional).
- * SHA-256 con sal fija de demostración; en producción se reemplaza por
- * Supabase Auth + RLS (documentado en README).
+ * Sesión de la demo. Los diez perfiles iniciales admiten ingreso sin red.
+ * Las cuentas creadas por Administración se verifican en el servidor.
  */
 import * as idb from "./db";
 import type { Sesion, Usuario } from "./types";
 import { uuid } from "./format";
+import { ErrorNube, esOriginal, solicitar, unirPerfil } from "./nube";
 
 const SAL_DEMO = "lce-obras-demo::";
 const DURACION_SESION_MS = 12 * 60 * 60 * 1000; // 12 h (sesión efímera)
@@ -42,20 +42,28 @@ export async function iniciarSesion(
   usuarios: Usuario[],
   mantenerSesion = false
 ): Promise<{ ok: boolean; error?: string; usuario?: Usuario }> {
-  /* Guardia defensiva: ignora registros corruptos (sin campo `usuario`) que
-     puedan quedar en IndexedDB de iteraciones anteriores del prototipo. */
-  const u = usuarios.find(
-    (x) =>
-      !!x &&
-      typeof x.usuario === "string" &&
-      x.usuario.toLowerCase() === nombreUsuario.trim().toLowerCase() &&
-      x.activo
-  );
-  if (!u) return { ok: false, error: "Usuario no encontrado o inactivo" };
-  const h = await hashClave(clave);
-  if (u.hash && u.hash !== h) return { ok: false, error: "Contraseña incorrecta" };
+  const login = nombreUsuario.trim().toLowerCase();
+  const local = usuarios.find(x => typeof x?.usuario === "string" && x.usuario.toLowerCase() === login);
+  let u: Usuario;
+  let tokenDemo: string | undefined;
+  try {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) throw new ErrorNube("servicio");
+    const entrada = await solicitar<{usuario: Usuario; token: string}>("ingresar", { usuario: login, clave, persistente: mantenerSesion });
+    if (!entrada.token || entrada.usuario?.usuario !== login) throw new ErrorNube("credenciales");
+    u = unirPerfil(entrada.usuario, local);
+    tokenDemo = entrada.token;
+    await idb.guardar("usuarios", u);
+  } catch (e) {
+    if (!(e instanceof ErrorNube)) throw e;
+    if (e.codigo !== "servicio") return { ok: false, error: e.message };
+    if (!local?.activo || !esOriginal(local) || !local.hash || local.hash !== await hashClave(clave)) {
+      return { ok: false, error: "Sin acceso a Supabase. Conéctate para ingresar con cuentas nuevas o usa un perfil de demostración disponible en el equipo." };
+    }
+    u = local;
+  }
   const duracion = mantenerSesion ? DURACION_PERSISTENTE_MS : DURACION_SESION_MS;
   const sesion: Sesion = {
+    tokenDemo,
     usuarioId: u.id,
     iniciadaEn: new Date().toISOString(),
     expiraEn: new Date(Date.now() + duracion).toISOString(),
@@ -121,15 +129,42 @@ export async function getSesionVigente(): Promise<Usuario | null> {
 }
 
 export async function cerrarSesion(): Promise<void> {
+  const actual = leerSesionEfimera() ?? await idb.kvGet<Sesion>("sesion");
+  if (actual?.tokenDemo) void solicitar("salir", { token: actual.tokenDemo }).catch(() => undefined);
   await idb.kvDel("sesion");
   await idb.kvDel("usuarioActual");
   borrarSesionEfimera();
 }
 
-/** Cambio de contraseña simulado. */
+export async function tokenPara(usuarioId: string): Promise<string> {
+  const s = leerSesionEfimera() ?? await idb.kvGet<Sesion>("sesion");
+  if (!s || s.usuarioId !== usuarioId || Date.parse(s.expiraEn) <= Date.now()) throw new ErrorNube("sesion");
+  if (s.tokenDemo) return s.tokenDemo;
+  // Una sesión iniciada sin conexión solo puede renovarse automáticamente
+  // para los perfiles públicos. Nunca se guarda la clave de una cuenta nueva.
+  const local = await idb.porId<Usuario>("usuarios", usuarioId);
+  if (!local || !esOriginal(local)) throw new ErrorNube("sesion");
+  const r = await solicitar<{usuario: Usuario; token: string}>("ingresar", {
+    usuario: local.usuario, clave: "demo123", persistente: s.persistente,
+  });
+  const vigente = leerSesionEfimera() ?? await idb.kvGet<Sesion>("sesion");
+  if (!r.token || r.usuario.id !== usuarioId || vigente?.iniciadaEn !== s.iniciadaEn) throw new ErrorNube("sesion");
+  s.tokenDemo = r.token;
+  if (s.persistente) await idb.kvSet("sesion", s);
+  else sessionStorage.setItem(CLAVE_SESION_EFIMERA, JSON.stringify(s));
+  return r.token;
+}
+
+export async function administrarCuenta(actor: Usuario, cuenta: Usuario, accion: "alta" | "editar" | "restablecer") {
+  if (actor.rol !== "administrador") throw new ErrorNube("permiso");
+  const datos = { ...cuenta, hash: undefined };
+  const res = await solicitar<{usuario: Usuario}>(accion, { token: await tokenPara(actor.id), datos });
+  await idb.guardar("usuarios", unirPerfil(res.usuario, cuenta));
+}
+
 export async function cambiarClave(usuario: Usuario, nueva: string): Promise<Usuario> {
-  const hash = await hashClave(nueva);
-  const actualizado = { ...usuario, hash, claveProvisional: false };
+  const respuesta = await solicitar<{usuario: Usuario}>("clave", { token: await tokenPara(usuario.id), clave: nueva });
+  const actualizado = unirPerfil(respuesta.usuario, usuario);
   await idb.guardar("usuarios", actualizado);
   return actualizado;
 }

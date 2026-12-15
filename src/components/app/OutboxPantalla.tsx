@@ -7,7 +7,7 @@ import { useApp } from "./AppRoot";
 import { useConfirmar } from "./Confirmacion";
 import * as repo from "@/lib/pwa/repository";
 import { puedeEditarReporte } from "@/lib/pwa/domain/revision";
-import { fmtFecha, fmtFechaHora, fmtPct } from "@/lib/pwa/format";
+import { descargar, fmtFecha, fmtFechaHora, fmtPct } from "@/lib/pwa/format";
 import { AlertaTexto, CabeceraPantalla, Cifra, Tarjeta, FilaDato } from "./bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,7 @@ const frente = (r: ReporteDiario) => r.frente === "civil" ? "Civil y montaje" : 
 const titulo = (r: ReporteDiario) => `Reporte N.º ${r.numero} · ${frente(r)} · ${fmtFecha(r.fecha)}`;
 
 export default function OutboxPantalla() {
-  const { enLinea, simOffline, setSimOffline, pendientes, sesion, bump, expedientes, version, ejecutarSync } = useApp();
+  const { enLinea, estadoNube, simOffline, setSimOffline, pendientes, sesion, bump, expedientes, version, ejecutarSync } = useApp();
   const confirmar = useConfirmar();
   const campo = sesion.rol === "jefe_obra" || sesion.rol === "supervisor_frente";
   const [ops, setOps] = useState<OutboxOp[]>([]);
@@ -34,7 +34,7 @@ export default function OutboxPantalla() {
   useEffect(() => {
     let vigente = true;
     Promise.all([
-      repo.getOutbox(), repo.getUltimaSync(), campo ? repo.getConflictos() : [], campo ? repo.getReportes() : [],
+      repo.getOutbox(), repo.getUltimaSync(), repo.getConflictos(), campo ? repo.getReportes() : [],
     ]).then(([cola, ultima, casos, registros]) => {
       if (!vigente) return;
       setOps(cola);
@@ -55,8 +55,24 @@ export default function OutboxPantalla() {
   const elegido = disponibles.find((r) => r.id === seleccion);
   const visibles = conflictos.flatMap((c) => {
     const actual = propios.find((r) => r.id === c.entidadId && r.syncEstado === "conflict");
-    return c.entidad === "reportes" && actual ? [{ c, actual }] : [];
+    return c.revisionNube === undefined && c.entidad === "reportes" && actual ? [{ c, actual }] : [];
   });
+  const versiones = conflictos.filter(c => c.revisionNube !== undefined && c.autor === sesion.id);
+  const conciliar = async (c: Conflicto, conservar: boolean) => {
+    if (ocupada || !await confirmar({
+      titulo: conservar ? "¿Enviar la versión de este equipo?" : "¿Usar la versión de Supabase?",
+      mensaje: conservar ? "El registro local reemplazará la versión compartida si sigue vigente." :
+        "Se descartará este envío local. Antes puedes descargar una copia de ambas versiones.",
+      accion: conservar ? "Enviar mi versión" : "Usar versión compartida", destructiva: true,
+    })) return;
+    setOcupada(true);
+    try {
+      await repo.resolverEnNube(c, conservar, sesion.id);
+      bump();
+      await ejecutarSync();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "No se pudo resolver la diferencia."); }
+    finally { setOcupada(false); }
+  };
 
   const simular = async () => {
     if (!elegido || !enLinea || ocupada) return;
@@ -86,12 +102,12 @@ export default function OutboxPantalla() {
   const proximo = ops.map((o) => o.siguienteIntento).filter((s): s is string => !!s).sort()[0];
   return (
     <div className="space-y-5">
-      <CabeceraPantalla titulo="Sincronización" detalle="La demostración guarda los cambios en este navegador y simula su envío al recuperar la conexión." />
+      <CabeceraPantalla titulo="Sincronización" detalle="Los registros enviados se comparten en Supabase según la obra y el perfil. Los borradores automáticos, fotos y firmas gráficas se conservan en este equipo." />
       {carga === "espera" ? <p role="status">Consultando operaciones…</p> : carga === "error" ? (
         <AlertaTexto>No se pudo consultar el estado. <Button variant="outline" onClick={bump}>Reintentar</Button></AlertaTexto>
       ) : <>
         <div className="grid gap-3 md:grid-cols-3">
-          <Cifra etiqueta="Conexión" valor={enLinea ? "En línea" : "Sin conexión"} tono={enLinea ? "teal" : "ámbar"} icono={enLinea ? Cloud : CloudOff} />
+          <Cifra etiqueta="Supabase" valor={!enLinea ? "Sin conexión" : estadoNube === "conectada" ? "Conectado" : estadoNube === "consultando" ? "Consultando…" : "Solo local"} tono={enLinea && estadoNube === "conectada" ? "teal" : "ámbar"} icono={enLinea && estadoNube === "conectada" ? Cloud : CloudOff} />
           <Cifra etiqueta="Pendientes del equipo" valor={ops.length} tono={ops.length ? "ámbar" : "teal"} icono={RefreshCw} />
           <Cifra etiqueta="Última sincronización" valor={ultimaSync ? fmtFechaHora(ultimaSync) : "Sin registros"} icono={Clock3} />
         </div>
@@ -104,14 +120,14 @@ export default function OutboxPantalla() {
                 {ops.length ? "Envíos pendientes" : visibles.length ? "Revisión necesaria" : "Sin envíos pendientes"}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {ops.length ? enLinea ? "Los cambios se procesan en orden de registro." : "El envío se reanudará cuando recuperes la conexión."
-                  : visibles.length ? "Compara las versiones antes de continuar." : "El navegador ha procesado todas las operaciones en cola."}
+                {ops.length ? enLinea ? "Cada perfil envía únicamente sus propias operaciones." : "El envío se reanudará cuando recuperes la conexión."
+                  : visibles.length ? "Compara las versiones antes de continuar." : "Puedes consultar los últimos cambios de tu equipo de obra."}
               </p>
               {proximo && <p className="text-sm text-muted-foreground">Próximo reintento · {fmtFechaHora(proximo)}</p>}
             </div>
-            {campo && <Button onClick={sincronizar} disabled={ocupada || !enLinea || !ops.length}>
+            <Button onClick={sincronizar} disabled={ocupada || !enLinea}>
               <RefreshCw aria-hidden />Sincronizar ahora
-            </Button>}
+            </Button>
           </div>
           {campo && <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
             <div className="space-y-1">
@@ -120,17 +136,32 @@ export default function OutboxPantalla() {
             </div>
             <Switch checked={simOffline} onCheckedChange={setSimOffline} id="sim-off" />
           </div>}
-          {campo && ops.length > 0 && <ul className="divide-y border-t">
+          {ops.length > 0 && <ul className="divide-y border-t">
             {ops.map((o, i) => {
               const propio = o.entidad === "reportes" && propios.find((r) => r.id === o.entidadId);
               return <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-                <span>{propio ? titulo(propio) : `Operación ${i + 1}`} · {fmtFechaHora(o.fechaEncolada)}</span>
-                <span className="text-muted-foreground">{o.reintentos ? `Reintentos · ${o.reintentos}` : "En espera"}</span>
+                <span>{o.autor === sesion.id ? propio ? titulo(propio) : o.entidad + " · " + o.entidadId : `Operación ${i + 1}`} · {fmtFechaHora(o.fechaEncolada)}</span>
+                <span className="text-muted-foreground">{!o.autor ? "Pendiente de la versión local anterior" :
+                  o.autor !== sesion.id ? "Requiere el perfil que registró el cambio" : o.anterior ? "Espera otro envío" :
+                  o.error === "conflicto" ? "Revisa las dos versiones" : o.error ?? "En espera"}</span>
               </li>;
             })}
           </ul>}
         </Tarjeta>
 
+        {versiones.map(c => <Tarjeta key={c.id} className="space-y-3">
+          <h2 className="font-semibold">Dos versiones de {c.entidad} · {c.entidadId}</h2>
+          <p className="text-sm text-muted-foreground">Otro equipo guardó cambios. Compara los datos antes de elegir la versión que se compartirá.</p>
+          <div className="grid gap-3 md:grid-cols-2">{[["Este equipo", c.local],["Supabase", c.servidor]].map(([origen, registro]) =>
+            <details key={String(origen)} className="min-w-0 rounded-lg border p-3"><summary className="cursor-pointer text-sm font-medium">{String(origen)}</summary>
+              <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(registro ?? "Registro eliminado",null,2)}</pre>
+            </details>)}</div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => descargar("versiones.json",JSON.stringify(c,null,2),"application/json")}>Descargar ambas</Button>
+            <Button variant="outline" disabled={ocupada || !enLinea} onClick={() => conciliar(c, false)}>Usar versión de Supabase</Button>
+            <Button disabled={ocupada || !enLinea} onClick={() => conciliar(c, true)}>Enviar mi versión</Button>
+          </div>
+        </Tarjeta>)}
         {campo && visibles.length > 0 && (
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-semibold">

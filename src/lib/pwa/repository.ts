@@ -2,9 +2,12 @@
  * Capa de repositorio — única vía de lectura/escritura de datos.
  * Toda escritura de negocio pasa por `guardarConOutbox` (estado pending + cola).
  * Las escrituras de campo aplican la regla de propiedad `puedeEscribir` (§C).
- * En producción este módulo se reemplaza por Supabase (Auth + RLS) sin tocar pantallas.
+ * IndexedDB guarda la copia local. La cola replica las operaciones confirmadas en Supabase.
  */
 import * as idb from "./db";
+import { tokenPara } from "./auth";
+import { ErrorNube } from "./nube";
+import { encolar, exclusivo, enviar, recibir, reprogramar } from "./cola";
 import { registrarEvento } from "./telemetry";
 import { crearCopiaRectificacion, esCopiaPendiente } from "./domain/rectificacion";
 import { puedeEscribir, puedeEscribirFrente } from "./domain/permisos";
@@ -113,7 +116,7 @@ export function usuarioValido(u: unknown): u is Usuario {
     typeof x.id === "string" && x.id.length > 0 &&
     typeof x.usuario === "string" && x.usuario.length > 0 &&
     typeof x.rol === "string" &&
-    typeof x.hash === "string" && x.hash.length > 0
+    ((typeof x.hash === "string" && x.hash.length > 0) || (x.versionCuenta ?? 0) > 0)
   );
 }
 
@@ -284,7 +287,7 @@ export async function guardarBorrador(r: ReporteDiario, usuario: Usuario): Promi
     const previo = await exigirBorradorAsignado(r, usuario);
     if (r.estado !== (previo?.estado ?? "borrador")) throw new Error("El estado del reporte cambió. Vuelve a abrirlo.");
     await idb.guardar("reportes", {
-      ...r, autorId: previo?.autorId ?? r.autorId ?? usuario.id,
+      ...r, borradorLocal: true, autorId: previo?.autorId ?? r.autorId ?? usuario.id,
       revisionJefe: previo?.revisionJefe, notaJefe: previo?.notaJefe,
       syncEstado: previo?.syncEstado ?? "synced", actualizadoEn: new Date().toISOString(),
     });
@@ -294,7 +297,7 @@ export async function guardarBorradorTareo(t: Tareo, usuario: Usuario): Promise<
   await conBloqueoReporte("tareo-" + t.id, async () => {
     await exigirTareoEditable(t, usuario);
     if (t.estado !== "borrador" && t.estado !== "devuelto") throw new Error("El tareo ya se envió.");
-    await idb.guardar("tareos", { ...t, syncEstado: "synced", actualizadoEn: new Date().toISOString() });
+    await idb.guardar("tareos", { ...t, borradorLocal: true, syncEstado: "synced", actualizadoEn: new Date().toISOString() });
   });
 }
 
@@ -363,84 +366,71 @@ export async function guardarConOutbox<T extends { id: string; syncEstado?: stri
     actualizadoEn: new Date().toISOString(),
     actualizadoPor: usuario.id,
   };
-  await idb.guardar(store, nuevo);
-  const op: OutboxOp = {
-    id: uuid(), entidad: store, entidadId: nuevo.id, accion: "guardar",
-    fechaEncolada: new Date().toISOString(), reintentos: 0,
-  };
-  await idb.guardar("outbox", op);
+  await encolar(store, nuevo, usuario.id);
   await registrarBitacora(usuario, store, nuevo.id, accion, detalleBitacora);
   return nuevo;
 }
 
-/** Backoff exponencial para reintentos: 10 s × reintentos², tope 5 min. */
-export function backoffSegundos(reintentos: number): number {
-  return Math.min(10 * reintentos * reintentos, 300);
-}
+export { backoffSegundos, resolverEnNube } from "./cola";
 
 export async function sincronizar(
   enLinea: boolean,
   usuario: { id: string; rol?: string },
-  onProgreso?: (hecho: number, total: number) => void
-): Promise<{ sincronizados: number; conflictos: number; reprogramados: number }> {
-  const ops = await getOutbox();
-  if (!ops.length) return { sincronizados: 0, conflictos: 0, reprogramados: 0 };
-
-  /* Sin conexión: cada intento incrementa el contador y reprograma con backoff (§11). */
-  if (!enLinea) {
-    const ahora = Date.now();
-    for (const op of ops) {
-      const reintentos = (op.reintentos ?? 0) + 1;
-      const siguiente = new Date(ahora + backoffSegundos(reintentos) * 1000).toISOString();
-      await idb.guardar("outbox", { ...op, reintentos, siguienteIntento: siguiente });
+  onProgreso?: (hecho: number, total: number) => void,
+  completa = false,
+) {
+  return exclusivo("sincronizar", async () => {
+    const ops = (await getOutbox()).filter(o => o.autor === usuario.id);
+    let sincronizados = 0;
+    let conflictos = 0;
+    if (!enLinea) {
+      for (const op of ops.filter(o => !o.error && !o.anterior)) await reprogramar(op, "Sin conexión");
+      return { sincronizados, conflictos, reprogramados: ops.length, recibidos: 0, perfil: undefined };
     }
-    await registrarBitacora(usuario, "outbox", "-", "sync", `Sin conexión: ${ops.length} operación(es) reprogramada(s) con backoff`);
-    return { sincronizados: 0, conflictos: 0, reprogramados: ops.length };
-  }
-
-  const ahora = Date.now();
-  const vencidas = ops.filter((o) => !o.siguienteIntento || new Date(o.siguienteIntento).getTime() <= ahora);
-  const enEspera = ops.length - vencidas.length;
-  if (!vencidas.length) {
-    return { sincronizados: 0, conflictos: 0, reprogramados: enEspera };
-  }
-  let hechos = 0;
-  let conflictos = 0;
-  for (const op of vencidas) {
-    await new Promise((r) => setTimeout(r, 350));
-    const obj = await idb.porId<{ id: string; syncEstado?: string }>(op.entidad, op.entidadId);
-    if (obj) {
-      const forzado = (obj as { conflictoForzado?: boolean }).conflictoForzado;
-      if (forzado) {
+    const token = await tokenPara(usuario.id);
+    // Las dependencias se vuelven a consultar porque el acuse del envío anterior
+    // puede cambiar la revisión base mientras la cola está en curso.
+    for (const inicial of ops) {
+      const op = await idb.porId<OutboxOp>("outbox", inicial.id);
+      if (!op || op.anterior || op.error === "conflicto" ||
+        (!completa && op.siguienteIntento && Date.parse(op.siguienteIntento) > Date.now())) continue;
+      const obj = op.payload as Record<string, unknown> | undefined;
+      let conflicto = false;
+      if (obj?.conflictoForzado) {
+        // El ejercicio del taller nunca publica su versión ficticia en Supabase.
         const conf: Conflicto = {
-          id: uuid(), entidad: op.entidad, entidadId: op.entidadId,
-          local: obj,
-          servidor: { ...obj, versionLocal: ((obj as { versionLocal?: number }).versionLocal ?? 1) + 3, avanceDia: 0.02, notaServidor: "Versión modificada en el servidor por otro usuario" },
+          id: uuid(), entidad: op.entidad, entidadId: op.entidadId, local: obj,
+          servidor: { ...obj, versionLocal: Number(obj.versionLocal ?? 1) + 3, avanceDia: 0.02, notaServidor: "Ejemplo de versión modificada por otro usuario" },
           fecha: new Date().toISOString(),
         };
-        await idb.guardar("conflictos", conf);
-        await idb.guardar(op.entidad, { ...obj, syncEstado: "conflict" });
-        await registrarBitacora(usuario, op.entidad, op.entidadId, "conflicto", "Conflicto detectado durante la sincronización");
-        conflictos++;
+        await idb.lote([{ store: "conflictos", id: conf.id, valor: conf },
+          { store: op.entidad, id: op.entidadId, valor: { ...obj, syncEstado: "conflict" } },
+          { store: "outbox", id: op.id }]);
+        conflicto = true;
       } else {
-        await idb.guardar(op.entidad, { ...obj, syncEstado: "synced" });
-        await registrarBitacora(usuario, op.entidad, op.entidadId, "sync", "Sincronizado correctamente (simulado)");
+        try {
+          conflicto = await enviar(op, token) === "conflicto";
+        } catch (e) {
+          if (!(e instanceof ErrorNube) || e.codigo === "sesion") throw e;
+          await reprogramar(op, e.message);
+          if (e.codigo === "servicio" || e.codigo === "configuracion") throw e;
+          continue;
+        }
       }
-    }
-    if (obj) {
-      const conflicto = Boolean((obj as { conflictoForzado?: boolean }).conflictoForzado);
+      if (conflicto) conflictos++;
+      else sincronizados++;
+      await registrarBitacora(usuario, op.entidad, op.entidadId, conflicto ? "conflicto" : "sync",
+        conflicto ? "Hay dos versiones del registro" : "Guardado en Supabase");
       await registrarEvento("sync_op", { entidad: op.entidad, conflicto });
+      onProgreso?.(sincronizados + conflictos, ops.length);
     }
-    await idb.eliminar("outbox", op.id);
-    hechos++;
-    onProgreso?.(hechos, vencidas.length);
-  }
-  await idb.kvSet("ultimaSync", new Date().toISOString());
-  return { sincronizados: hechos - conflictos, conflictos, reprogramados: enEspera };
+    const recibidos = await recibir(usuario.id, token, completa);
+    return { sincronizados, conflictos, reprogramados: ops.length - sincronizados - conflictos, ...recibidos };
+  });
 }
 
 export async function getUltimaSync(): Promise<string | null> {
-  return (await idb.kvGet<string>("ultimaSync")) ?? null;
+  return (await idb.kvGet<string>("ultimaSyncSupabase")) ?? null;
 }
 
 export async function resolverConflicto(
@@ -501,9 +491,7 @@ export async function simularConflicto(reporteId: string, usuario: { id: string;
         (await getOutbox()).some((o) => o.entidad === "reportes" && o.entidadId === r.id)) {
       throw new Error("El reporte ya tiene una operación pendiente.");
     }
-    await idb.guardar("reportes", { ...r, conflictoForzado: true, syncEstado: "pending" } as ReporteDiario);
-    const op: OutboxOp = { id: uuid(), entidad: "reportes", entidadId: reporteId, accion: "guardar", fechaEncolada: new Date().toISOString(), reintentos: 0 };
-    await idb.guardar("outbox", op);
+    await encolar("reportes", { ...r, conflictoForzado: true, syncEstado: "pending" }, usuario.id);
     await registrarBitacora(usuario, "reportes", reporteId, "demo", "Conflicto simulado programado para la próxima sincronización");
   });
 }
@@ -521,7 +509,7 @@ export async function guardarLineaBase(lb: LineaBase, usuario: { id: string; rol
 }
 
 export async function guardarComponentes(cs: Componente[], usuario: { id: string; rol?: string }, detalle: string): Promise<void> {
-  await idb.guardarMuchos("componentes", cs);
+  for (const c of cs) await encolar("componentes", c, usuario.id);
   await registrarBitacora(usuario, "componentes", cs[0]?.expedienteId ?? "-", "editar", detalle);
 }
 
@@ -584,7 +572,7 @@ export async function asignarEquipo(
     syncEstado: "pending",
     versionLocal: (expediente.versionLocal ?? 0) + 1,
   };
-  await idb.guardar("expedientes", nuevo);
+  await encolar("expedientes", nuevo, usuario.id, { asignar: true });
 
   /* Enlaza/desvincula supervisores: Usuario.expedienteId define a qué expediente
      reporta cada supervisor de frente (permiso de escritura por asignación). */
@@ -602,10 +590,8 @@ export async function asignarEquipo(
 
   const lb = await getLineaBaseVigente(expediente.id);
   if (lb && !lb.congeladaEn) {
-    await idb.guardar("lineasBase", { ...lb, congeladaEn: new Date().toISOString(), vigente: true });
+    await encolar("lineasBase", { ...lb, congeladaEn: new Date().toISOString(), vigente: true, syncEstado: "pending" }, usuario.id);
   }
-  const op: OutboxOp = { id: uuid(), entidad: "expedientes", entidadId: nuevo.id, accion: "guardar", fechaEncolada: new Date().toISOString(), reintentos: 0 };
-  await idb.guardar("outbox", op);
   await registrarBitacora(
     usuario,
     "expedientes",
@@ -799,7 +785,9 @@ export async function guardarParteEquipo(p: ParteEquipo, usuario: { id: string; 
   return guardarConOutbox("equiposParte", p, usuario, detalle);
 }
 export async function eliminarParteEquipo(id: string, usuario: { id: string; rol?: string }): Promise<void> {
-  await idb.eliminar("equiposParte", id);
+  const equipo = await idb.porId<ParteEquipo>("equiposParte", id);
+  if (!equipo) throw new Error("El parte ya no está disponible.");
+  await encolar("equiposParte", equipo, usuario.id, { eliminar: true });
   await registrarBitacora(usuario, "equiposParte", id, "eliminar", "Parte de equipo eliminado");
 }
 export async function guardarOrden(o: OrdenTrabajo, usuario: { id: string; rol?: string }, detalle: string): Promise<OrdenTrabajo> {

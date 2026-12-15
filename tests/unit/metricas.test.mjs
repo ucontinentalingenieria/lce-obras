@@ -7,11 +7,17 @@ const { calcularMetricas, getEventos, resumenSincronizacion } = await import("..
 
 const usuario = { id: "u-lider1", rol: "lider_proyecto" };
 
-test("cada operación sincronizada queda registrada, con o sin conflicto", async () => {
+test("cada operación sincronizada queda registrada, con o sin conflicto", async (t) => {
   await db.reiniciarTodo();
+  await db.kvSet("sesion", {usuarioId:usuario.id, tokenDemo:"prueba", expiraEn:"2099-01-01"});
+  const rpc = t.mock.method(globalThis, "fetch", async (_url, op) => {
+    const p = JSON.parse(op.body);
+    return Response.json(p.accion === "guardar" ? {revision:1} : {usuarios:[],cambios:[]});
+  });
   await repo.guardarConOutbox("ordenes", { id: "o-1" }, usuario, "prueba");
   await repo.guardarConOutbox("ordenes", { id: "o-2", conflictoForzado: true }, usuario, "prueba");
   await repo.sincronizar(true, usuario);
+  assert.equal(rpc.mock.calls.length, 2, "solo el envío real y la lectura. El conflicto de taller queda local");
 
   assert.deepEqual(resumenSincronizacion(await getEventos()), { total: 2, sinConflicto: 1 });
 });

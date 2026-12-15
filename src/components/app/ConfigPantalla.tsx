@@ -103,7 +103,7 @@ export default function ConfigPantalla() {
     finally { setVerificando(false); }
   }
   async function reiniciar() {
-    if (!puede || !await confirmar({ titulo: "Reiniciar la demostración", mensaje: "Se borrarán los cambios de todos los perfiles en este navegador y se restaurarán los datos iniciales.", accion: "Reiniciar", destructiva: true })) return;
+    if (!puede || !await confirmar({ titulo: "Reiniciar este equipo", mensaje: "Se borrarán archivos locales, borradores y envíos pendientes de todos los perfiles de este navegador. Se conservarán los registros confirmados en Supabase.", accion: "Reiniciar", destructiva: true })) return;
     try {
       await repo.reiniciarDatosDemo();
       window.location.hash = "#/usuarios";
@@ -195,7 +195,7 @@ export default function ConfigPantalla() {
       </Tarjeta>
       <Tarjeta className="flex items-center justify-between flex-wrap gap-3">
         <div><h2 className={styles.titulo}><RotateCcw aria-hidden /> Datos de demostración</h2>
-          <p className="text-sm text-muted-foreground mt-1">Al reiniciar, se perderán los cambios locales de todos los perfiles.</p></div>
+          <p className="text-sm text-muted-foreground mt-1">El reinicio afecta solo a este equipo. Los registros de Supabase volverán a descargarse.</p></div>
         <Button variant="outline-danger" onClick={reiniciar} disabled={guardando || !puede}><Trash2 />Reiniciar datos</Button>
       </Tarjeta>
     </div>

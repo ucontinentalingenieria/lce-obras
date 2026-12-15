@@ -64,7 +64,7 @@ export default function AcercaPantalla() {
       <CabeceraPantalla titulo="Acerca de LCE Obras" detalle="Gestión y seguimiento de obras · LCE Ingeniería y Construcción S.A.C." />
       <Tarjeta className="space-y-3">
         <h2 className="flex items-center gap-2 font-semibold"><ClipboardList className="size-5 text-primary" aria-hidden /> Evaluación del sistema</h2>
-        <p className="text-sm text-muted-foreground">Evalúa el registro en campo, la revisión y la consulta de resultados. La demostración usa datos ficticios y simula la sincronización. Las respuestas se comparten entre perfiles de este navegador. Descarga una copia antes de iniciar otra evaluación.</p>
+        <p className="text-sm text-muted-foreground">Evalúa el registro en campo, la revisión y la consulta de resultados. Las operaciones de prueba se comparten a través de Supabase. Las respuestas de esta encuesta permanecen en el navegador. Descarga una copia antes de iniciar otra evaluación.</p>
         <p className="text-sm font-medium" role="status">{respondidas} de {total} respuestas</p>
         <BarraAvance frac={respondidas / total} />
       </Tarjeta>

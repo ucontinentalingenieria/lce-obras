@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Building2, KeyRound, Search, ShieldCheck, UserPlus, UsersRound } from "lucide-react";
 import { toast } from "sonner";
-import { hashClave } from "@/lib/pwa/auth";
+import { administrarCuenta } from "@/lib/pwa/auth";
+import { esOriginal } from "@/lib/pwa/nube";
 import { uuid } from "@/lib/pwa/format";
 import * as repo from "@/lib/pwa/repository";
 import { ETIQUETA_ROL, type Frente, type Rol, type Usuario } from "@/lib/pwa/types";
@@ -43,7 +44,7 @@ function OpcionesRol() {
 }
 
 export default function UsuariosPantalla() {
-  const { sesion, bump, expedientes, version } = useApp();
+  const { sesion, bump, expedientes, version, enLinea } = useApp();
   const confirmar = useConfirmar();
   const [usuarios, setUsuarios] = useState<Usuario[]>();
   const [errorCarga, setErrorCarga] = useState(false);
@@ -94,6 +95,7 @@ export default function UsuariosPantalla() {
     setGuardando(true);
     setError("");
     try {
+      if (!enLinea) throw new Error("Conéctate para administrar las cuentas compartidas.");
       const actuales = await repo.getUsuarios();
       if (!actuales.some((usuario) => usuario.id === sesion.id && usuario.activo && usuario.rol === "administrador")) {
         throw new Error("Tu acceso de administración ha cambiado. Vuelve a iniciar sesión.");
@@ -128,9 +130,10 @@ export default function UsuariosPantalla() {
       const cuenta: Usuario = {
         id: "u-" + uuid(), usuario, nombre, rol: nuevo.rol, activo: true,
         frente: nuevo.rol === "supervisor_frente" ? nuevo.frente : undefined,
-        hash: await hashClave("demo123"), claveProvisional: true,
+        claveProvisional: true,
       };
-      await repo.guardarConOutbox("usuarios", cuenta, sesion, "Alta de " + usuario + " como " + ETIQUETA_ROL[cuenta.rol]);
+      await administrarCuenta(sesion, cuenta, "alta");
+      await repo.registrarBitacora(sesion, "usuarios", cuenta.id, "crear", "Alta de " + usuario + " como " + ETIQUETA_ROL[cuenta.rol]);
       limpiar();
       return "Se creó la cuenta " + usuario + " con la clave provisional demo123.";
     });
@@ -144,7 +147,8 @@ export default function UsuariosPantalla() {
         bump();
         throw new Error("La cuenta ha cambiado. Revisa sus datos antes de volver a guardar.");
       }
-      await repo.guardarConOutbox("usuarios", { ...actual, ...cambios }, sesion, detalle, accion);
+      await administrarCuenta(sesion, { ...actual, ...cambios }, cambios.claveProvisional ? "restablecer" : "editar");
+      await repo.registrarBitacora(sesion, "usuarios", u.id, accion, detalle);
       return detalle;
     });
   }
@@ -177,11 +181,11 @@ export default function UsuariosPantalla() {
     if (u.id === sesion.id) return;
     if (!await confirmar({
       titulo: "Restablecer clave de " + u.usuario,
-      mensaje: "La clave actual de " + u.nombre + " se sustituirá por la clave provisional demo123 en este navegador.",
+      mensaje: "La cuenta de " + u.nombre + " volverá a usar la clave provisional demo123 y se cerrarán sus sesiones conectadas.",
       accion: "Restablecer clave", destructiva: true,
     })) return;
     try {
-      await actualizar(u, { hash: await hashClave("demo123"), claveProvisional: true }, "Clave provisional restablecida para " + u.usuario);
+      await actualizar(u, { claveProvisional: true }, "Clave provisional restablecida para " + u.usuario);
     } catch {
       toast.error("No se pudo crear la clave provisional.");
     }
@@ -190,7 +194,7 @@ export default function UsuariosPantalla() {
   return (
     <div className="space-y-5">
       <CabeceraPantalla titulo="Usuarios y accesos"
-        detalle="Gestiona los perfiles del equipo y las obras compartidas con cada cliente."
+        detalle="Las cuentas nuevas se guardan en Supabase. Los accesos originales del jurado están protegidos."
         accion={
           <Dialog open={abierto} onOpenChange={(valor) => {
             if (guardando) return;
@@ -202,17 +206,17 @@ export default function UsuariosPantalla() {
             <DialogContent className="max-h-[90dvh] overflow-auto">
               <DialogHeader>
                 <DialogTitle>Nuevo usuario</DialogTitle>
-                <DialogDescription>Se creará una cuenta activa con la clave provisional demo123.</DialogDescription>
+                <DialogDescription>Usa datos ficticios. Podrás iniciar sesión desde otro equipo con la clave provisional demo123.</DialogDescription>
               </DialogHeader>
               <form className="space-y-4" onSubmit={alta}>
                 <div className={styles.campo}>
                   <Label htmlFor="us-n">Nombre completo</Label>
-                  <Input id="us-n" required disabled={guardando} value={nuevo.nombre} autoComplete="off"
+                  <Input id="us-n" required maxLength={100} disabled={guardando} value={nuevo.nombre} autoComplete="off"
                     onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} />
                 </div>
                 <div className={styles.campo}>
                   <Label htmlFor="us-u">Usuario</Label>
-                  <Input id="us-u" required disabled={guardando} value={nuevo.usuario} autoCapitalize="none" autoComplete="off"
+                  <Input id="us-u" required minLength={2} maxLength={48} disabled={guardando} value={nuevo.usuario} autoCapitalize="none" autoComplete="off"
                     onChange={(e) => setNuevo({ ...nuevo, usuario: e.target.value })} />
                 </div>
                 <div className={styles.campo}>
@@ -296,18 +300,26 @@ export default function UsuariosPantalla() {
                 </div>
                 <div className="campo-form">
                   <Label htmlFor={"rol-" + u.id}>Rol de acceso</Label>
-                  <Select disabled={propio || guardando} value={u.rol} onValueChange={(rol: Rol) => cambiarRol(u, rol)}>
+                  <Select disabled={propio || esOriginal(u) || guardando} value={u.rol} onValueChange={(rol: Rol) => cambiarRol(u, rol)}>
                     <SelectTrigger id={"rol-" + u.id} aria-label={"Rol de " + u.nombre}><SelectValue /></SelectTrigger>
                     <SelectContent><OpcionesRol /></SelectContent>
                   </Select>
                 </div>
                 <div className={styles.estado}>
-                  <Switch checked={u.activo} disabled={propio || guardando} onCheckedChange={() => cambiarEstado(u)}
+                  <Switch checked={u.activo} disabled={propio || esOriginal(u) || guardando} onCheckedChange={() => cambiarEstado(u)}
                     aria-label={"Activar o desactivar a " + u.nombre} />
                   {u.activo ? "Activo" : "Inactivo"}
                 </div>
-                {propio
-                  ? <span className={styles.propio}><ShieldCheck aria-hidden="true" /> Tu cuenta</span>
+                {propio || esOriginal(u)
+                  ? <span className={styles.propio}><ShieldCheck aria-hidden="true" /> {propio ? "Tu cuenta" : "Acceso de demo"}</span>
+                  : !u.versionCuenta ? <Button variant="outline" disabled={guardando} onClick={async () => {
+                    if (await confirmar({ titulo: "Vincular cuenta de este equipo", mensaje: "Se compartirá el perfil de prueba en Supabase con clave provisional demo123.", accion: "Vincular" })) {
+                      await guardar(async () => {
+                        await administrarCuenta(sesion, u, "alta");
+                        return "Cuenta vinculada a la demostración compartida.";
+                      });
+                    }
+                  }}>Vincular cuenta local</Button>
                   : <Button type="button" size="sm" variant="outline" disabled={guardando} onClick={() => restablecer(u)}
                       aria-label={"Restablecer clave de " + u.usuario}><KeyRound aria-hidden="true" /> Restablecer clave</Button>}
               </li>

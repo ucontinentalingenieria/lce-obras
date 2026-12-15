@@ -1460,7 +1460,7 @@ function EvidenciasPaso({ reporte, actualizar, tareas, procesando, setProcesando
 
       <div role="status" className="text-sm text-muted-foreground tnum">{procesando ? "Guardando fotos en este dispositivo…" : `${reporte.evidencias.length} ${reporte.evidencias.length === 1 ? "foto adjunta" : "fotos adjuntas"}`}</div>
       {reporte.evidencias.length === 0 ? (
-        <Vacio>Sin evidencias. Cada foto queda vinculada a la partida con fecha, autor y (si el navegador lo permite) ubicación.</Vacio>
+        <Vacio>Sin evidencias. Se compartirán la partida, la fecha y la descripción. La foto y su ubicación quedarán en este equipo.</Vacio>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {reporte.evidencias.map((ev) => {

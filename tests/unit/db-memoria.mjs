@@ -17,3 +17,10 @@ export const guardarBlob = async () => {};
 export const obtenerBlob = async () => undefined;
 export const eliminarBlob = async () => {};
 export const reiniciarTodo = async () => { stores.clear(); kv.clear(); };
+export async function lote(cambios) {
+  for (const {store:n,id,valor} of cambios) {
+    const destino = n === "kv" ? kv : store(n);
+    if (valor === undefined) destino.delete(id);
+    else destino.set(id,copia(valor));
+  }
+}

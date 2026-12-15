@@ -244,7 +244,7 @@ function AvanceObra({ curva, obra, reportes, hoy }: {
 }
 
 export default function Dashboard() {
-  const { sesion, config, hoy, enLinea, pendientes, version, miExpediente, expedienteActual } = useApp();
+  const { sesion, config, hoy, enLinea, estadoNube, pendientes, version, miExpediente, expedienteActual } = useApp();
   const [datos, setDatos] = useState<DatosPanel | null>(null);
   const [error, setError] = useState(false);
   const [intento, setIntento] = useState(0);
@@ -768,8 +768,8 @@ export default function Dashboard() {
       {puedeSincronizacion && (
         <a href="#/outbox" className="flex min-h-11 flex-wrap items-center gap-2 text-xs text-muted-foreground hover:text-primary">
           <RefreshCcw aria-hidden="true" className="size-4" />
-          {enLinea ? "En línea" : "Sin conexión"} · {pendientes ? pendientes + " en cola local" : "Cola local al día"}
-          {datos.ultimaSync && <span>· Última sincronización simulada {fmtFechaHora(datos.ultimaSync)}</span>}
+          {!enLinea ? "Sin conexión" : estadoNube === "conectada" ? "En línea" : estadoNube === "sinAcceso" ? "Solo local" : "Conectando…"} · {pendientes ? pendientes + " en cola local" : "Cola local al día"}
+          {datos.ultimaSync && <span>· Última consulta a Supabase {fmtFechaHora(datos.ultimaSync)}</span>}
         </a>
       )}
     </div>

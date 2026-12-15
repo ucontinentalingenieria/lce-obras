@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import type { ConfigApp, Expediente, Rol, Usuario } from "@/lib/pwa/types";
 import { ETIQUETA_ROL } from "@/lib/pwa/types";
 import * as repo from "@/lib/pwa/repository";
+import { ErrorNube, esOriginal } from "@/lib/pwa/nube";
 import { cerrarSesion, getSesionVigente } from "@/lib/pwa/auth";
 import { filtroExpedientesPorRol, rutaPermitida } from "@/lib/pwa/domain/permisos";
 import { destinoDeMenu, idObraEnRuta } from "@/lib/pwa/domain/navegacion";
@@ -39,6 +40,7 @@ interface AppCtx {
   setSesion: (u: Usuario | null) => void;
   config: ConfigApp;
   actualizarConfig: (c: Partial<ConfigApp>) => Promise<boolean>;
+  estadoNube: "consultando" | "conectada" | "sinAcceso";
   enLinea: boolean;
   simOffline: boolean;
   setSimOffline: (v: boolean) => void;
@@ -275,29 +277,55 @@ export default function AppRoot() {
 
   const enLinea = !simOffline && !navegOfflineReal;
 
-  /* sincronización simulada automática */
-  const ejecutarSync = useCallback(async () => {
+  const activa = useRef<string | null>(null);
+  const [estadoNube, setEstadoNube] = useState<AppCtx["estadoNube"]>("consultando");
+  useEffect(() => {
+    activa.current = sesion?.id ?? null;
+    setEstadoNube("consultando");
+  }, [sesion?.id]);
+
+  const sincronizar = useCallback(async (completa = false, manual = false) => {
     if (sincronizando.current || !enLinea || !sesion) return;
     sincronizando.current = true;
     try {
-      const res = await repo.sincronizar(true, sesion);
-      await refrescarPendientes();
-      if (res.conflictos || res.sincronizados) bump();
-      if (res.conflictos) {
-        toast.warning("Hay conflictos pendientes. Revísalos en Sincronización.");
-      } else if (res.sincronizados) {
-        toast.success(res.sincronizados === 1 ? "Se sincronizó una operación" : res.sincronizados + " operaciones sincronizadas");
-      }
-    } catch {
-      toast.error("No se pudo sincronizar. Revisa los pendientes del equipo.");
+      const res = await repo.sincronizar(true, sesion, undefined, completa);
+      if (activa.current !== sesion.id) return;
+      setEstadoNube("conectada");
+      if (res.perfil && res.perfil.versionCuenta !== sesion.versionCuenta) setSesionEstado(res.perfil);
+      if (res.conflictos || res.sincronizados || res.recibidos || manual || res.reprogramados) bump();
+      if (res.conflictos) toast.warning("Hay dos versiones de un registro. Revísalas en Sincronización.");
+      else if (res.sincronizados) toast.success(res.sincronizados === 1 ? "Cambio guardado en Supabase" : res.sincronizados + " cambios guardados en Supabase");
+      else if (manual) toast.info(res.reprogramados ? "Hay envíos pendientes de revisión." : "Datos actualizados desde Supabase.");
+    } catch (e) {
+      if (activa.current !== sesion.id) return;
+      setEstadoNube("sinAcceso");
+      if (e instanceof ErrorNube && e.codigo === "sesion") {
+        await cerrarSesion();
+        setSesionEstado(null);
+        toast.warning(e.message);
+      } else if (manual) toast.error(e instanceof ErrorNube ? e.message : "No se pudo sincronizar. Revisa los pendientes del equipo.");
+      if (manual) bump();
     } finally {
       sincronizando.current = false;
+      await refrescarPendientes();
     }
   }, [enLinea, sesion, refrescarPendientes, bump]);
 
+  const ejecutarSync = useCallback(() => sincronizar(true, true), [sincronizar]);
+
   useEffect(() => {
-    if (listo && enLinea && sesion && pendientes > 0) void ejecutarSync();
-  }, [enLinea, listo, sesion, pendientes, ejecutarSync]);
+    if (!listo || !enLinea || !sesion) return;
+    void sincronizar(true);
+    const volver = () => { if (!document.hidden) void sincronizar(true); };
+    const temporizador = window.setInterval(() => {
+      if (!document.hidden) void sincronizar();
+    }, pendientes ? 15000 : 60000);
+    document.addEventListener("visibilitychange", volver);
+    return () => {
+      clearInterval(temporizador);
+      document.removeEventListener("visibilitychange", volver);
+    };
+  }, [listo, enLinea, sesion, sincronizar, pendientes]);
 
   const setSimOffline = useCallback((v: boolean) => {
     setSimOfflineEstado(v);
@@ -412,7 +440,7 @@ export default function AppRoot() {
     ) ?? null;
 
   const ctx: AppCtx = {
-    sesion, setSesion, config, actualizarConfig, enLinea, simOffline, setSimOffline, ejecutarSync,
+    sesion, setSesion, config, actualizarConfig, enLinea, estadoNube, simOffline, setSimOffline, ejecutarSync,
     pendientes, version, bump, hoy, expedientes: misExpedientes, miExpediente, expedienteActual,
   };
 
@@ -648,7 +676,7 @@ function Encabezado({
   setMenuAbierto: (v: boolean) => void;
   modulo?: string;
 }) {
-  const { sesion, setSesion, config, actualizarConfig, simOffline, setSimOffline, miExpediente, expedienteActual } = useApp();
+  const { sesion, setSesion, config, actualizarConfig, estadoNube, simOffline, setSimOffline, miExpediente, expedienteActual } = useApp();
   const expediente = expedienteActual ?? miExpediente;
   const [cambioClave, setCambioClave] = useState(false);
   const [guardandoClave, setGuardandoClave] = useState(false);
@@ -667,15 +695,16 @@ function Encabezado({
       const { cambiarClave } = await import("@/lib/pwa/auth");
       setSesion(await cambiarClave(sesion, clave));
       setCambioClave(false);
-      toast.success("Contraseña actualizada en este navegador.");
-    } catch {
-      setErrorClave("No se pudo guardar la contraseña. Vuelve a intentarlo.");
+      toast.success("Contraseña de prueba actualizada en Supabase.");
+    } catch (e) {
+      setErrorClave(e instanceof ErrorNube ? e.message : "No se pudo guardar la contraseña.");
     } finally {
       setGuardandoClave(false);
     }
   };
   const iniciales = sesion.nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("");
-  const conexion = simOffline ? "Sin red (simulado)" : enLinea ? "En línea" : "Sin conexión";
+  const conexion = simOffline ? "Sin red (simulado)" : !enLinea ? "Sin conexión"
+    : estadoNube === "sinAcceso" ? "Solo local" : estadoNube === "consultando" ? "Conectando…" : "En línea";
   const indicador = (
     <>
       {enLinea ? <Wifi className="size-4" aria-hidden="true" /> : <WifiOff className="size-4" aria-hidden="true" />}
@@ -710,11 +739,11 @@ function Encabezado({
           </button>
           <div aria-live="polite">
             {rutaPermitida(sesion.rol, "outbox") ? (
-              <a href="#/outbox" className={styles.estadoConexion} data-online={enLinea}
+              <a href="#/outbox" className={styles.estadoConexion} data-online={enLinea && estadoNube === "conectada"}
                 aria-label={pendientes ? conexion + ", " + pendientes + " operaciones locales pendientes" : conexion}>
                 {indicador}
               </a>
-            ) : <span className={styles.estadoConexion} data-online={enLinea} aria-label={conexion}>{indicador}</span>}
+            ) : <span className={styles.estadoConexion} data-online={enLinea && estadoNube === "conectada"} aria-label={conexion}>{indicador}</span>}
           </div>
           {rutaPermitida(sesion.rol, "alertas") && <CampanaAlertas />}
           {(sesion.rol === "jefe_obra" || sesion.rol === "supervisor_frente") && (
@@ -766,7 +795,7 @@ function Encabezado({
                   Alto contraste
                   <span>{config.altaContraste ? "Activado" : "Desactivado"}</span>
                 </button>
-                <button
+                {!esOriginal(sesion) && <button
                   className={styles.accionCuenta}
                   type="button"
                   onClick={() => { setCambioClave(!cambioClave); setErrorClave(""); }}
@@ -774,12 +803,12 @@ function Encabezado({
                 >
                   <KeyRound className="size-4 shrink-0" aria-hidden="true" />
                   Cambiar contraseña
-                </button>
+                </button>}
                 {cambioClave && (
                   <form onSubmit={cambiar} className="mx-2 mb-3 grid gap-3 rounded-xl bg-muted p-3 text-sm">
                     <label>Nueva contraseña<Input required type="password" name="clave" minLength={6} autoComplete="new-password" className="mt-1" /></label>
                     <label>Repetir contraseña<Input required type="password" name="repetida" minLength={6} autoComplete="new-password" className="mt-1" /></label>
-                    <p className="text-xs text-muted-foreground">El cambio se guarda en este navegador.</p>
+                    <p className="text-xs text-muted-foreground">Usa una clave exclusiva para la demo. El cambio se aplica en todos los equipos.</p>
                     {errorClave && <p role="alert" className="text-xs text-destructive">{errorClave}</p>}
                     <Button disabled={guardandoClave}>{guardandoClave ? "Guardando…" : "Guardar contraseña"}</Button>
                   </form>
@@ -791,7 +820,7 @@ function Encabezado({
               </div>
               {ultimaSync && rutaPermitida(sesion.rol, "outbox") && (
                 <div className="border-t p-5 text-xs text-muted-foreground">
-                  Último procesamiento local · {fmtFechaHora(ultimaSync)}
+                  Última conexión a Supabase · {fmtFechaHora(ultimaSync)}
                 </div>
               )}
             </SheetContent>

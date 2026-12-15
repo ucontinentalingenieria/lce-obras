@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { iniciarSesion } from "@/lib/pwa/auth";
+import { esOriginal } from "@/lib/pwa/nube";
 import * as repo from "@/lib/pwa/repository";
 import { ETIQUETA_ROL, type Usuario } from "@/lib/pwa/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -79,7 +80,7 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
   }
 
   async function restablecerDemo() {
-    if (!await confirmar({ titulo: "Restablecer demostración", mensaje: "Esto borrará los datos locales del prototipo y recargará la semilla de demostración. ¿Continuar?", accion: "Restablecer", destructiva: true })) return;
+    if (!await confirmar({ titulo: "Restablecer este equipo", mensaje: "Se perderán los borradores, archivos y envíos pendientes de este navegador. Los datos de Supabase volverán a descargarse al iniciar sesión.", accion: "Restablecer", destructiva: true })) return;
     setCargando(true);
     try {
       await repo.reiniciarDatosDemo();
@@ -109,7 +110,7 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
           <header className={styles.heading}>
             <p className={styles.product}>LCE Obras</p>
             <h1>Inicia sesión</h1>
-            <p className={styles.hint}>Ingresa con tu cuenta o elige un perfil de prueba.</p>
+            <p className={styles.hint}>Ingresa con tu cuenta o elige un perfil. Esta demo es compartida. Usa solo datos ficticios.</p>
           </header>
 
           <form onSubmit={entrar} className={styles.form} aria-busy={cargando}>
@@ -199,7 +200,7 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
                   <DialogDescription>Elige un perfil para completar las credenciales. Luego pulsa «Iniciar sesión».</DialogDescription>
                 </DialogHeader>
                 <ul className={styles.accounts}>
-                  {usuarios.filter((cuenta) => cuenta.activo).map((cuenta) => (
+                  {usuarios.filter((cuenta) => cuenta.activo && esOriginal(cuenta)).map((cuenta) => (
                     <li key={cuenta.id}>
                       <button type="button" onClick={() => usarCredenciales(cuenta)}
                         aria-label={ETIQUETA_ROL[cuenta.rol] + " " + cuenta.usuario}
@@ -214,7 +215,7 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
               </DialogContent>
             </Dialog>
             <button type="button" onClick={restablecerDemo} disabled={cargando} className={styles.reset}>
-              <RotateCcw aria-hidden /> Restablecer datos de demostración
+              <RotateCcw aria-hidden /> Restablecer datos de este equipo
             </button>
           </div>
         </div>

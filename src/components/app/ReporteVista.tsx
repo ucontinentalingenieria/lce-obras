@@ -192,6 +192,8 @@ export function ReporteVista({ reporte: inicial }: { reporte: ReporteDiario }) {
     let u1: string | null = null;
     let u2: string | null = null;
     let activo = true;
+    setUrlFirmaJefe(null);
+    setUrlFirmaCliente(null);
     (async () => {
       if (reporte.firmaJefe?.imagenId) {
         const b = await repo.getBlob(reporte.firmaJefe.imagenId);

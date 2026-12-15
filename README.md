@@ -7,8 +7,7 @@ misma en el cronograma, el reporte diario, el tareo, la Curva S y la valorizaci�
 La interfaz usa la identidad de **LCE Ingeniería y Construcción S.A.C.**, tipografía
 Inter autohospedada y una navegación adaptada al perfil. El estado del registro,
 la conexión y la cola local se muestran por separado. Consulta la
-[propuesta funcional](PROPUESTA_DISENO_FUNCIONAL.md) para revisar el diseño de los
-módulos y el guion de demostración.
+[guía de la demo compartida](supabase/DEMO.md) para probar dos equipos y revisar los datos en Supabase.
 
 ---
 
@@ -41,7 +40,7 @@ npm start
 ```
 
 Publica mediante HTTPS en un servicio que ejecute Node.js. El flujo de campo usa
-IndexedDB en el navegador y una cola de sincronización simulada. Tras la primera
+IndexedDB en el navegador y una cola de sincronización con Supabase. Tras la primera
 carga, el service worker respalda los recursos visitados y las semillas en caché.
 Clima e IA requieren conexión.
 
@@ -67,8 +66,10 @@ scripts/
 src/
   app/                      # layout raíz + página única (SPA) + globals.css (tokens Relate)
   lib/pwa/
-    db.ts                   # IndexedDB (lce-obras v2): 12 entidades + outbox + conflictos + telemetría + blobs
-    repository.ts           # única vía de datos: semillas, outbox, sincronización simulada, guardas
+    db.ts                   # IndexedDB (lce-obras v3): entidades + outbox + conflictos + telemetría + blobs
+    repository.ts           # datos iniciales, reglas de negocio y sincronización
+    cola.ts  nube.ts        # envíos, conflictos y lectura de Supabase
+  app/api/demo/route.ts     # acceso a la RPC de demostración
     types.ts  format.ts  auth.ts  telemetry.ts
     domain/                 # funciones PURAS de negocio
       avance.ts             #   reglas 1–5: metrados y pesos
@@ -87,12 +88,11 @@ src/
 ## 3. Decisiones de diseño (resumen)
 
 - **SPA con enrutado por hash** (`#/panel`, `#/reporte/nuevo`, …): un solo shell
-  precacheado, sin rutas de servidor → offline garantizado.
+  con recursos en caché y operaciones de campo sin conexión tras la primera carga.
 - **Repositorio intercambiable**: las pantallas nunca tocan IndexedDB; usan
-  `src/lib/pwa/repository.ts`. En producción se sustituye por Supabase (§4) sin
-  tocar UI.
+  `src/lib/pwa/repository.ts` y la cola de sincronización (§4).
 - **Outbox con estados** `pending → synced | conflict` (etiquetas en español
-  «Pendiente / Sincronizado / Conflicto»), reintentos con **backoff exponencial**
+  «Pendiente / Sincronizado / Conflicto»), reintentos con **espera progresiva**
   (10 s × n², tope 5 min) y resolución «Conservar la mía / la otra / Combinar por campo».
 - **Curva S oficial solo con reportes `validado`**; los días sin reporte quedan
   vacíos (sin arrastre) y existe la vista rotulada «incluir pendientes».
@@ -100,7 +100,7 @@ src/
 - **Autoguardado cada 5 s** del reporte en borrador (sin outbox); aviso
   `beforeunload` con cambios sin guardar.
 - **Evidencias**: la cámara genera blobs comprimidos en canvas; se guardan en el
-  store `blobs` y se sincronizan después de los datos (prioridad menor).
+  store local `blobs`. Se sincronizan sus referencias y descripciones.
 - **Telemetría silenciosa** (§9): tiempos de edición activa, % dentro de jornada,
   desvío de validación, % partidas con evidencia, exactitud HH, cierre de tareo,
   desvío de costos y % de operaciones sin conflicto. SUS (10 ítems) y Likert por
@@ -125,22 +125,11 @@ node scripts/generar-seed.mjs   # verifica Σ pesos, aporte diario exacto y acum
 
 ---
 
-## 4. Plan de migración a Supabase
+## 4. Integración con Supabase
 
-| Prototipo (IndexedDB) | Supabase |
-|---|---|
-| `usuarios` | tabla `usuarios` + **Auth** (roles en `app_metadata`) |
-| `expedientes`, `lineasBase`, `componentes`, `solicitudesCambio` | tablas equivalentes (los JSON de `/data` definen los esquemas) |
-| `reportes`, `tareos`, `cuadrillas`, `personal`, `recursos`, `valorizaciones`, `bitacora` | tablas equivalentes con `id uuid`, `actualizadoEn timestamptz` |
-| store `blobs` (evidencias) | **Storage**: bucket `evidencias/{expediente}/{reporte}/` |
-| `outbox` / `conflictos` | innecesarios como tablas: la cola vive en el cliente; el servidor resuelve con **`upsert` por `id` + `actualizadoEn`** (última escritura gana o detección 409) |
-| `puedeEscribir` (dominio) | **Políticas RLS**: `jefe_obra_id = auth.uid()` y `estado ∈ {ASIGNADO, EN_EJECUCION, PARALIZADO}` sobre `reportes`/`tareos`; lectura por rol |
-| `telemetria` | tabla `telemetria_eventos` (append-only) |
+La [demostración en Render](https://lce-obras.onrender.com/) conserva los usuarios de ejemplo. Administración puede crear cuentas adicionales. El Líder de Proyecto crea expedientes y asigna al equipo. Al iniciar sesión, recuperar la red o pulsar **Sincronizar ahora**, la PWA envía los cambios pendientes del autor y descarga las versiones disponibles para su perfil.
 
-Pasos: (1) crear el esquema desde los JSON; (2) reemplazar las funciones de
-`repository.ts` por llamadas al cliente de Supabase (misma firma); (3) activar RLS
-con las políticas del punto anterior; (4) migrar `sembrar()` a una Edge Function de
-carga inicial. Las pantallas no cambian.
+La API de Next.js utiliza la RPC `lce_demo_api`. La [guía técnica](supabase/DEMO.md) documenta el esquema, la configuración y las pruebas con dos dispositivos. Esta demo pública es compartida. Utiliza únicamente datos ficticios y contraseñas de prueba.
 
 ---
 
@@ -161,9 +150,9 @@ No hay referencias duras a colores en los componentes: los tokens están en
 
 ---
 
-## 6. Cómo reiniciar los datos de demostración
+## 6. Cómo reiniciar la copia local de la demostración
 
-Dos caminos:
+El reinicio borra los pendientes y archivos de este navegador. Los datos de Supabase se recuperan al volver a ingresar.
 
 1. **En la app**: `#/config` → «Reiniciar datos de demostración» (borra IndexedDB y
    vuelve a sembrar desde `/data`).
@@ -183,18 +172,16 @@ Para cambiar la serie de demostración, edita o re-ejecuta
 | `lider1` | `demo123` | Líder de Proyecto (EXP-001, EXP-002) |
 | `jefe1` | `demo123` | Jefe de Obra (EXP-001) |
 | `sup1` / `sup2` | `demo123` | Supervisores de frente (civil / electromecánico) |
+| `lider2` | `demo123` | Líder de Proyecto (EXP-003) |
+| `jefe3` | `demo123` | Jefe de Obra disponible para asignación |
 | `jefe2` | `demo123` | Jefe de Obra (EXP-003) — prueba K1 de aislamiento |
 | `gerencia` | `demo123` | Gerencia (solo lectura) |
-| `cliente` | `demo123` | Cliente (portal de solo lectura) |
+| `cliente` | `demo123` | Cliente (avance validado y conformidad) |
 
 ---
 
-## 8. Problemas conocidos
+## 8. Alcance de la demostración
 
-- La sincronización y los conflictos son **simulados** (350 ms por operación,
-  bandera `Simular conflicto` en `#/outbox`); no hay servidor real en esta fase.
-- El hashing de contraseñas (SHA-256 + sal fija) es de demostración; en producción,
-  Supabase Auth.
-- «Conformidad del cliente» en `PortalCliente` opera sobre reportes validados de la
-  demo; no hay notificaciones.
-- La autenticación funciona offline validando contra el usuario local ya sembrado.
+- Las cuentas originales admiten ingreso sin red en equipos que ya tengan la semilla. El primer acceso con cuentas nuevas requiere conexión.
+- Los borradores automáticos, fotos, coordenadas, firmas gráficas, configuración, encuestas y bitácora permanecen en el dispositivo.
+- La administración de prueba es pública. Las cuentas y los registros de la demo se almacenan en `lce_demo`, separados del piloto de investigación.
