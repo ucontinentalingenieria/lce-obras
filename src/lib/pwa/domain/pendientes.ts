@@ -1,4 +1,4 @@
-import type { Expediente, NoConformidad, OrdenTrabajo, PedidoMaterial, ReporteDiario, Tareo, Usuario } from "../types";
+import type { Cuadrilla, Expediente, NoConformidad, OrdenTrabajo, PedidoMaterial, ReporteDiario, Tareo, Usuario } from "../types";
 import { opcionesReporte, puedeVerExpediente, rutaPermitida } from "./permisos";
 import { esperaRevisionJefe } from "./revision";
 
@@ -18,6 +18,7 @@ export interface EntradaPendientes {
   expedientes: Expediente[];
   reportes: ReporteDiario[];
   tareos: Tareo[];
+  cuadrillas?: Cuadrilla[];
   pedidos: PedidoMaterial[];
   ordenes: OrdenTrabajo[];
   ncs: NoConformidad[];
@@ -25,7 +26,20 @@ export interface EntradaPendientes {
 
 const FRENTE = { civil: "Civil y montaje", electromecanico: "Electromecánico" } as const;
 
-export function pendientesDe({ usuario, hoy, expedientes, reportes, tareos, pedidos, ordenes, ncs }: EntradaPendientes): Pendiente[] {
+/** El supervisor puede estar asignado por frente sin tener una cuadrilla explícita. */
+export function tareosPorAtender({ usuario, hoy, expedientes, tareos, cuadrillas }: Pick<EntradaPendientes, "usuario" | "hoy" | "expedientes" | "tareos" | "cuadrillas">) {
+  const obras = new Set(opcionesReporte(usuario, expedientes).map((o) => o.expedienteId));
+  return tareos.filter((t) => {
+    if (!obras.has(t.expedienteId) || t.fecha > hoy || !["devuelto", "borrador"].includes(t.estado)) return false;
+    const grupo = cuadrillas?.find((c) => c.id === t.cuadrillaId && c.expedienteId === t.expedienteId);
+    if (cuadrillas && !grupo) return false;
+    if (usuario.rol === "jefe_obra") return true;
+    if (usuario.cuadrillaId && usuario.cuadrillaId !== t.cuadrillaId) return false;
+    return grupo ? grupo.frente === usuario.frente : t.cuadrillaId === usuario.cuadrillaId;
+  }).sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
+export function pendientesDe({ usuario, hoy, expedientes, reportes, tareos, cuadrillas, pedidos, ordenes, ncs }: EntradaPendientes): Pendiente[] {
   const { rol } = usuario;
   const obras = expedientes.filter((obra) => puedeVerExpediente(usuario, obra));
   const porId = new Map(obras.map((obra) => [obra.id, obra]));
@@ -37,7 +51,6 @@ export function pendientesDe({ usuario, hoy, expedientes, reportes, tareos, pedi
 
   if (rol === "jefe_obra" || rol === "supervisor_frente") {
     const asignaciones = opcionesReporte(usuario, obras);
-    const asignadas = new Set(asignaciones.map((o) => o.expedienteId));
     const propios = visibles.filter((r) => asignaciones.some((o) => o.expedienteId === r.expedienteId && o.frente === r.frente));
     for (const r of propios) {
       const enRevision = esperaRevisionJefe(r);
@@ -66,13 +79,24 @@ export function pendientesDe({ usuario, hoy, expedientes, reportes, tareos, pedi
         seccion: "reportes",
       });
     }
-    const borradores = tareos.filter((t) => asignadas.has(t.expedienteId) && t.estado === "borrador" && t.fecha <= hoy &&
-      (rol === "jefe_obra" || t.cuadrillaId === usuario.cuadrillaId));
+    const porEnviar = tareosPorAtender({ usuario, hoy, expedientes: obras, tareos, cuadrillas });
     for (const obra of obras) {
-      const cantidad = borradores.filter((t) => t.expedienteId === obra.id).length;
-      if (!cantidad) continue;
-      agregar({ id: `tareo-${obra.id}`, titulo: cantidad === 1 ? "1 tareo sin enviar" : `${cantidad} tareos sin enviar`,
-        detalle: `${obra.codigo} · Marca asistencia y horas`, accion: "Registrar", hash: `#/tareo/${obra.id}`, seccion: "tareo", cantidad });
+      for (const estado of ["devuelto", "borrador"]) {
+        const grupo = porEnviar.filter((t) => t.expedienteId === obra.id && t.estado === estado);
+        const cantidad = grupo.length;
+        if (!cantidad) continue;
+        const corregir = estado === "devuelto";
+        agregar({
+          id: `tareo-${estado}-${obra.id}`,
+          titulo: corregir
+            ? (cantidad === 1 ? "1 tareo devuelto" : `${cantidad} tareos devueltos`)
+            : (cantidad === 1 ? "1 tareo sin enviar" : `${cantidad} tareos sin enviar`),
+          detalle: `${obra.codigo} · ${corregir ? "Revisa las horas y reenvía" : "Marca asistencia y horas"}`,
+          accion: corregir ? "Corregir" : "Registrar",
+          hash: `#/tareo/${obra.id}` + (grupo[0].id ? `/${grupo[0].id}` : ""),
+          seccion: "tareo", cantidad,
+        });
+      }
     }
   }
 
@@ -80,6 +104,9 @@ export function pendientesDe({ usuario, hoy, expedientes, reportes, tareos, pedi
     const porAprobar = visibles.filter((r) => r.estado === "enviado").length;
     if (porAprobar) agregar({ id: "validar", titulo: porAprobar === 1 ? "1 reporte por aprobar" : `${porAprobar} reportes por aprobar`,
       detalle: "Valida el avance antes de incorporarlo a la Curva S", accion: "Aprobar", hash: "#/validar", seccion: "validar", cantidad: porAprobar });
+    const enviados = tareos.filter((t) => porId.has(t.expedienteId) && t.estado === "enviado" && t.fecha <= hoy).length;
+    if (enviados) agregar({ id: "validar-tareos", titulo: enviados === 1 ? "1 tareo por validar" : `${enviados} tareos por validar`,
+      detalle: "Verifica asistencia y horas por cuadrilla", accion: "Revisar", hash: "#/validar", seccion: "validar", cantidad: enviados });
     for (const obra of obras) {
       const materiales = pedidos.filter((p) => p.expedienteId === obra.id && p.estado === "pendiente").length;
       if (materiales) agregar({ id: `materiales-${obra.id}`, titulo: materiales === 1 ? "1 pedido de materiales por aprobar" : `${materiales} pedidos de materiales por aprobar`,

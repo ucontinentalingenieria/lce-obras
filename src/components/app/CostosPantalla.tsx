@@ -6,7 +6,8 @@
  * estados borrador → presentada → conformada → facturable.
  */
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Download } from "lucide-react";
+import { useConfirmar } from "./Confirmacion";
+import { ArrowUpRight, Download, FilePlus2, Send, Receipt, Wallet, ChartNoAxesCombined, Coins } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "./AppRoot";
 import * as repo from "@/lib/pwa/repository";
@@ -14,6 +15,7 @@ import { costoPorPartida, generarValorizacion, totalesCosto, totalValorizacion }
 import { descargar, fmtNum, fmtPct, fmtUSD, uuid } from "@/lib/pwa/format";
 import { AlertaTexto, Bloque, CabeceraPantalla, Cifra, EstadoChip, FilaDato, Tarjeta, Vacio, BarraAvance } from "./bits";
 import { GraficoBarrasDuales, GraficoBarrasH } from "./charts";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -44,6 +46,7 @@ export default function CostosPantalla({ expedienteId }: { expedienteId?: string
 
   const expediente = expedientesVisibles.find((exp) => exp.id === (seleccion || expedienteId)) ?? expedientesVisibles[0];
   const expSel = expediente?.id ?? "";
+  const confirmar = useConfirmar();
   const puedeGestionar = sesion.rol === "lider_proyecto" && expediente?.liderId === sesion.id;
 
   useEffect(() => {
@@ -66,6 +69,7 @@ export default function CostosPantalla({ expedienteId }: { expedienteId?: string
   const cambiarExpediente = (id: string) => {
     setError(null);
     setSeleccion(id);
+    window.location.hash = "#/costos/" + id;
     setGrupoSel("todos");
   };
 
@@ -114,7 +118,9 @@ export default function CostosPantalla({ expedienteId }: { expedienteId?: string
   };
 
   const avanzarValorizacion = async (estado: Valorizacion["estado"]) => {
-    if (!vActual) return;
+    if (!vActual || guardando || !puedeGestionar) return;
+    const accion = estado === "presentada" ? "Presentar valorización" : "Marcar facturable";
+    if (!await confirmar({ titulo: accion, mensaje: "Se actualizará la valorización de " + vActual.periodo + " del expediente " + expediente?.codigo + ".", accion })) return;
     const nueva: Valorizacion = {
       ...vActual,
       estado,
@@ -138,7 +144,7 @@ export default function CostosPantalla({ expedienteId }: { expedienteId?: string
       <Tarjeta className="!py-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="w-full sm:w-80">
-            <label className="text-xs text-muted-foreground" htmlFor="cos-exp">Expediente / proyecto</label>
+            <Label htmlFor="cos-exp">Expediente y orden de compra</Label>
             <Select value={expSel} onValueChange={cambiarExpediente}>
               <SelectTrigger id="cos-exp" className="tap"><SelectValue placeholder="Elegir expediente" /></SelectTrigger>
               <SelectContent>
@@ -171,22 +177,25 @@ export default function CostosPantalla({ expedienteId }: { expedienteId?: string
             <h2 className="text-lg font-semibold">Comparación de costos</h2>
             <p className="text-sm text-muted-foreground">Acumulado · USD sin IGV · tarifas referenciales</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="campo-form">
+            <Label htmlFor="cos-grupo">Grupo de partidas</Label>
             <Select value={grupoSel} onValueChange={setGrupoSel}>
-              <SelectTrigger className="tap max-w-full sm:max-w-72" aria-label="Filtrar costos por grupo"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="tap max-w-full sm:max-w-72" id="cos-grupo"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos los grupos</SelectItem>
                 {grupos.map((g) => <SelectItem key={g.id} value={g.id}>{g.codigo}. {g.nombre}</SelectItem>)}
               </SelectContent>
             </Select>
+            </div>
             {visibles.length > 0 && <Button variant="outline" size="sm" onClick={exportar}><Download aria-hidden="true" /> Descargar CSV</Button>}
           </div>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          <Cifra etiqueta="Presupuesto directo" valor={fmtUSD(totalPresu)} />
-          <Cifra etiqueta="Valor ganado" valor={fmtUSD(totalGanado)} sub="Presupuesto × avance validado" />
-          <Cifra etiqueta="Costo real" valor={fmtUSD(totalReal)} sub="Mano de obra, materiales y equipos" />
+          <Cifra icono={Wallet} etiqueta="Presupuesto directo" valor={fmtUSD(totalPresu)} />
+          <Cifra icono={ChartNoAxesCombined} tono="teal" etiqueta="Valor ganado" valor={fmtUSD(totalGanado)} sub="Presupuesto × avance validado" />
+          <Cifra icono={Coins} tono="violeta" etiqueta="Costo real" valor={fmtUSD(totalReal)} sub="Mano de obra, materiales y equipos" />
           <Cifra
             etiqueta="Desvío sobre valor ganado"
             valor={
@@ -288,7 +297,7 @@ export default function CostosPantalla({ expedienteId }: { expedienteId?: string
           <div className="space-y-3">
             <Vacio>Sin valorizaciones registradas.</Vacio>
             {puedeGestionar && (
-              <Button className="tap" onClick={crearValorizacion} disabled={guardando}>
+              <Button className="tap" onClick={crearValorizacion} disabled={guardando}><FilePlus2 aria-hidden />
                 Generar valorización del periodo
               </Button>
             )}
@@ -313,10 +322,10 @@ export default function CostosPantalla({ expedienteId }: { expedienteId?: string
               </FilaDato>
               <div className="pt-2 flex flex-wrap gap-2">
                 {vActual.estado === "borrador" && puedeGestionar && (
-                  <Button size="sm" className="tap" onClick={() => avanzarValorizacion("presentada")} disabled={!enLinea || guardando}>Presentar valorización</Button>
+                  <Button size="sm" className="tap" onClick={() => avanzarValorizacion("presentada")} disabled={!enLinea || guardando}><Send aria-hidden />Presentar valorización</Button>
                 )}
                 {vActual.estado === "conformada" && puedeGestionar && (
-                  <Button size="sm" variant="success" className="tap" onClick={() => avanzarValorizacion("facturable")} disabled={guardando}>Marcar facturable</Button>
+                  <Button size="sm" variant="success" className="tap" onClick={() => avanzarValorizacion("facturable")} disabled={guardando}><Receipt aria-hidden />Marcar facturable</Button>
                 )}
               </div>
               <AlertaTexto>

@@ -8,11 +8,12 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useApp } from "./AppRoot";
-import * as repo from "@/lib/pwa/repository";
+import { ClipboardList, Download, Save, ChartColumn, RefreshCw } from "lucide-react";
+import { crearCsv } from "./datosOficina";
 import { rutaPermitida } from "@/lib/pwa/domain/permisos";
 import { puntajeSUS } from "@/lib/pwa/telemetry";
 import { descargar } from "@/lib/pwa/format";
-import { Cifra, FilaDato, Tarjeta } from "./bits";
+import { CabeceraPantalla, BarraAvance, Tarjeta } from "./bits";
 import { Button } from "@/components/ui/button";
 
 const SUS_ITEMS = [
@@ -42,63 +43,38 @@ export default function AcercaPantalla() {
   const [likert, setLikert] = useState<Record<string, number>>(config.likertRespuestas ?? {});
   const puntaje = puntajeSUS(sus);
 
+  const respondidas = sus.filter(Boolean).length + LIKERT.filter((l) => likert[l.dimension]).length;
+  const total = SUS_ITEMS.length + LIKERT.length;
   const guardar = async () => {
-    actualizarConfig({ susRespuestas: sus, likertRespuestas: likert });
-    toast.success("Cuestionarios guardados localmente");
+    if (await actualizarConfig({ susRespuestas: sus, likertRespuestas: likert })) {
+      toast.success(respondidas === total ? "Cuestionarios guardados en el equipo" : "Borrador guardado. Puedes continuar más tarde.");
+    }
   };
 
   const exportar = () => {
-    const filas = [
-      ["Cuestionario", "Ítem", "Pregunta", "Respuesta"].join(","),
-      ...sus.map((r, i) => ["SUS", String(i + 1), `"${SUS_ITEMS[i]}"`, r].join(",")),
-      ...LIKERT.map((l) => ["Likert", l.dimension, `"${l.pregunta}"`, likert[l.dimension] ?? ""].join(",")),
-    ].join("\n");
-    descargar("cuestionarios-sus-likert.csv", filas);
-    toast.success("CSV de cuestionarios descargado");
+    descargar("cuestionarios-sus-likert.csv", crearCsv([
+      ["Cuestionario", "Ítem", "Pregunta", "Respuesta"],
+      ...sus.map((r, i) => ["SUS", String(i + 1), SUS_ITEMS[i], r || ""]),
+      ...LIKERT.map((l) => ["Likert", l.dimension, l.pregunta, likert[l.dimension] ?? ""]),
+    ]));
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <img src="/assets/logo-lce.png" alt="Logo LCE Ingeniería y Construcción S.A.C." className="logo-grayscale h-16 w-auto" />
-        <div>
-          <h1 className="text-xl md:text-2xl font-semibold tracking-tight">Acerca del prototipo</h1>
-          <p className="text-sm text-muted-foreground">
-            PWA offline-first para la gestión del seguimiento de obras · v0.2.0
-          </p>
-        </div>
-      </div>
-
-      <Tarjeta className="space-y-2">
-        <div className="font-semibold text-sm">LCE Ingeniería y Construcción S.A.C.</div>
-        <p className="text-sm text-muted-foreground">
-          Soluciones integrales en el ámbito electromecánico y telecomunicaciones para la industria y minería,
-          con altos estándares de seguridad, calidad y cuidado del medio ambiente. Chuquibambilla, Grau — Apurímac, Perú.
-        </p>
-        <div className="grid sm:grid-cols-2 gap-x-6 text-xs text-muted-foreground">
-          <FilaDato etiqueta="Política">Seguridad y salud en el trabajo</FilaDato>
-          <FilaDato etiqueta="Política">Trabajo en equipo</FilaDato>
-          <FilaDato etiqueta="Política">Excelencia e innovación</FilaDato>
-          <FilaDato etiqueta="Política">Responsabilidad social y ambiental</FilaDato>
-        </div>
-        <p className="text-[11px] text-muted-foreground">
-          Identidad visual LCE sobre el sistema de diseño «Relate» (lienzo claro, acento azul real, tipografía Inter). Marcadores de posición: logo del cliente (reportes) y logo de la universidad (pie).
-        </p>
+    <div className="space-y-5">
+      <CabeceraPantalla titulo="Acerca de LCE Obras" detalle="Gestión y seguimiento de obras · LCE Ingeniería y Construcción S.A.C." />
+      <Tarjeta className="space-y-3">
+        <h2 className="flex items-center gap-2 font-semibold"><ClipboardList className="size-5 text-primary" aria-hidden /> Evaluación del sistema</h2>
+        <p className="text-sm text-muted-foreground">Evalúa el registro en campo, la revisión y la consulta de resultados. La demostración usa datos ficticios y simula la sincronización. Las respuestas se comparten entre perfiles de este navegador. Descarga una copia antes de iniciar otra evaluación.</p>
+        <p className="text-sm font-medium" role="status">{respondidas} de {total} respuestas</p>
+        <BarraAvance frac={respondidas / total} />
       </Tarjeta>
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Cifra etiqueta="Tecnología" valor="PWA + IndexedDB" sub="sin backend en esta fase" />
-        <Cifra etiqueta="Repositorio" valor="Local" sub="migrable a Supabase" />
-        <Cifra etiqueta="Sincronización" valor="Simulada" sub="outbox + conflictos" />
-        <Cifra etiqueta="Datos" valor="Demostración" sub="caso real anonimizado" />
-      </div>
 
       {/* SUS */}
       <Tarjeta className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-semibold text-sm">Cuestionario SUS (System Usability Scale)</div>
+          <div className="font-semibold text-sm">Usabilidad del sistema (SUS)</div>
           <div className="text-sm">
-            Puntaje: <strong className="tnum text-royal-signal">{puntaje !== null ? `${puntaje} / 100` : "responde los 10 ítems"}</strong>
+            Puntaje <strong className="tnum text-primary">{puntaje !== null ? `${puntaje} / 100` : "responde los 10 ítems"}</strong>
             {puntaje !== null && <span className="text-muted-foreground"> ({puntaje >= 68 ? "aceptable" : "por mejorar"})</span>}
           </div>
         </div>
@@ -114,7 +90,7 @@ export default function AcercaPantalla() {
                     role="radio"
                     aria-checked={sus[i] === v}
                     onClick={() => setSus((prev) => prev.map((x, j) => (j === i ? v : x)))}
-                    className={`tap flex-1 rounded-full border text-sm font-semibold ${sus[i] === v ? "bg-royal-signal border-royal-signal text-white" : "hover:bg-secondary"}`}
+                    className={`min-h-11 min-w-0 flex-1 rounded-lg border text-sm font-semibold ${sus[i] === v ? "bg-primary border-primary text-primary-foreground" : "hover:bg-secondary"}`}
                   >
                     {v}
                   </button>
@@ -127,10 +103,10 @@ export default function AcercaPantalla() {
 
       {/* Likert por dimensión */}
       <Tarjeta className="space-y-3">
-        <div className="font-semibold text-sm">Percepción por dimensión (Likert 1–5)</div>
+        <div className="font-semibold text-sm">Percepción por dimensión (Likert de 1 a 5)</div>
         {LIKERT.map((l) => (
           <div key={l.dimension} className="rounded-lg border border-border p-3">
-            <div className="text-sm mb-1"><strong>{l.dimension}:</strong> {l.pregunta}</div>
+            <div className="text-sm mb-1"><strong>{l.dimension === "Offline" ? "Sin conexión" : l.dimension}</strong> · {l.pregunta}</div>
             <div className="flex gap-2" role="radiogroup" aria-label={`Dimensión ${l.dimension}`}>
               {[1, 2, 3, 4, 5].map((v) => (
                 <button
@@ -138,7 +114,7 @@ export default function AcercaPantalla() {
                   role="radio"
                   aria-checked={likert[l.dimension] === v}
                   onClick={() => setLikert((prev) => ({ ...prev, [l.dimension]: v }))}
-                  className={`tap flex-1 rounded-full border text-sm font-semibold ${likert[l.dimension] === v ? "bg-royal-signal border-royal-signal text-white" : "hover:bg-secondary"}`}
+                  className={`min-h-11 min-w-0 flex-1 rounded-lg border text-sm font-semibold ${likert[l.dimension] === v ? "bg-primary border-primary text-primary-foreground" : "hover:bg-secondary"}`}
                 >
                   {v}
                 </button>
@@ -149,28 +125,14 @@ export default function AcercaPantalla() {
       </Tarjeta>
 
       <div className="flex gap-2 flex-wrap">
-        <Button className="tap" onClick={guardar}>Guardar respuestas</Button>
-        <Button variant="outline" className="tap" onClick={exportar}>Exportar cuestionarios (CSV)</Button>
+        <Button onClick={guardar} disabled={!respondidas}><Save aria-hidden />{respondidas === total ? "Guardar respuestas" : "Guardar borrador"}</Button>
+        <Button variant="outline" onClick={exportar} disabled={!respondidas}><Download aria-hidden />Descargar respuestas en CSV</Button>
       </div>
-
-      <Tarjeta className="flex flex-wrap items-center justify-between gap-4">
-        <img src="/assets/logo-lce.png" alt="Logo LCE" className="logo-grayscale h-10 w-auto" />
-        <div className="text-center">
-          <div className="rounded-lg border border-dashed px-6 py-4 text-xs text-muted-foreground">
-            LOGO UNIVERSIDAD
-            <div>marcador de posición</div>
-          </div>
-        </div>
-        <div className="text-[11px] text-muted-foreground max-w-56">
-          Prototipo funcional PWA offline-first. Una sola fuente de verdad: la partida nace en el expediente y alimenta cronograma, reportes, Curva S y valorización.
-        </div>
-      </Tarjeta>
-
       <div className="flex gap-2 flex-wrap">
         {rutaPermitida(sesion.rol, "indicadores") && (
-          <Button variant="ghost" className="tap" asChild><a href="#/indicadores">Ver indicadores del sistema</a></Button>
+          <Button variant="ghost" className="tap" asChild><a href="#/indicadores"><ChartColumn aria-hidden /> Ver indicadores del sistema</a></Button>
         )}
-        <Button variant="ghost" className="tap" asChild><a href="#/outbox">Estado de sincronización</a></Button>
+        <Button variant="ghost" className="tap" asChild><a href="#/outbox"><RefreshCw aria-hidden /> Estado de sincronización</a></Button>
       </div>
     </div>
   );

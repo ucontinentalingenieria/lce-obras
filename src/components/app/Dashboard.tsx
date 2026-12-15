@@ -1,26 +1,17 @@
 "use client";
 
-/*
- * Panel ejecutivo por roles (§C) — tablero premium multi-obra.
- * A) Cabecera con KPIs (sparkline de avance, desvío/IDC, valor ganado, HSE).
- * B) Top 3 de alertas inteligentes (mismo motor que el Centro de alertas).
- * C) Vista corporativa multi-obra (admin/gerencia/líder con >1 expediente).
- * D) Gráficos del expediente activo: estados, avance vs. meta, desvío y HH.
- * E) Bloque «Hoy» para roles de campo + accesos rápidos por permiso.
- * F) Gestión (líder/admin/gerencia) con accesos filtrados por rutaPermitida.
- * Diseño Relate (LCE): acento var(--chart-1), semáforo verde/ámbar/coral, sin emojis.
- */
-import { useEffect, useState, type ReactNode } from "react";
-import { Cajetin } from "./Cajetin";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
 import { useApp } from "./AppRoot";
+import styles from "./Dashboard.module.css";
 import * as repo from "@/lib/pwa/repository";
-import { construirCurvaS, type CurvaRes } from "@/lib/pwa/domain/curvaS";
-import { calcularAlertas } from "@/lib/pwa/domain/alertas";
+import { construirCurvaS, estadoDelCronograma, lecturaCurvaAlCorte, type CurvaRes } from "@/lib/pwa/domain/curvaS";
+import { calcularAlertas, etiquetaSeveridad } from "@/lib/pwa/domain/alertas";
+import { reportesVigentes } from "@/lib/pwa/domain/rectificacion";
+import { esperaRevisionJefe } from "@/lib/pwa/domain/revision";
 import { costoPorPartida, totalSinIGV } from "@/lib/pwa/domain/costos";
 import { opcionesReporte, puedeVerExpediente, puedeVerReporte, rutaPermitida } from "@/lib/pwa/domain/permisos";
 import { pendientesDe, type Pendiente } from "@/lib/pwa/domain/pendientes";
-import { fmtPct, fmtNum, fmtUSD, fmtFecha, fmtFechaHora, ahoraHHMM, hhmmAHoras } from "@/lib/pwa/format";
+import { fmtPct, fmtNum, fmtUSD, fmtFecha, fmtFechaHora, ahoraHHMM, hhmmAHoras, hoyISO } from "@/lib/pwa/format";
 import {
   ETIQUETA_ESTADO_EXP,
   type Alerta, type Expediente, type ExpedienteEstado,
@@ -28,14 +19,16 @@ import {
 } from "@/lib/pwa/types";
 import { BarraAvance, Bloque, Cifra, CurvaSGrafico, EstadoChip, Tarjeta, Vacio } from "./bits";
 import {
-  GaugeIDC, GraficoBarrasH, GraficoBarrasConMeta, GraficoDesvio, GraficoDonut,
-  GraficoLineas, Sparkline,
+  GraficoBarrasH, GraficoBarrasConMeta, GraficoDesvio, GraficoDonut,
+  GraficoLineas, GraficoSeries, Sparkline,
 } from "./charts";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import {
-  Activity, BadgeCheck, Building2, ClipboardList, FolderKanban, HardHat,
-  LineChart, Package, RefreshCcw, Settings2, ShieldAlert, Stamp, Target,
-  Timer, TriangleAlert, UsersRound, Wallet,
+  Activity, ArrowRight, ArrowUpRight, BadgeCheck, Building2, CalendarDays,
+  CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock3, FolderKanban, HardHat,
+  LineChart, MapPin, Package, RefreshCcw, ShieldCheck, Stamp, Target,
+  Timer, TriangleAlert, Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -43,20 +36,15 @@ import {
 
 const COLORES_REPORTE: Record<string, string> = {
   validado: "var(--chart-3)",
-  enviado: "#3b82f6",
+  enviado: "var(--chart-1)",
   borrador: "#6b7280",
   devuelto: "var(--chart-5)",
   rectificado: "#7c5cff",
 };
-const COLORES_CONFORMIDAD: Record<string, string> = {
-  conforme: "var(--chart-3)",
-  observado: "var(--chart-5)",
-  pendiente: "#94a3b8",
-};
 const COLOR_SEVERIDAD: Record<Alerta["severidad"], string> = {
   alta: "var(--chart-5)",
   media: "var(--chart-4)",
-  baja: "#0fb5a6",
+  baja: "var(--chart-1)",
 };
 const VERDE = "var(--chart-3)";
 const AMBAR = "var(--chart-4)";
@@ -78,11 +66,13 @@ const CLASE_ESTADO_EXP: Record<ExpedienteEstado, string> = {
 interface FilaCorporativa {
   exp: Expediente;
   curva: CurvaRes | null;
+  lectura: ReturnType<typeof lecturaCurvaAlCorte> | null;
 }
 
 interface DatosPanel {
   visibles: Expediente[];
   activo: Expediente | null;
+  usuarioId: string;
   lb: LineaBase | null;
   reportesActivo: ReporteDiario[];
   corporativo: FilaCorporativa[];
@@ -91,7 +81,6 @@ interface DatosPanel {
   diasSinAccidentes: number | null;
   fechaUltimoAccidente: string | null;
   tareos: Tareo[];
-  usuariosActivos: number;
   ultimaSync: string | null;
   partidasNivel2: Partida[];
   recursos: Recurso[];
@@ -108,9 +97,8 @@ function ppTexto(pp: number, dec = 2): string {
 }
 
 /** Semáforo de desvío: verde ≥ −umbral, ámbar ≥ −2·umbral, coral por debajo. */
-function semaforoDesvio(curva: CurvaRes | null, umbralPp: number): { color: string; etiqueta: string } {
-  if (!curva || curva.desvioPpActual === null) return { color: GRIS, etiqueta: "Sin datos" };
-  const pp = curva.desvioPpActual * 100;
+function semaforoDesvio(pp: number | null, umbralPp: number): { color: string; etiqueta: string } {
+  if (pp === null) return { color: GRIS, etiqueta: "Sin datos" };
   if (pp >= -umbralPp) return { color: VERDE, etiqueta: "En meta" };
   if (pp >= -2 * umbralPp) return { color: AMBAR, etiqueta: "En riesgo" };
   return { color: CORAL, etiqueta: "Crítico" };
@@ -126,24 +114,12 @@ function EstadoExpedientePill({ estado }: { estado: ExpedienteEstado }) {
   );
 }
 
-/** Píldora del sistema (conexión, sync, usuarios). */
-function ChipSistema({ tono, simbolo, children }: { tono: "verde" | "ambar" | "coral" | "gris"; simbolo: string; children: ReactNode }) {
-  const tinta = tono === "verde" ? "#0f7a1e" : tono === "ambar" ? "var(--chart-4)" : tono === "coral" ? "#b91c1c" : "#475569";
-  const fondo = tono === "verde" ? "#eafaf0" : tono === "ambar" ? "#fff7ec" : tono === "coral" ? "#fff1ef" : "#eef2f7";
-  const borde = tono === "verde" ? VERDE : tono === "ambar" ? AMBAR : tono === "coral" ? CORAL : GRIS;
-  return (
-    <span className="estado" style={{ borderColor: `${borde}55`, color: tinta, background: fondo }} role="status">
-      <span aria-hidden="true" style={{ color: borde }}>{simbolo}</span> {children}
-    </span>
-  );
-}
-
 /** Tarjeta del portafolio multi-obra (sección C). */
 function FilaObra({ fila, umbralPp }: { fila: FilaCorporativa; umbralPp: number }) {
-  const { exp, curva } = fila;
-  const sem = semaforoDesvio(curva, umbralPp);
+  const { exp, curva, lectura } = fila;
+  const pp = lectura?.desvioPp ?? null;
+  const sem = semaforoDesvio(pp, umbralPp);
   const serie = curva ? curva.puntos.filter((p) => p.realAcum !== null).map((p) => (p.realAcum as number) * 100) : [];
-  const pp = curva && curva.desvioPpActual !== null ? Math.round(curva.desvioPpActual * 10000) / 100 : null;
   return (
     <Tarjeta enlace>
       <a href={`#/expediente/${exp.id}`} className="block space-y-2.5">
@@ -157,10 +133,10 @@ function FilaObra({ fila, umbralPp }: { fila: FilaCorporativa; umbralPp: number 
         </div>
         <div className="flex items-center gap-2 text-xs">
           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: sem.color }} aria-hidden="true" />
-          <span className="font-semibold tnum" style={{ color: pp === null ? undefined : pp < 0 ? CORAL : VERDE }}>
-            {pp === null ? `Desvío: ${sem.etiqueta}` : `Desvío: ${ppTexto(pp)} pp`}
+          <span className="font-semibold tnum">
+            {sem.etiqueta} {pp !== null && `· ${ppTexto(pp)} pp`}
           </span>
-          <span className="text-muted-foreground tnum">· IDC {curva?.idcActual?.toFixed(2) ?? "—"}</span>
+          <span className="text-muted-foreground tnum">· IDC {fmtNum(lectura?.idc)}</span>
         </div>
         <div>
           <div className="flex items-baseline justify-between gap-2 text-xs tnum">
@@ -172,7 +148,7 @@ function FilaObra({ fila, umbralPp }: { fila: FilaCorporativa; umbralPp: number 
           </div>
         </div>
         {serie.length >= 2 ? (
-          <Sparkline valores={serie} alto={26} />
+          <Sparkline valores={serie} color={VERDE} alto={26} />
         ) : (
           <div className="text-xs text-muted-foreground">Sin serie validada suficiente para tendencia</div>
         )}
@@ -181,185 +157,234 @@ function FilaObra({ fila, umbralPp }: { fila: FilaCorporativa; umbralPp: number 
   );
 }
 
-function PendientesHoy({ pendientes, hoy }: { pendientes: Pendiente[]; hoy: string }) {
+function PendientesHoy({ pendientes, limite }: { pendientes: Pendiente[]; limite?: string }) {
+  const [todos, setTodos] = useState(false);
+  const lista = todos ? pendientes : pendientes.slice(0, 3);
+
   return (
-    <section aria-labelledby="pendientes-hoy-titulo">
-      <Tarjeta className="border-l-4 border-l-primary">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
-          <h2 id="pendientes-hoy-titulo" className="text-lg font-semibold tracking-tight">Lo que te toca hoy</h2>
-          <time dateTime={hoy} className="text-xs text-muted-foreground tnum">{fmtFecha(hoy)}</time>
-        </div>
-        {pendientes.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">No tienes acciones pendientes para hoy.</p>
-        ) : (
-          <ul className="divide-y divide-border">
-            {pendientes.map((pendiente, indice) => (
-              <li key={pendiente.id} className="flex items-center justify-between gap-3 py-2.5 last:pb-0">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold">{pendiente.titulo}</p>
-                  <p className="text-xs text-muted-foreground">{pendiente.detalle}</p>
-                </div>
-                <Button asChild variant={indice === 0 ? "default" : "outline"} size="sm" className="tap shrink-0">
-                  <a href={pendiente.hash} aria-label={`${pendiente.accion}: ${pendiente.titulo}`}>{pendiente.accion}</a>
-                </Button>
+    <section className={styles.tareas} aria-labelledby="pendientes-hoy-titulo">
+      <div className={styles.titulo}>
+        <h2 id="pendientes-hoy-titulo">Lo que te toca hoy</h2>
+        <span className={styles.cantidad}>{pendientes.length}</span>
+      </div>
+      {lista.length === 0 ? (
+        <p className="my-auto flex items-center gap-2 py-6 text-sm text-muted-foreground">
+          <CheckCircle2 className="size-5 text-success" aria-hidden="true" /> Estás al día con tus tareas.
+        </p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {lista.map((pendiente) => {
+            const urgente = pendiente.seccion === "nc" || pendiente.accion === "Corregir";
+            const Icono = urgente ? TriangleAlert : pendiente.seccion === "materiales" ? Package : ClipboardList;
+            return (
+              <li key={pendiente.id}>
+                <a className={styles.tarea} href={pendiente.hash} aria-label={pendiente.accion + ": " + pendiente.titulo}>
+                  <span className={styles.icono} data-urgente={urgente}><Icono aria-hidden="true" /></span>
+                  <span className="min-w-0">
+                    <strong className="block text-[.8125rem] font-semibold leading-snug">{pendiente.titulo}</strong>
+                    <span className="mt-1 block text-xs text-muted-foreground">{pendiente.detalle}</span>
+                  </span>
+                  <span className={styles.accion}>{pendiente.accion}<ChevronRight className="size-4" aria-hidden="true" /></span>
+                </a>
               </li>
-            ))}
-          </ul>
-        )}
-      </Tarjeta>
+            );
+          })}
+        </ul>
+      )}
+      {pendientes.length > 3 && (
+        <Button variant="ghost" size="sm" onClick={() => setTodos(!todos)} aria-expanded={todos}>
+          {todos ? "Ver menos" : "Ver las " + pendientes.length + " tareas"} <ChevronDown aria-hidden="true" />
+        </Button>
+      )}
+      {limite && (
+        <div className={styles.limite}>
+          <Clock3 className="size-4" aria-hidden="true" /> Hora límite de envío <strong className="ml-auto tnum">{limite}</strong>
+        </div>
+      )}
     </section>
   );
 }
 
-/* =================== Dashboard =================== */
+function AvanceObra({ curva, obra, reportes, hoy }: {
+  curva: CurvaRes | null; obra: Expediente; reportes: ReporteDiario[]; hoy: string;
+}) {
+  const [seleccion, setSeleccion] = useState<number>();
+  const punto = curva?.puntos.find((p) => p.dia === seleccion);
+  const fuentes = punto?.reportes.flatMap(({ id }) => reportes.filter((r) => r.id === id)) ?? [];
+  return (
+    <section className={styles.curva}>
+      <div className={styles.titulo}>
+        <h2>Avance acumulado</h2>
+        {obra.estado !== "BORRADOR" && <a href={"#/curva-s/" + obra.id}>Ver Curva S <ArrowUpRight aria-hidden="true" /></a>}
+      </div>
+      {curva && curva.puntos.length ? (
+        <>
+          <CurvaSGrafico puntos={curva.puntos} mostrarProgramado={curva.programaComparable}
+            alto={205} diaSeleccionado={seleccion ?? curva.diaUltimoValidado ?? undefined} onSeleccionarDia={setSeleccion} />
+          {punto && (
+            <div className="flex flex-wrap items-center gap-2 border-t pt-3 text-xs" aria-live="polite">
+              {fuentes.length === 0
+                ? <span className="text-muted-foreground">{punto.fecha > hoy ? "Fecha posterior al corte." : "Sin reportes validados para este día."}</span>
+                : fuentes.map((reporte) => (
+                  <Button key={reporte.id} variant="outline" size="sm" asChild>
+                    <a href={"#/reporte/" + reporte.id}>
+                      {reporte.frente === "civil" ? "Civil y montaje" : "Electromecánico"} <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  </Button>
+                ))}
+              <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setSeleccion(undefined)}>Cerrar detalle</Button>
+            </div>
+          )}
+        </>
+      ) : (
+        <Vacio>La obra aún no tiene una línea base programada.</Vacio>
+      )}
+    </section>
+  );
+}
 
 export default function Dashboard() {
-  const { sesion, config, hoy, enLinea, pendientes, version, miExpediente } = useApp();
+  const { sesion, config, hoy, enLinea, pendientes, version, miExpediente, expedienteActual } = useApp();
   const [datos, setDatos] = useState<DatosPanel | null>(null);
-  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(false);
+  const [intento, setIntento] = useState(0);
+  const obraPedida = expedienteActual?.id ?? miExpediente?.id;
+  const esSupervisor = sesion.rol === "supervisor_frente";
+  const miFrente = esSupervisor ? sesion.frente : undefined;
+  const puedeCostos = rutaPermitida(sesion.rol, "costos");
+  const esCampo = sesion.rol === "jefe_obra" || esSupervisor;
 
   useEffect(() => {
     let vivo = true;
     (async () => {
       try {
-        const [expeds, reportes, tareos, valorizaciones, incidentes, pedidos, ordenes, ncs, outbox, usuarios, ultimaSync] = await Promise.all([
-          repo.getExpedientes(), repo.getReportes(), repo.getTareos(), repo.getValorizaciones(),
+        const [expeds, todosReportes, todosTareos, valorizaciones, incidentes, pedidos, ordenes, ncs, outbox, versiones, ultimaSync, cuadrillas] = await Promise.all([
+          repo.getExpedientes(), repo.getReportes(), repo.getTareos(), puedeCostos ? repo.getValorizaciones() : [],
           repo.getIncidentes(), repo.getPedidos(), repo.getOrdenes(), repo.getNcs(), repo.getOutbox(),
-          repo.getUsuarios(), repo.getUltimaSync(),
+          repo.getLineasBase(), repo.getUltimaSync(), repo.getCuadrillas(),
         ]);
         if (!vivo) return;
 
         const visibles = expeds.filter((e) => puedeVerExpediente(sesion, e));
         const activo =
-          miExpediente ??
+          visibles.find((e) => e.id === obraPedida) ??
           visibles.find((e) => e.estado === "EN_EJECUCION") ??
           visibles.find((e) => e.estado !== "CERRADO") ??
-          visibles[0] ??
-          null;
+          visibles[0] ?? null;
+        const ids = new Set(visibles.map((e) => e.id));
+        const reportes = todosReportes.filter((r) => ids.has(r.expedienteId) && r.fecha <= hoy && puedeVerReporte(sesion, r));
+        const tareos = todosTareos.filter((t) => ids.has(t.expedienteId) && t.fecha <= hoy && (!esSupervisor ||
+          cuadrillas.some((c) => c.id === t.cuadrillaId && c.expedienteId === t.expedienteId && c.frente === miFrente)));
 
-        /* vista corporativa: curva S de cada expediente visible */
-        const lbs = await Promise.all(visibles.map((e) => repo.getLineaBaseVigente(e.id)));
-        if (!vivo) return;
-        const corporativo: FilaCorporativa[] = visibles.map((e, i) => {
-          const lb = lbs[i] ?? null;
-          const delExp = reportes.filter((r) => r.expedienteId === e.id);
-          return { exp: e, curva: lb ? construirCurvaS(lb, delExp) : null };
+        // La programación es de la obra completa. En supervisión se mide el avance del frente.
+        const vigentes = versiones.filter((l) => l.vigente && ids.has(l.expedienteId)).sort((a, b) => b.version - a.version);
+        const corporativo = visibles.map((exp) => {
+          const linea = vigentes.find((l) => l.expedienteId === exp.id);
+          if (!linea) return { exp, curva: null, lectura: null };
+          const grupos = new Set(linea.grupos.filter((g) => g.frente === miFrente).map((g) => g.id));
+          const partidasIds = esSupervisor ? linea.partidas.filter((p) => grupos.has(p.grupoId)).map((p) => p.id) : undefined;
+          const curva = construirCurvaS(linea, reportes, { versiones, partidasIds, diasProyeccion: config.diasProyeccion, fechaCorte: hoy });
+          const lectura = lecturaCurvaAlCorte(curva, hoy, puedeCostos ? linea.costoDirecto : undefined);
+          return { exp, curva, lectura };
         });
 
-        const lb = activo ? lbs[visibles.findIndex((e) => e.id === activo.id)] ?? null : null;
-        const reportesActivo = activo ? reportes.filter((r) => r.expedienteId === activo.id) : [];
-
-        /* alertas inteligentes (mismo motor que el Centro de alertas) */
+        const lb = vigentes.find((l) => l.expedienteId === activo?.id) ?? null;
+        const reportesActivo = reportes.filter((r) => r.expedienteId === activo?.id);
         let climaHoy: "despejado" | "nublado" | "lluvia" | "tormenta" | null = null;
         try {
-          const cache = window.localStorage.getItem(`clima-${hoy}`);
+          const cache = window.localStorage.getItem("clima-" + hoy);
           if (cache) climaHoy = (JSON.parse(cache) as { condicion: typeof climaHoy }).condicion ?? null;
         } catch {
-          /* sin conexión: se calcula sin clima */
+          /* Con la caché de clima vacía, el resto de avisos sigue disponible. */
         }
         const alertas = calcularAlertas({
           sesion, hoy, ahoraHHMM: ahoraHHMM(), horaLimite: config.horaLimiteEnvio,
-          expedientes: visibles, reportes, tareos, valorizaciones, pedidos, ordenes, ncs, outbox,
+          expedientes: visibles, reportes, tareos, valorizaciones, pedidos, ordenes, ncs, outbox, cuadrillas,
           climaHoy,
         });
-
-        /* días sin accidentes: desde el último accidente, o desde el inicio de obra */
-        const alcance = activo?.id;
         const accidentes = incidentes.filter(
-          (i) => (i.tipo === "accidente_leve" || i.tipo === "accidente_inc") && (alcance ? i.expedienteId === alcance : true)
+          (i) => (i.tipo === "accidente_leve" || i.tipo === "accidente_inc") && i.expedienteId === activo?.id && i.fecha <= hoy
         );
-        const fechaUltimoAccidente = accidentes.map((i) => i.fecha).sort((a, b) => b.localeCompare(a))[0] ?? null;
-        const diasSinAccidentes = fechaUltimoAccidente
-          ? Math.max(0, diasEntre(fechaUltimoAccidente, hoy))
-          : activo
-            ? Math.max(0, diasEntre(activo.adjudicacion.fechaInicioPrevista, hoy))
-            : null;
+        const fechaUltimoAccidente = accidentes.map((i) => i.fecha).sort().at(-1) ?? null;
+        const inicioSeguro = fechaUltimoAccidente ?? activo?.adjudicacion.fechaInicioPrevista;
+        const diasSinAccidentes = inicioSeguro && inicioSeguro <= hoy ? diasEntre(inicioSeguro, hoy) : null;
 
         const [partidasNivel2, recursos] = await Promise.all([
-          activo ? repo.getPartidas(activo.id) : Promise.resolve([] as Partida[]),
-          repo.getRecursos(),
+          activo && puedeCostos ? repo.getPartidas(activo.id) : [],
+          puedeCostos ? repo.getRecursos() : [],
         ]);
         if (!vivo) return;
-
+        setError(false);
         setDatos({
-          visibles, activo, lb, reportesActivo, corporativo, alertas,
-          pendientesHoy: pendientesDe({ usuario: sesion, hoy, expedientes: visibles, reportes, tareos, pedidos, ordenes, ncs }),
-          diasSinAccidentes, fechaUltimoAccidente, tareos,
-          usuariosActivos: usuarios.filter((u) => u.activo).length,
+          usuarioId: sesion.id, visibles, activo, lb, reportesActivo, corporativo, alertas,
+          pendientesHoy: pendientesDe({ usuario: sesion, hoy, expedientes: visibles, reportes, tareos, pedidos, ordenes, ncs, cuadrillas }),
+          diasSinAccidentes, fechaUltimoAccidente, tareos: tareos.filter((t) => t.expedienteId === activo?.id),
           ultimaSync, partidasNivel2, recursos,
         });
-      } catch (e) {
-        console.error("PANEL:", e);
-        if (vivo) toast.error("No se pudo cargar el panel ejecutivo");
-      } finally {
-        if (vivo) setCargando(false);
+      } catch {
+        if (vivo) setError(true);
       }
     })();
-    return () => {
-      vivo = false;
-    };
-  }, [sesion, config.horaLimiteEnvio, hoy, miExpediente, version]);
+    return () => { vivo = false; };
+  }, [sesion, config.horaLimiteEnvio, config.diasProyeccion, hoy, obraPedida, esSupervisor, miFrente, puedeCostos, version, intento]);
 
   /* ---------- estados de carga y vacío ---------- */
 
-  if (cargando && !datos) {
+  if (error) {
+    return <Vacio>
+      No se pudo cargar el panel.{" "}
+      <Button variant="outline" onClick={() => { setError(false); setIntento((i) => i + 1); }}>Reintentar</Button>
+    </Vacio>;
+  }
+  if (esSupervisor && !miFrente) {
+    return <Vacio>Solicita al Líder de Proyecto la asignación de tu frente de trabajo.</Vacio>;
+  }
+  if (!datos || datos.usuarioId !== sesion.id || (obraPedida && datos.activo?.id !== obraPedida && datos.visibles.some((e) => e.id === obraPedida))) {
     return (
-      <div className="space-y-6" aria-busy="true">
-        <div className="h-9 w-72 rounded-lg bg-secondary animate-pulse" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="kpi h-36 rounded-xl bg-secondary/60 animate-pulse" />
-          ))}
+      <div className="space-y-4" aria-busy="true" role="status">
+        <span className="sr-only">Cargando panel…</span>
+        <div className="h-9 w-2/3 rounded-lg bg-secondary animate-pulse" />
+        <div className={styles.indicadores}>
+          {[0, 1, 2, 3].map((i) => <div key={i} className="h-28 rounded-xl bg-secondary/60 animate-pulse" />)}
         </div>
         <div className="h-72 rounded-xl bg-secondary/50 animate-pulse" />
       </div>
     );
   }
-  if (!datos || !datos.activo) {
+  if (!datos.activo) {
     return (
       <Vacio>
-        No hay expedientes asignados todavía.{" "}
-        {sesion.rol === "lider_proyecto" ? "Crea un expediente con el plan y la programación." : "Un Líder de Proyecto debe asignarte uno."}
+        Todavía no hay expedientes asignados.{" "}
+        {sesion.rol === "lider_proyecto"
+          ? <a href="#/expedientes" className="text-primary underline">Crear un expediente</a>
+          : "Solicita la asignación al Líder de Proyecto."}
       </Vacio>
     );
   }
 
-  /* ---------- derivados del expediente activo ---------- */
-
-  const { activo, lb, corporativo, alertas, tareos, visibles } = datos;
-  const delExp = datos.reportesActivo;
-  const curva = lb ? construirCurvaS(lb, delExp) : null;
-  const diaActual = Math.min(activo.adjudicacion.plazoDias, Math.max(1, diasEntre(activo.adjudicacion.fechaInicioPrevista, hoy) + 1));
-  const progActual = curva?.puntos.find((p) => p.dia === diaActual)?.programadoAcum ?? 0;
-  const serieReal = curva ? curva.puntos.filter((p) => p.realAcum !== null).map((p) => (p.realAcum as number) * 100) : [];
-  const desvioPp = curva && curva.desvioPpActual !== null ? Math.round(curva.desvioPpActual * 10000) / 100 : null;
-  const tonoDesvio: "coral" | "teal" | "violeta" | "lavanda" =
-    curva?.etiqueta === "Atrasado" ? "coral" : curva?.etiqueta === "Adelantado" ? "teal" : curva?.etiqueta === "En plazo" ? "violeta" : "lavanda";
-
-  /* banderas de permiso (misma lógica que el resto de la app) */
+  const { activo, lb, corporativo, alertas, tareos, visibles, reportesActivo: delExp } = datos;
+  const fila = corporativo.find((f) => f.exp.id === activo.id);
+  const curva = fila?.curva ?? null;
+  const lectura = fila?.lectura;
+  const { plazoDias, fechaInicioPrevista, oc, cliente, ubicacion } = activo.adjudicacion;
+  const diasDesdeInicio = fechaInicioPrevista ? diasEntre(fechaInicioPrevista, hoy) + 1 : 0;
+  const diaActual = Math.min(plazoDias, Math.max(0, diasDesdeInicio));
+  const desvioPp = lectura?.desvioPp ?? null;
+  const semaforo = semaforoDesvio(desvioPp, config.umbralAtrasoPp);
+  const cronograma = estadoDelCronograma(lectura?.idc ?? null);
+  const vistaCorporativa = (sesion.rol === "gerencia" || sesion.rol === "lider_proyecto") && visibles.length > 1;
   const puedeDetalleObra = rutaPermitida(sesion.rol, "expediente");
-  const puedeSincronizacion = rutaPermitida(sesion.rol, "outbox");
   const puedeVerReportes = rutaPermitida(sesion.rol, "reportes");
-  const puedeCostos = rutaPermitida(sesion.rol, "costos");
-  const esCliente = sesion.rol === "cliente";
-  const esCampo = sesion.rol === "jefe_obra" || sesion.rol === "supervisor_frente";
-  const esGestion = sesion.rol === "lider_proyecto" || sesion.rol === "administrador" || sesion.rol === "gerencia";
-  const vistaCorporativa = (sesion.rol === "administrador" || sesion.rol === "gerencia" || sesion.rol === "lider_proyecto") && visibles.length > 1;
-
-  /* ---------- gráficos del expediente activo ---------- */
-
+  const puedeSincronizacion = rutaPermitida(sesion.rol, "outbox");
+  const mostrarTareas = esCampo || sesion.rol === "lider_proyecto";
   const validados = delExp.filter((r) => r.estado === "validado");
-  const donutDatos = esCliente
-    ? (["conforme", "observado", "pendiente"] as const).map((e) => ({
-        etiqueta: e === "conforme" ? "Conforme" : e === "observado" ? "Observado" : "Pendiente",
-        valor: validados.filter((r) => r.conformidadCliente.estado === e).length,
-        color: COLORES_CONFORMIDAD[e],
-      }))
-    : (["validado", "enviado", "borrador", "devuelto", "rectificado"] as const).map((e) => ({
-        etiqueta: e.charAt(0).toUpperCase() + e.slice(1),
-        valor: delExp.filter((r) => r.estado === e).length,
-        color: COLORES_REPORTE[e],
-      }));
+  const donutDatos = (["validado", "enviado", "borrador", "devuelto", "rectificado"] as const).map((estado) => ({
+    etiqueta: estado.charAt(0).toUpperCase() + estado.slice(1),
+    valor: delExp.filter((r) => r.estado === estado && !esperaRevisionJefe(r)).length,
+    color: COLORES_REPORTE[estado],
+  }));
+  const paraJefe = delExp.filter(esperaRevisionJefe).length;
+  if (paraJefe) donutDatos.push({ etiqueta: "En Jefatura", valor: paraJefe, color: AMBAR });
 
   /* avance diario: real validado vs. programado (últimos 12 días transcurridos) */
   const diasRitmo = curva
@@ -380,17 +405,15 @@ export default function Dashboard() {
         .map((p) => ({ etiqueta: `D${p.dia}`, valor: Math.round((p.desvioPp ?? 0) * 10000) / 100 }))
     : [];
 
-  /* horas-hombre por día validado (Σ personal.horas de los reportes) */
-  const hhPorDia = new Map<number, number>();
+  /* Agrupar por fecha evita mezclar numeraciones de frentes o rectificaciones. */
+  const hhPorFecha = new Map<string, number>();
   for (const r of validados) {
     const hh = r.personal.reduce((s, p) => s + p.horas, 0);
-    hhPorDia.set(r.numero, (hhPorDia.get(r.numero) ?? 0) + hh);
+    hhPorFecha.set(r.fecha, (hhPorFecha.get(r.fecha) ?? 0) + hh);
   }
-  const diasHH = [...hhPorDia.entries()].sort((a, b) => a[0] - b[0]).slice(-12);
+  const diasHH = [...hhPorFecha.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(-12);
   const valoresHH = diasHH.map(([, v]) => Math.round(v * 10) / 10);
-  const etiquetasHH = diasHH.map(([d]) => `D${d}`);
-  const picoHH = valoresHH.length ? Math.max(...valoresHH) : 0;
-  const planHH = valoresHH.length >= 2 && picoHH > 0 ? valoresHH.map(() => Math.round(picoHH * 10) / 10) : null;
+  const etiquetasHH = diasHH.map(([fecha]) => fmtFecha(fecha).slice(0, 5));
 
   /* partidas: desvío de costos (oficina) o avance físico (campo) */
   const costosPartida = puedeCostos && datos.partidasNivel2.length
@@ -422,14 +445,12 @@ export default function Dashboard() {
 
   /* ---------- bloque «Hoy» (campo) ---------- */
 
-  const reportesHoy = delExp.filter((r) => r.fecha === hoy && puedeVerReporte(sesion, r) && r.estado !== "rectificado");
-  const miFrente = sesion.rol === "supervisor_frente" ? sesion.frente : undefined;
+  const reportesHoy = reportesVigentes(delExp).filter((r) => r.fecha === hoy);
   const frentesAsignados = opcionesReporte(sesion, [activo]);
   const enviadoHoy = frentesAsignados.length > 0 && frentesAsignados.every(({ frente }) =>
-    reportesHoy.some((r) => r.frente === frente && (r.estado === "enviado" || r.estado === "validado")) &&
+    reportesHoy.some((r) => r.frente === frente && (r.estado === "enviado" || r.estado === "validado" || (esSupervisor && esperaRevisionJefe(r)))) &&
     !reportesHoy.some((r) => r.frente === frente && r.estado === "devuelto")
   );
-  const reporteHoy = [...reportesHoy].sort((a, b) => b.numero - a.numero)[0];
 
   const tareosHoy = tareos.filter((t) => t.expedienteId === activo.id && t.fecha === hoy);
   const registrosHoy = tareosHoy.flatMap((t) => t.registros);
@@ -447,13 +468,8 @@ export default function Dashboard() {
 
   const ahora = ahoraHHMM();
   const difMin = Math.round((hhmmAHoras(config.horaLimiteEnvio) - hhmmAHoras(ahora)) * 60);
-  const avisoHora = enviadoHoy
-    ? "Todos los frentes reportados"
-    : difMin > 60
-      ? `Faltan ${difMin} min para el envío`
-      : difMin > 0
-        ? `Solo quedan ${difMin} min`
-        : `Hora límite vencida hace ${Math.abs(difMin)} min`;
+  const avisoHora = enviadoHoy ? "Reporte entregado" : hoy !== hoyISO() ? "Corte de demostración"
+    : difMin > 0 ? `Faltan ${difMin} min` : "Hora límite vencida";
 
   const horasParalizadaHoy = reportesHoy.reduce((s, r) => s + r.paralizaciones.reduce((s2, p) => s2 + p.horas, 0), 0);
   const incidentesHoy = reportesHoy.reduce((s, r) => s + r.seguridad.incidentes, 0);
@@ -461,166 +477,179 @@ export default function Dashboard() {
   const evidenciasHoy = reportesHoy.reduce((s, r) => s + r.evidencias.length, 0);
   const ultClima = [...reportesHoy].sort((a, b) => b.numero - a.numero)[0]?.clima.condicion;
 
-  const timeline = [...delExp].sort((a, b) => b.numero - a.numero).slice(0, 6);
-  const porValidar = delExp.filter((r) => r.estado === "enviado").length;
+  const timeline = [...delExp].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.numero - a.numero).slice(0, 6);
+  const pendientesDeEnvio = reportesHoy.filter((r) => r.estado === "borrador" && !esperaRevisionJefe(r));
+  const verInforme = rutaPermitida(sesion.rol, "informe") && activo.estado !== "BORRADOR";
 
-  /* ---------- accesos rápidos y gestión (filtrados por rutaPermitida) ---------- */
-
-  interface Acceso { href: string; t: string; Icono: LucideIcon }
+  interface Acceso { ruta: string; titulo: string; Icono: LucideIcon }
   const accesos: Acceso[] = [
-    ...(esCliente ? [{ href: "#/cliente", t: "Portal del cliente", Icono: Building2 }] : []),
-    ...(puedeVerReportes ? [{ href: "#/reportes", t: "Reportes", Icono: ClipboardList }] : []),
-    ...(rutaPermitida(sesion.rol, "tareo") ? [{ href: "#/tareo", t: "Tareo", Icono: Timer }] : []),
-    ...(rutaPermitida(sesion.rol, "equipos") ? [{ href: "#/equipos", t: "Equipos", Icono: HardHat }] : []),
-    ...(rutaPermitida(sesion.rol, "materiales") ? [{ href: "#/materiales", t: "Materiales", Icono: Package }] : []),
-    ...(rutaPermitida(sesion.rol, "hse") ? [{ href: "#/hse", t: "HSE", Icono: ShieldAlert }] : []),
-    ...(rutaPermitida(sesion.rol, "curva-s") ? [{ href: "#/curva-s", t: "Curva S", Icono: LineChart }] : []),
-    ...(puedeDetalleObra ? [{ href: `#/expediente/${activo.id}`, t: "Detalle de obra", Icono: FolderKanban }] : []),
-    ...(puedeSincronizacion ? [{ href: "#/outbox", t: "Sincronización", Icono: RefreshCcw }] : []),
-  ];
+    { ruta: "reportes", titulo: "Reportes", Icono: ClipboardList },
+    { ruta: "tareo/" + activo.id, titulo: "Tareo", Icono: Timer },
+    { ruta: "equipos/" + activo.id, titulo: "Equipos", Icono: HardHat },
+    { ruta: "materiales/" + activo.id, titulo: "Materiales", Icono: Package },
+    { ruta: "hse/" + activo.id, titulo: "Seguridad HSE", Icono: ShieldCheck },
+    { ruta: "curva-s/" + activo.id, titulo: "Curva S", Icono: LineChart },
+    { ruta: "expediente/" + activo.id, titulo: "Detalle de obra", Icono: FolderKanban },
+    { ruta: "validar", titulo: "Aprobar reportes", Icono: BadgeCheck },
+    { ruta: "costos/" + activo.id, titulo: "Costos", Icono: Wallet },
+    { ruta: "nc/" + activo.id, titulo: "No conformidades", Icono: TriangleAlert },
+    { ruta: "actas/" + activo.id, titulo: "Actas", Icono: Stamp },
+    { ruta: "outbox", titulo: "Sincronización", Icono: RefreshCcw },
+  ].filter(({ ruta }) => rutaPermitida(sesion.rol, ruta.split("/")[0]) &&
+    !(activo.estado === "BORRADOR" && ruta.startsWith("curva-s/")));
 
-  interface AccesoGestion { href: string; t: string; d: string; Icono: LucideIcon; permitido: boolean }
-  const gestion: AccesoGestion[] = [
-    { href: "#/validar", t: "Aprobar reportes", d: sesion.rol === "lider_proyecto" ? `${porValidar} esperan validación` : "Bandeja de validación", Icono: BadgeCheck, permitido: rutaPermitida(sesion.rol, "validar") },
-    { href: "#/materiales", t: "Materiales por aprobar", d: "Pedidos de campo", Icono: Package, permitido: rutaPermitida(sesion.rol, "materiales") },
-    { href: "#/nc", t: "No conformidades", d: "Planes de acción", Icono: TriangleAlert, permitido: rutaPermitida(sesion.rol, "nc") },
-    { href: "#/actas", t: "Actas", d: "Inicio, paralización y más", Icono: Stamp, permitido: rutaPermitida(sesion.rol, "actas") },
-    { href: "#/usuarios", t: "Usuarios", d: "Roles y accesos", Icono: UsersRound, permitido: rutaPermitida(sesion.rol, "usuarios") },
-    { href: "#/config", t: "Configuración", d: "Jornada y umbrales", Icono: Settings2, permitido: rutaPermitida(sesion.rol, "config") },
-  ].filter((g) => g.permitido);
-
-  /* =================== render =================== */
+  const estadosReporte = (
+    <section className={styles.distribucion}>
+      <div className={styles.titulo}>
+        <h2>Reportes por estado</h2>
+        {puedeVerReportes && <a href="#/reportes">Ver reportes <ArrowUpRight aria-hidden="true" /></a>}
+      </div>
+      <GraficoDonut datos={donutDatos} centroTitulo="Reportes" />
+    </section>
+  );
 
   return (
-    <div className="space-y-6">
-      {(esCampo || sesion.rol === "lider_proyecto") && <PendientesHoy pendientes={datos.pendientesHoy} hoy={hoy} />}
-      {/* A) rótulo de la obra, como en un plano */}
-      <Cajetin
-        obra={activo.nombre}
-        estado={<EstadoExpedientePill estado={activo.estado} />}
-        dia={diaActual}
-        plazoDias={activo.adjudicacion.plazoDias}
-        datos={[
-          ["Código", activo.codigo],
-          ["Orden de compra", activo.adjudicacion.oc],
-          ["Cliente", activo.adjudicacion.cliente],
-          ["Ubicación", activo.adjudicacion.ubicacion],
-          ["Fecha", fmtFecha(hoy)],
-          ["Línea base", lb ? `Versión ${lb.version}` : "Sin congelar"],
-          ...(lb && puedeCostos ? ([["Total sin IGV", `USD ${fmtNum(totalSinIGV(lb))}`]] as [string, string][]) : []),
-        ]}
-      />
+    <div className={styles.panel} key={activo.id}>
+      <header className={styles.proyecto}>
+        <div className="min-w-0">
+          <div className={styles.identidad}>
+            {visibles.length > 1 ? (
+              <Select value={activo.id} onValueChange={(id) => { window.location.hash = "#/panel/" + id; }}>
+                <SelectTrigger aria-label="Cambiar expediente" className="font-semibold">{activo.codigo}</SelectTrigger>
+                <SelectContent>{visibles.map((obra) => (
+                  <SelectItem key={obra.id} value={obra.id}>{obra.codigo} · {obra.nombre}</SelectItem>
+                ))}</SelectContent>
+              </Select>
+            ) : <span className="font-semibold text-primary tnum">{activo.codigo}</span>}
+            <span className="tnum">{oc}</span>
+            <EstadoExpedientePill estado={activo.estado} />
+          </div>
+          <h1>{activo.nombre}</h1>
+          <div className={styles.contexto}>
+            <span><Building2 aria-hidden="true" />{cliente}</span>
+            <span><MapPin aria-hidden="true" />{ubicacion}</span>
+            {miFrente && <span><HardHat aria-hidden="true" />{miFrente === "civil" ? "Civil y montaje" : "Electromecánico"}</span>}
+          </div>
+        </div>
+        <div className={styles.acciones}>
+          {verInforme && <Button variant="outline" asChild><a aria-label="Abrir informe semanal" href={"#/informe/" + activo.id}>
+            <CalendarDays aria-hidden="true" /> Informe semanal
+          </a></Button>}
+          {activo.estado !== "BORRADOR" && rutaPermitida(sesion.rol, "control") && (
+            <Button asChild><a href={"#/control/" + activo.id} aria-label="Abrir control de obra">Control de obra <ArrowRight aria-hidden="true" /></a></Button>
+          )}
+        </div>
+      </header>
 
-      {/* franja estado del sistema */}
-      <div className="flex flex-wrap items-center gap-2">
-        <ChipSistema tono={enLinea ? "verde" : "coral"} simbolo={enLinea ? "●" : "◐"}>
-          {enLinea ? "En línea" : "Sin conexión"}
-        </ChipSistema>
-        <ChipSistema tono={pendientes > 0 ? "ambar" : "verde"} simbolo={pendientes > 0 ? "↻" : "●"}>
-          {pendientes > 0 ? `${pendientes} en cola local` : "Cola local al día"}
-        </ChipSistema>
-        {datos.ultimaSync && (
-          <ChipSistema tono="gris" simbolo="◐">Última sincronización simulada {fmtFechaHora(datos.ultimaSync)}</ChipSistema>
-        )}
-        {sesion.rol === "administrador" && (
-          <ChipSistema tono="gris" simbolo="●">{datos.usuariosActivos} usuarios activos</ChipSistema>
-        )}
-      </div>
-
-      {/* fila de KPIs premium */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <Cifra
-          etiqueta="Avance validado"
-          tono="lavanda"
-          icono={Activity}
-          valor={fmtPct(curva?.realAcumUltimoValidado ?? null, 2)}
-          sub={
-            <>
-              <Sparkline valores={serieReal} alto={30} />
-              <div className="tnum">
-                Programado a hoy: {fmtPct(progActual, 1)} · Último validado: {curva?.diaUltimoValidado ? `D${curva.diaUltimoValidado}` : "—"}
-              </div>
-            </>
-          }
-        />
-        <Cifra
-          etiqueta="Desvío al último validado"
-          tono={tonoDesvio}
-          icono={Target}
-          valor={
-            desvioPp === null ? (
-              "—"
-            ) : (
-              <span style={{ color: desvioPp < 0 ? CORAL : desvioPp > 0 ? VERDE : undefined }}>{ppTexto(desvioPp)} pp</span>
-            )
-          }
-          sub={
-            <>
-              <div>
-                {curva?.etiqueta ?? "Sin datos"} · IDC {curva?.idcActual?.toFixed(2) ?? "—"}
-                {curva?.diasAtraso ? ` · +${curva.diasAtraso} días` : ""}
-              </div>
-              <div className="mt-1.5">
-                <GaugeIDC idc={curva?.idcActual ?? null} />
-              </div>
-            </>
-          }
-        />
-        {puedeCostos && <Cifra
-          etiqueta="Valor ganado"
-          tono="violeta"
-          icono={Wallet}
-          valor={curva && curva.valorGanado !== null ? fmtUSD(curva.valorGanado, 0) : "—"}
-          sub={
-            curva && curva.valorPlanificado !== null
-              ? `de ${fmtUSD(curva.valorPlanificado, 0)} programado`
-              : "Sin reportes validados aún"
-          }
-        />}
-        <Cifra
-          etiqueta="Días sin accidentes"
-          tono="teal"
-          icono={ShieldAlert}
-          valor={datos.diasSinAccidentes === null ? "—" : datos.diasSinAccidentes}
-          sub={
-            datos.fechaUltimoAccidente
-              ? <>Último accidente: {fmtFecha(datos.fechaUltimoAccidente)} · <a className="underline underline-offset-2" href="#/hse">HSE ›</a></>
-              : activo
-                ? <>Desde el inicio de obra ({fmtFecha(activo.adjudicacion.fechaInicioPrevista)})</>
-                : "Sin registro de accidentes"
-          }
-        />
-      </div>
-
-      {/* B) alertas destacadas */}
-      <Bloque
-        titulo={`Alertas destacadas${alertas.length ? ` (${alertas.length})` : ""}`}
-        desc="Top 3 por severidad según tu rol y la hora límite"
-        accion={
-          <Button asChild variant="outline" size="sm" className="tap">
-            <a href="#/alertas">Ver centro de alertas ›</a>
-          </Button>
-        }
-      >
-        {alertas.length === 0 ? (
-          <Vacio>Todo al día: no hay acciones pendientes detectadas para tu rol.</Vacio>
-        ) : (
-          <div className="grid gap-2 md:grid-cols-3">
-            {alertas.slice(0, 3).map((a) => (
-              <Tarjeta key={a.id} enlace>
-                <a href={a.hash} className="flex items-start gap-2.5">
-                  <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLOR_SEVERIDAD[a.severidad] }} aria-hidden="true" />
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold leading-snug">{a.titulo}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground line-clamp-2">{a.detalle}</span>
-                  </span>
-                  <span aria-hidden="true" className="ml-auto mt-0.5 shrink-0 text-muted-foreground">›</span>
-                </a>
-              </Tarjeta>
-            ))}
+      <div className={styles.plazo}>
+        <span className="flex items-center gap-2 font-medium tnum">
+          <CalendarDays aria-hidden="true" className="size-4" /> {config.fechaSimulada ? "Corte de demo" : "Corte"} {fmtFecha(hoy)}
+        </span>
+        <span>{lb ? "Línea base v" + lb.version : "Sin línea base"}</span>
+        {lb && puedeCostos && <span>Total sin IGV {fmtUSD(totalSinIGV(lb))}</span>}
+        {plazoDias > 0 && fechaInicioPrevista && (
+          <div className={styles.progreso}>
+            <span className="shrink-0">
+              {diasDesdeInicio < 1 ? "Inicio " + fmtFecha(fechaInicioPrevista)
+                : diasDesdeInicio > plazoDias ? "Plazo vencido · " + plazoDias + " días"
+                : <>Día <strong>{diaActual}</strong> de {plazoDias}</>}
+            </span>
+            <progress max={plazoDias} value={diaActual} aria-label="Plazo transcurrido" />
           </div>
         )}
-      </Bloque>
+      </div>
+
+      <div className={styles.indicadores}>
+        <Cifra etiqueta={esSupervisor ? "Avance del frente" : "Avance validado"}
+          tono="teal" icono={Activity} valor={fmtPct(lectura?.real, 2)}
+          sub={lectura?.fechaUltimoReal ? "Validado al " + fmtFecha(lectura.fechaUltimoReal) : "Sin reportes validados"} />
+        {esSupervisor ? (
+          <Cifra etiqueta="Reportes validados" valor={validados.length} icono={ClipboardList}
+            tono="lavanda" sub={delExp.length + " reportes del frente"} />
+        ) : (
+          <Cifra etiqueta="Avance programado" tono="lavanda" icono={CalendarDays} valor={fmtPct(lectura?.plan, 2)}
+            sub={lectura?.plan == null ? "Sin programación" : "Plan al " + fmtFecha(hoy)} />
+        )}
+        {esSupervisor ? (
+          <Cifra etiqueta="Horas-hombre" valor={fmtNum([...hhPorFecha.values()].reduce((sum, n) => sum + n, 0), 1)}
+            icono={Timer} tono="violeta" sub="En reportes validados" />
+        ) : (
+          <Cifra etiqueta="Desvío al corte" icono={Target} tono={semaforo.color === CORAL ? "coral" : semaforo.color === AMBAR ? "ámbar" : "teal"}
+            valor={desvioPp === null ? "—" : <span style={{ color: semaforo.color }}>{ppTexto(desvioPp)} pp</span>}
+            sub={desvioPp === null ? "Falta avance o plan" : cronograma + " · IDC " + fmtNum(lectura?.idc)} />
+        )}
+        {puedeCostos ? (
+          <Cifra etiqueta="Valor ganado" tono="violeta" icono={Wallet} valor={fmtUSD(lectura?.valorGanado, 0)}
+            sub={lectura?.valorPlanificado == null ? "Sin programación" : "Plan " + fmtUSD(lectura.valorPlanificado, 0)} />
+        ) : (
+          <Cifra etiqueta="Días sin accidentes" tono="teal" icono={ShieldCheck} valor={datos.diasSinAccidentes ?? "—"}
+            sub={datos.diasSinAccidentes === null ? "Obra sin iniciar" : <a className="hover:underline" href={"#/hse/" + activo.id}>
+              Desde el {fmtFecha(datos.fechaUltimoAccidente ?? fechaInicioPrevista)}
+            </a>} />
+        )}
+      </div>
+
+      <div className={styles.resumen}>
+        <AvanceObra curva={curva} obra={activo} reportes={delExp} hoy={hoy} />
+        {mostrarTareas
+          ? <PendientesHoy pendientes={datos.pendientesHoy} limite={esCampo && frentesAsignados.length ? config.horaLimiteEnvio : undefined} />
+          : estadosReporte}
+      </div>
+
+      {esCampo && (
+        <section className={styles.turno}>
+          <div className={styles.titulo}>
+            <h2>Hoy en obra</h2>
+            <a href={"#/tareo/" + activo.id}>Ver tareo <ArrowUpRight aria-hidden="true" /></a>
+          </div>
+          <dl className={styles.turnoDatos}>
+            <div>
+              <dt>Reportes</dt>
+              <dd>{reportesHoy.length}</dd>
+              <dd>{pendientesDeEnvio.length ? pendientesDeEnvio.length + " en borrador" : frentesAsignados.length ? avisoHora : "Sin frente activo"}</dd>
+            </div>
+            <div>
+              <dt>Personal presente</dt>
+              <dd>{tareosHoy.length ? presenteHoy : "—"}</dd>
+              <dd>{tareoEstado ? <>{fmtNum(hhHoy, 1)} HH · {tareoEstado}</> : "Sin tareo registrado"}</dd>
+            </div>
+            <div>
+              <dt>Incidentes</dt><dd>{reportesHoy.length ? incidentesHoy : "—"}</dd>
+              <dd>{charlaHoy ? "Charla realizada" : "Charla pendiente"}</dd>
+            </div>
+            <div>
+              <dt>Paralizaciones</dt><dd>{reportesHoy.length ? fmtNum(horasParalizadaHoy, 1) + " h" : "—"}</dd>
+              <dd>{evidenciasHoy} evidencias {ultClima && "· " + ultClima}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
+      <section className={styles.avisos}>
+        <div className={styles.titulo}>
+          <h2>Alertas destacadas</h2>
+          <a href="#/alertas">Ver todas ({alertas.length}) <ArrowUpRight aria-hidden="true" /></a>
+        </div>
+        {alertas.length ? (
+          <ul className={styles.listaAvisos}>
+            {alertas.slice(0, 3).map((a) => {
+              const destino = a.hash === "#/reporte/nuevo" && pendientesDeEnvio.length ? "#/reporte/" + pendientesDeEnvio[0].id : a.hash;
+              return (
+                <li key={a.id}>
+                  <a href={destino} className="block rounded-lg p-3 hover:bg-secondary">
+                    <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <span className="size-2 rounded-full" style={{ background: COLOR_SEVERIDAD[a.severidad] }} />
+                      {etiquetaSeveridad(a.severidad)} <ChevronRight aria-hidden="true" className="ml-auto size-4" />
+                    </span>
+                    <strong className="mt-2 block text-sm font-semibold leading-snug">{a.titulo}</strong>
+                    <span className="mt-1 block text-xs text-muted-foreground">{a.detalle}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : <p className="py-3 text-sm text-muted-foreground">No hay alertas activas.</p>}
+      </section>
 
       {/* C) vista corporativa multi-obra */}
       {vistaCorporativa && (
@@ -641,229 +670,107 @@ export default function Dashboard() {
         </Bloque>
       )}
 
-      {/* D) gráficos del expediente activo */}
-      <div className="grid lg:grid-cols-3 gap-4">
-        <Bloque
-          titulo="Curva S — programado vs. real"
-          desc="Toca un día para ver el detalle"
-          accion={!esCliente ? (
-            <Button asChild variant="outline" size="sm" className="tap">
-              <a href="#/curva-s">Ver detalle ›</a>
-            </Button>
-          ) : undefined}
-          className="lg:col-span-2"
-        >
-          <Tarjeta>
-            {curva ? (
-              <CurvaSGrafico puntos={curva.puntos} alto={240} compacto />
-            ) : (
-              <Vacio>Este expediente aún no tiene línea base con programación cargada.</Vacio>
-            )}
-          </Tarjeta>
-        </Bloque>
-        <Bloque
-          titulo={esCliente ? "Conformidad de reportes" : "Reportes por estado"}
-          desc={esCliente ? "Sobre reportes validados" : "Ciclo de vida del reporte diario"}
-          accion={puedeVerReportes ? (
-            <Button asChild variant="outline" size="sm" className="tap">
-              <a href="#/reportes">Ver reportes ›</a>
-            </Button>
-          ) : undefined}
-        >
-          <Tarjeta>
-            <GraficoDonut datos={donutDatos} centroTitulo={esCliente ? "Validados" : "Reportes"} />
-          </Tarjeta>
-        </Bloque>
+      <div className={styles.resumen}>
+        <section className={styles.actividad}>
+          <div className={styles.titulo}>
+            <h2>Actividad reciente</h2>
+            {puedeVerReportes && <a href="#/reportes">Todos los reportes <ArrowUpRight aria-hidden="true" /></a>}
+          </div>
+          {timeline.length > 0 ? (
+            <ul className="divide-y divide-border">
+              {timeline.map((r) => (
+                <li key={r.id}>
+                  <a className="flex flex-wrap items-center justify-between gap-2 rounded-md py-3 hover:bg-secondary"
+                    href={"#/reporte/" + r.id}>
+                    <span className="min-w-0">
+                      <strong className="text-[.8125rem] font-semibold">Día {r.numero} · {r.frente === "civil" ? "Civil y montaje" : "Electromecánico"}</strong>
+                      <span className="mt-1 block text-xs text-muted-foreground tnum">
+                        {fmtFecha(r.fecha)} · Día {fmtPct(r.avanceDia, 2)} · Acumulado {fmtPct(r.avanceAcumulado, 2)}
+                      </span>
+                    </span>
+                    {esperaRevisionJefe(r)
+                      ? <span className="estado estado-enviado">En Jefatura</span>
+                      : <EstadoChip estado={r.estado} />}
+                    {r.estado === "devuelto" && r.observaciones && (
+                      <span className="w-full text-xs text-destructive">{r.observaciones}</span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : <Vacio>No hay reportes para esta obra.</Vacio>}
+        </section>
+        {mostrarTareas ? estadosReporte : (
+          <section className={styles.distribucion}>
+            <div className={styles.titulo}><h2>Seguimiento de obra</h2></div>
+            <dl className="divide-y divide-border">
+              <div className={styles.dato}><dt>Fin proyectado</dt><dd>{fmtFecha(curva?.proyeccionFecha)}</dd></div>
+              <div className={styles.dato}><dt>Diferencia con el plazo</dt><dd>{curva?.diasAtraso == null ? "—" : ppTexto(curva.diasAtraso, 0) + " días"}</dd></div>
+              <div className={styles.dato}><dt>Días sin accidentes</dt><dd>{datos.diasSinAccidentes ?? "—"}</dd></div>
+              <div className={styles.dato}><dt>Último accidente</dt><dd>{fmtFecha(datos.fechaUltimoAccidente)}</dd></div>
+            </dl>
+          </section>
+        )}
       </div>
 
-      {!esCliente && (
-        <>
-          <div className="grid lg:grid-cols-2 gap-4">
-            <Bloque titulo="Avance diario vs. programado" desc="Barras: % real validado del día · meta del programa">
-              <Tarjeta>
-                {hayAvance ? (
-                  <GraficoBarrasConMeta
-                    datos={datosAvance}
-                    nombreReal="Real validado"
-                    nombreMeta="Programado"
-                    alto={200}
-                    formato={(v) => `${fmtNum(v, 1)} %`}
-                    aria="Avance diario contra meta"
-                  />
-                ) : (
-                  <Vacio>Sin reportes validados: la curva avanza cuando el Líder valida los envíos.</Vacio>
-                )}
-              </Tarjeta>
+      <details className={styles.detalles}>
+        <summary>
+          <span><LineChart aria-hidden="true" className="size-5 text-primary" />Análisis de rendimiento</span>
+          <ChevronDown aria-hidden="true" className="size-5" />
+        </summary>
+        <div className="grid min-w-0 grid-cols-1 gap-5 pt-4 xl:grid-cols-2">
+          <Bloque className="min-w-0" titulo={curva?.programaComparable ? "Avance diario y programado" : "Avance diario del frente"}>
+            {hayAvance && curva?.programaComparable ? (
+              <GraficoBarrasConMeta datos={datosAvance} nombreReal="Real validado" nombreMeta="Programado"
+                alto={200} color={VERDE} formato={(v) => fmtNum(v, 1) + " %"} aria="Avance diario contra meta" />
+            ) : hayAvance ? (
+              <GraficoSeries etiquetas={datosAvance.map((d) => d.etiqueta)} alto={200} aria="Avance diario del frente"
+                series={[{ nombre: "Real validado", tipo: "barra", valores: datosAvance.map((d) => d.valor), color: VERDE }]}
+                formato={(v) => fmtNum(v, 1) + " %"} />
+            ) : <Vacio>Faltan reportes validados en este periodo.</Vacio>}
+          </Bloque>
+          {!esSupervisor && (
+            <Bloque className="min-w-0" titulo="Desvío acumulado por día">
+              {datosDesvio.length ? (
+                <GraficoDesvio datos={datosDesvio} umbral={config.umbralAtrasoPp} alto={200}
+                  formato={(v) => fmtNum(v, 1) + " pp"} aria="Desvío acumulado por día" />
+              ) : <Vacio>Faltan días validados para calcular el desvío.</Vacio>}
             </Bloque>
-            <Bloque titulo="Desvío acumulado por día" desc={`En puntos porcentuales · umbral de atraso: ${config.umbralAtrasoPp} pp`}>
-              <Tarjeta>
-                {datosDesvio.length ? (
-                  <GraficoDesvio
-                    datos={datosDesvio}
-                    umbral={config.umbralAtrasoPp}
-                    alto={200}
-                    formato={(v) => `${fmtNum(v, 1)} pp`}
-                    aria="Desvío acumulado por día"
-                  />
-                ) : (
-                  <Vacio>Aún no hay días validados para medir el desvío contra el programa.</Vacio>
-                )}
-              </Tarjeta>
-            </Bloque>
-          </div>
+          )}
+          <Bloque className="min-w-0" titulo="Horas-hombre por día">
+            {valoresHH.length ? (
+              <GraficoLineas etiquetas={etiquetasHH}
+                series={[{ nombre: "HH en reportes validados", color: "var(--chart-1)", area: true, valores: valoresHH }]}
+                alto={210} formato={(v) => fmtNum(v, 1)} aria="Horas-hombre por día validado" />
+            ) : <Vacio>Sin horas de personal en reportes validados.</Vacio>}
+          </Bloque>
+          <Bloque className="min-w-0" titulo={puedeCostos ? "Mayor desvío de costo por partida" : "Avance por partida"}
+            desc={puedeCostos ? "Costo real menos valor ganado en USD" : "Metrado validado respecto al total de cada partida"}>
+            {puedeCostos && (topDesvio.length
+              ? <GraficoBarrasH datos={topDesvio} formato={(v) => fmtUSD(v, 0)} aria="Desvío de costo por partida" />
+              : <Vacio>Sin desvíos de costo relevantes.</Vacio>)}
+            {!puedeCostos && (topAvancePartida.length
+              ? <GraficoBarrasH datos={topAvancePartida} formato={(v) => fmtPct(v, 1)} aria="Avance por partida" />
+              : <Vacio>Sin avance ejecutado en reportes validados.</Vacio>)}
+          </Bloque>
+        </div>
+      </details>
 
-          <div className="grid lg:grid-cols-2 gap-4">
-            <Bloque titulo="Horas-hombre por día" desc="Suma de personal reportado en días validados">
-              <Tarjeta>
-                {valoresHH.length >= 2 ? (
-                  <GraficoLineas
-                    etiquetas={etiquetasHH}
-                    series={[
-                      { nombre: "HH reportadas", color: "var(--chart-1)", area: true, valores: valoresHH },
-                      ...(planHH ? [{ nombre: "Plan (pico del periodo)", color: "#6b7280", discontinuo: true, valores: planHH }] : []),
-                    ]}
-                    alto={210}
-                    formato={(v) => fmtNum(v, 0)}
-                    aria="Horas hombre por día validado"
-                  />
-                ) : (
-                  <Vacio>Se grafica cuando hay al menos dos días validados con personal reportado.</Vacio>
-                )}
-              </Tarjeta>
-            </Bloque>
-            <Bloque
-              titulo={puedeCostos ? "Partidas con mayor desvío de costo" : "Avance por partida"}
-              desc={puedeCostos ? "USD: coral = sobrecosto, verde = ahorro" : "Ejecutado sobre metrado (reportes validados)"}
-            >
-              <Tarjeta>
-                {puedeCostos ? (
-                  topDesvio.length ? (
-                    <GraficoBarrasH datos={topDesvio} formato={(v) => fmtUSD(v, 0)} aria="Desvío de costo por partida" />
-                  ) : (
-                    <Vacio>Sin desvíos de costo relevantes en la línea base vigente.</Vacio>
-                  )
-                ) : topAvancePartida.length ? (
-                  <GraficoBarrasH datos={topAvancePartida} formato={(v) => fmtPct(v, 1)} aria="Avance por partida" />
-                ) : (
-                  <Vacio>Sin avance ejecutado reportado todavía.</Vacio>
-                )}
-              </Tarjeta>
-            </Bloque>
-          </div>
-        </>
-      )}
-
-      {/* E) bloque «Hoy» (roles de campo) */}
-      {esCampo && (
-        <Bloque
-          titulo="Hoy en obra"
-          desc={`Hora límite de envío: ${config.horaLimiteEnvio}${miFrente ? ` · tu frente: ${miFrente === "civil" ? "Civil y montaje" : "Electromecánico"}` : ""}`}
-        >
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            <div className="kpi kpi-lavanda text-center">
-              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Reporte de hoy</div>
-              <div className="mt-2">
-                {reporteHoy ? <EstadoChip estado={reporteHoy.estado} /> : <span className="estado estado-borrador"><span aria-hidden="true">○</span> No iniciado</span>}
-              </div>
-              <div className="text-xs text-muted-foreground mt-1.5">{reporteHoy ? `Día ${reporteHoy.numero} de obra` : "Crea el reporte antes de salir"}</div>
-            </div>
-            <div className="kpi kpi-teal text-center">
-              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Tareo de hoy</div>
-              <div className="mt-2">
-                {tareoEstado ? <EstadoChip estado={tareoEstado} /> : <span className="estado estado-borrador"><span aria-hidden="true">○</span> Sin tareo aún</span>}
-              </div>
-              <div className="text-xs text-muted-foreground mt-1.5 tnum">
-                {tareosHoy.length ? `${presenteHoy} presente(s) · ${fmtNum(hhHoy, 1)} HH` : "Registra la cuadrilla"}
-              </div>
-            </div>
-            <div className="kpi kpi-ambar text-center">
-              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Hora límite</div>
-              <div className="text-2xl font-semibold tnum mt-1">{config.horaLimiteEnvio}</div>
-              <div className={`text-xs mt-1.5 font-medium ${!enviadoHoy && difMin <= 60 ? "text-[var(--chart-5)]" : "text-muted-foreground"}`}>{avisoHora}</div>
-            </div>
-            <div className="kpi kpi-coral text-center">
-              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Seguridad</div>
-              <div className="text-2xl font-semibold tnum mt-1">{incidentesHoy}</div>
-              <div className={`text-xs mt-1.5 font-medium ${charlaHoy ? "text-[var(--chart-3)]" : "text-[var(--chart-4)]"}`}>
-                {charlaHoy ? "Charla 5 min realizada" : "Charla 5 min pendiente"}
-              </div>
-            </div>
-            <div className="kpi kpi-violeta text-center col-span-2 lg:col-span-1">
-              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Operación</div>
-              <div className="text-2xl font-semibold tnum mt-1">{fmtNum(horasParalizadaHoy, 1)} h</div>
-              <div className="text-xs text-muted-foreground mt-1.5 tnum">
-                {horasParalizadaHoy > 0 ? "Paralizadas · revisar causas" : "Sin paralizaciones"} · {evidenciasHoy} evidencia(s)
-                {ultClima ? ` · ${ultClima === "lluvia" || ultClima === "tormenta" ? "☂" : ultClima === "nublado" ? "☁" : "○"} ${ultClima}` : ""}
-              </div>
-            </div>
-          </div>
-        </Bloque>
-      )}
-
-      {/* actividad reciente */}
-      {puedeVerReportes && timeline.length > 0 && (
-        <Bloque titulo="Actividad reciente" desc="Últimos reportes del expediente activo">
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {timeline.map((r) => (
-              <Tarjeta key={r.id} enlace>
-                <a href={`#/reporte/${r.id}`} className="block space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="font-semibold text-sm">Día {r.numero} — {r.frente === "civil" ? "Civil y montaje" : "Electromecánico"}</span>
-                    <EstadoChip estado={r.estado} />
-                  </div>
-                  <div className="text-xs text-muted-foreground tnum">
-                    {fmtFecha(r.fecha)} · avance del día {fmtPct(r.avanceDia, 2)} · acumulado {fmtPct(r.avanceAcumulado, 2)}
-                  </div>
-                  {r.estado === "devuelto" && r.observaciones && (
-                    <div className="text-xs text-[var(--chart-5)]">Observaciones: {r.observaciones}</div>
-                  )}
-                </a>
-              </Tarjeta>
-            ))}
-          </div>
-        </Bloque>
-      )}
-
-      {/* accesos rápidos */}
-      <Bloque titulo="Accesos rápidos" desc="Solo se muestran secciones permitidas para tu rol">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
-          {accesos.map((a) => {
-            const Icono = a.Icono;
-            return (
-              <Button key={a.href} asChild variant="outline" className="tap justify-start">
-                <a href={a.href}>
-                  <Icono className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
-                  {a.t}
-                </a>
-              </Button>
-            );
-          })}
+      <Bloque titulo="Accesos rápidos">
+        <div className={styles.accesos}>
+          {accesos.map(({ ruta, titulo, Icono }) => (
+            <Button key={ruta} asChild variant="outline" className="tap h-auto justify-start whitespace-normal text-left">
+              <a href={"#/" + ruta}><Icono aria-hidden="true" />{titulo}</a>
+            </Button>
+          ))}
         </div>
       </Bloque>
-
-      {/* F) gestión */}
-      {esGestion && gestion.length > 0 && (
-        <Bloque titulo="Gestión" desc="Operación de oficina según tus permisos">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {gestion.map((g) => {
-              const Icono = g.Icono;
-              return (
-              <Tarjeta key={g.href} enlace>
-                <a href={g.href} className="flex items-start gap-3">
-                  <span className="icono-kpi shrink-0" aria-hidden="true">
-                    <Icono className="h-[18px] w-[18px]" strokeWidth={1.9} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-semibold text-sm">{g.t}</span>
-                    <span className="block text-xs text-muted-foreground">{g.d}</span>
-                  </span>
-                  <span aria-hidden="true" className="ml-auto self-center text-muted-foreground">›</span>
-                </a>
-              </Tarjeta>
-              );
-            })}
-          </div>
-        </Bloque>
+      {puedeSincronizacion && (
+        <a href="#/outbox" className="flex min-h-11 flex-wrap items-center gap-2 text-xs text-muted-foreground hover:text-primary">
+          <RefreshCcw aria-hidden="true" className="size-4" />
+          {enLinea ? "En línea" : "Sin conexión"} · {pendientes ? pendientes + " en cola local" : "Cola local al día"}
+          {datos.ultimaSync && <span>· Última sincronización simulada {fmtFechaHora(datos.ultimaSync)}</span>}
+        </a>
       )}
     </div>
   );

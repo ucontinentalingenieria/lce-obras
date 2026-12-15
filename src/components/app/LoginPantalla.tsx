@@ -1,7 +1,9 @@
 "use client";
 
+import { useConfirmar } from "./Confirmacion";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, ChevronDown, CircleAlert, Eye, EyeOff, MapPin, UsersRound } from "lucide-react";
+import { ArrowRight, ChevronRight, CircleAlert, Eye, EyeOff, MapPin, UsersRound, UserRound, LockKeyhole, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,12 +12,14 @@ import { Label } from "@/components/ui/label";
 import { iniciarSesion } from "@/lib/pwa/auth";
 import * as repo from "@/lib/pwa/repository";
 import { ETIQUETA_ROL, type Usuario } from "@/lib/pwa/types";
-import { DibujoObra } from "./DibujoObra";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import styles from "./LoginPantalla.module.css";
 
 const CLAVE_DEMO = "demo123";
+const PERFILES_PORTADA = new Set(["sup1", "jefe1", "lider1", "gerencia", "cliente", "admin"]);
 
 export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario) => void }) {
+  const confirmar = useConfirmar();
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [usuario, setUsuario] = useState("");
   const [clave, setClave] = useState("");
@@ -24,10 +28,21 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
   const [verClave, setVerClave] = useState(false);
   const [error, setError] = useState("");
   const enviar = useRef<HTMLButtonElement>(null);
-  const perfiles = useRef<HTMLDetailsElement>(null);
+  const [perfiles, setPerfiles] = useState(false);
+  const [seleccion, setSeleccion] = useState<Usuario | null>(null);
 
   useEffect(() => {
-    repo.getUsuarios().then(setUsuarios).catch(() => setError("No se pudieron cargar las cuentas de demostración."));
+    let activo = true;
+    repo.getUsuarios().then((cuentas) => {
+      if (!activo) return;
+      setUsuarios(cuentas);
+      const perfil = new URLSearchParams(window.location.search).get("perfil");
+      if (!perfil || !PERFILES_PORTADA.has(perfil)) return;
+      const cuenta = cuentas.find((u) => u.usuario === perfil && u.activo);
+      if (cuenta) usarCredenciales(cuenta);
+      else setError("Este perfil no está disponible en el equipo. Elige otro en Acceso de demostración.");
+    }).catch(() => setError("No se pudieron cargar las cuentas de demostración."));
+    return () => { activo = false; };
   }, []);
 
   async function entrar(evento: FormEvent<HTMLFormElement>) {
@@ -59,12 +74,12 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
     setUsuario(cuenta.usuario);
     setClave(CLAVE_DEMO);
     setError("");
-    if (perfiles.current) perfiles.current.open = false;
-    enviar.current?.focus();
+    setSeleccion(cuenta);
+    setPerfiles(false);
   }
 
   async function restablecerDemo() {
-    if (!window.confirm("Esto borrará los datos locales del prototipo y recargará la semilla de demostración. ¿Continuar?")) return;
+    if (!await confirmar({ titulo: "Restablecer demostración", mensaje: "Esto borrará los datos locales del prototipo y recargará la semilla de demostración. ¿Continuar?", accion: "Restablecer", destructiva: true })) return;
     setCargando(true);
     try {
       await repo.reiniciarDatosDemo();
@@ -82,16 +97,10 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
         <div className={styles.storyInner}>
           <img src="/assets/logo-lce-blanco.png" alt="LCE Ingeniería y Construcción" className={styles.logo} />
           <div className={styles.storyCopy}>
-            <p className={styles.storyTitle}>Del trabajo en campo al control de obra</p>
-            <p className={styles.storyDescription}>Registra el avance del turno y sus evidencias, incluso cuando no hay señal.</p>
+            <p className={styles.storyTitle}>Seguimiento<br />de obras</p>
+            <p className={styles.storyDescription}>Registra el trabajo en campo, revisa los reportes y compara el avance con el cronograma.</p>
           </div>
-          <figure className={styles.hero}>
-            <div className={styles.visual} aria-hidden="true">
-              <DibujoObra className={styles.drawing} />
-            </div>
-            <figcaption>Ilustración de obra electromecánica</figcaption>
-          </figure>
-          <p className={styles.location}><MapPin aria-hidden="true" /> Sede en Chuquibambilla, Apurímac</p>
+          <p className={styles.location}><MapPin aria-hidden="true" /> Chuquibambilla, Apurímac</p>
         </div>
       </aside>
 
@@ -100,30 +109,36 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
           <header className={styles.heading}>
             <p className={styles.product}>LCE Obras</p>
             <h1>Inicia sesión</h1>
+            <p className={styles.hint}>Ingresa con tu cuenta o elige un perfil de prueba.</p>
           </header>
 
           <form onSubmit={entrar} className={styles.form} aria-busy={cargando}>
             <div className={styles.field}>
               <Label htmlFor="login-usuario">Usuario</Label>
-              <Input
+              <div className={styles.control}>
+                <UserRound aria-hidden />
+                <Input
                 id="login-usuario"
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
                 value={usuario}
-                onChange={(e) => { setUsuario(e.target.value); setError(""); }}
-                placeholder="Ej. jefe1"
+                onChange={(e) => { setSeleccion(null); setUsuario(e.target.value); setError(""); }}
+                placeholder="Tu usuario"
                 disabled={cargando}
-              />
+                />
+              </div>
             </div>
 
             <div className={styles.field}>
               <Label htmlFor="login-clave">Contraseña</Label>
-              <div className={styles.password}>
+              <div className={styles.control}>
+                <LockKeyhole aria-hidden />
                 <Input
                   id="login-clave"
                   type={verClave ? "text" : "password"}
                   autoComplete="current-password"
+                  placeholder="Tu contraseña"
                   value={clave}
                   onChange={(e) => { setClave(e.target.value); setError(""); }}
                   disabled={cargando}
@@ -165,28 +180,41 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
           </form>
 
           <div className={styles.demo}>
-            <details ref={perfiles} className={styles.profiles}>
-              <summary className={styles.summary}>
-                <span className={styles.demoIcon}><UsersRound aria-hidden="true" /></span>
-                <span>Acceso de demostración</span>
-                <ChevronDown className={styles.chevron} aria-hidden="true" />
-              </summary>
-              <div className={styles.demoBody}>
-                <p>Elige una cuenta de prueba para completar el formulario.</p>
+            <button type="button" onClick={() => setPerfiles(true)} className={styles.summary} disabled={cargando}>
+              <UsersRound aria-hidden />
+              <span>Acceso de demostración
+                <small>{seleccion ? ETIQUETA_ROL[seleccion.rol] + " · " + seleccion.usuario : "Selecciona un perfil para probar el sistema"}</small>
+              </span>
+              <ChevronRight aria-hidden />
+            </button>
+            <Dialog open={perfiles} onOpenChange={setPerfiles}>
+              <DialogContent className="sm:max-w-xl" onCloseAutoFocus={(e) => {
+                if (seleccion) {
+                  e.preventDefault();
+                  enviar.current?.focus();
+                }
+              }}>
+                <DialogHeader>
+                  <DialogTitle>Acceso de demostración</DialogTitle>
+                  <DialogDescription>Elige un perfil para completar las credenciales. Luego pulsa «Iniciar sesión».</DialogDescription>
+                </DialogHeader>
                 <ul className={styles.accounts}>
                   {usuarios.filter((cuenta) => cuenta.activo).map((cuenta) => (
                     <li key={cuenta.id}>
-                      <button type="button" onClick={() => usarCredenciales(cuenta)} disabled={cargando}>
+                      <button type="button" onClick={() => usarCredenciales(cuenta)}
+                        aria-label={ETIQUETA_ROL[cuenta.rol] + " " + cuenta.usuario}
+                        aria-pressed={seleccion?.id === cuenta.id}>
                         <span>{ETIQUETA_ROL[cuenta.rol]}</span>
-                        <code>{cuenta.usuario}</code>
+                        <small>{cuenta.usuario}{cuenta.frente ? " · " + (cuenta.frente === "civil" ? "Civil y montaje" : "Electromecánico") : ""}</small>
                       </button>
                     </li>
                   ))}
                 </ul>
-              </div>
-            </details>
+                {!usuarios.some((u) => u.activo) && <p role="status">No hay cuentas activas disponibles.</p>}
+              </DialogContent>
+            </Dialog>
             <button type="button" onClick={restablecerDemo} disabled={cargando} className={styles.reset}>
-              Restablecer datos de demostración
+              <RotateCcw aria-hidden /> Restablecer datos de demostración
             </button>
           </div>
         </div>

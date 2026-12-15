@@ -1,3 +1,4 @@
+import { Confirmaciones } from "@/components/app/Confirmacion";
 import AppRoot from "@/components/app/AppRoot";
 
 /*
@@ -5,5 +6,5 @@ import AppRoot from "@/components/app/AppRoot";
  * Aplicación de una sola página con enrutado por hash dentro de la ruta /.
  */
 export default function Page() {
-  return <AppRoot />;
+  return <Confirmaciones><AppRoot /></Confirmaciones>;
 }

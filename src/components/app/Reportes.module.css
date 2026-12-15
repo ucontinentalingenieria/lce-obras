@@ -1,0 +1,250 @@
+.filtros {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.filtros > div { min-width: 0; }
+.filtros label {
+  display: block;
+  margin-bottom: .35rem;
+  font-size: .75rem;
+  font-weight: 600;
+}
+.busqueda { grid-column: 1 / -1; }
+.estados { display: none; }
+.lista {
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: .875rem;
+}
+.lista li + li { border-block-start: 1px solid var(--border); }
+.fila {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "identidad identidad" "obra obra" "cifras estado" "notas accion";
+  padding: 1rem;
+  gap: .625rem .75rem;
+  font-size: .8rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  color: var(--muted-foreground);
+}
+.fila:hover, .fila:focus-visible { background: color-mix(in srgb, var(--primary) 4%, var(--card)); }
+.fila:focus-visible { outline-offset: -3px; }
+.fila strong { color: var(--foreground); font-size: .855rem; font-weight: 600; }
+.identidad, .obra, .cifras { display: grid; min-width: 0; gap: .125rem; }
+.identidad { grid-area: identidad; }
+.obra { grid-area: obra; }
+.cifras { grid-area: cifras; }
+.estado { grid-area: estado; justify-self: end; }
+.accion, .notas, .notas span { display: flex; align-items: center; gap: .375rem; }
+.accion { grid-area: accion; font-weight: 600; color: var(--primary); justify-self: end; }
+.notas { grid-area: notas; gap: .4rem 1rem; flex-wrap: wrap; font-size: .75rem; }
+.pasos {
+  display: none;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: .25rem;
+}
+.pasos button {
+  width: 100%;
+  min-height: 4.625rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .45rem;
+  padding: .5rem .125rem;
+  font-size: .75rem;
+  line-height: 1.2;
+  border-radius: .55rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.pasos button > span {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--foreground);
+}
+.pasos button:hover { background: var(--muted); }
+.pasos button[aria-current] { color: var(--primary); font-weight: 650; background: var(--accent); }
+.pasos button[aria-current] > span { background: var(--primary); color: var(--primary-foreground); }
+.pasos button[data-revisado="true"]:not([aria-current]) > span {
+  color: var(--primary);
+  background: var(--accent);
+}
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: 1rem;
+}
+.metricas dt {
+  color: var(--muted-foreground);
+  font-size: .75rem;
+}
+.metricas dd {
+  margin-top: .25rem;
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+@media (min-width: 42rem) {
+  .fila {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas: "identidad obra estado" "notas cifras accion";
+  }
+  .cifras { display: flex; flex-wrap: wrap; gap: .5rem; }
+}
+@media (min-width: 64rem) {
+  .pasos { display: grid; }
+  .filtros { grid-template-columns: 1.45fr repeat(3, minmax(0, 1fr)); }
+  .filtros[data-supervisor="false"] .busqueda { grid-column: auto; }
+  .estadoMovil { display: none; }
+  .estados {
+    display: flex;
+    gap: .25rem;
+    flex-wrap: wrap;
+    padding-top: .6rem;
+    border-top: 1px solid var(--border);
+  }
+  .estados button {
+    min-height: 2.75rem;
+    padding: .35rem .625rem;
+    font-size: .8rem;
+    font-weight: 500;
+    border-radius: .5rem;
+    color: var(--muted-foreground);
+  }
+  .estados button span { margin-left: .35rem; font-weight: 650; }
+  .estados button:hover { background: var(--muted); }
+  .estados button[aria-pressed="true"] { background: var(--accent); color: var(--primary); }
+}
+@media (min-width: 76rem) {
+  .fila {
+    grid-template-columns: minmax(12rem, 1fr) minmax(14rem, 1.45fr) minmax(7rem, .6fr) 9rem 6rem;
+    grid-template-areas: "identidad obra cifras estado accion" "notas notas notas notas notas";
+    padding-inline: 1.25rem;
+    row-gap: .25rem;
+  }
+  .cifras { display: grid; text-align: right; gap: .125rem; }
+}
+@media screen {
+  .documento {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--border);
+    border-radius: .875rem;
+    background: var(--card);
+    color: var(--foreground);
+  }
+  .documento table { border-collapse: collapse; }
+  .documento th, .documento td {
+    padding: .55rem .65rem;
+    border: 1px solid var(--border);
+    text-align: start;
+    vertical-align: top;
+  }
+  .documento th { background: var(--muted); font-size: .75rem; font-weight: 600; }
+  .tabla { max-width: 100%; overflow: auto; }
+  .tabla table { min-width: 44rem; }
+  .tabla td:global(.tnum), .tabla th:not(:nth-child(2)) { text-align: end; }
+}
+@media screen and (max-width: 40rem) {
+  .documento > table tr { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .documento > table th, .documento > table td { width: auto; padding: .4rem .5rem; }
+}
+@media print {
+  .documento { border: none; padding: 0; }
+  .documento tr, .documento figure { break-inside: avoid; }
+}
+
+.filtros label, .editor [data-slot="label"] {
+  font-size: .8125rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.filtros [data-slot="select-trigger"], .editor [data-slot="select-trigger"] {
+  min-height: 2.75rem;
+  min-width: 0;
+  width: 100%;
+}
+.filtros [data-slot="input"], .editor [data-slot="input"] { min-height: 2.75rem; }
+.filtros [data-slot="select-value"], .editor [data-slot="select-value"] {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.editor { min-width: 0; overflow-wrap: anywhere; }
+.editor input, .editor textarea, .editor button { scroll-margin-bottom: 9rem; }
+.editor [data-slot="textarea"] { min-height: 5.5rem; }
+.editor :is(input, textarea) { min-width: 0; }
+.etiqueta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block-end: .45rem;
+}
+.metrado {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .45rem;
+  width: 100%;
+}
+.metrado > label { grid-column: span 2; }
+.control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem;
+  border-top: 1px solid var(--border);
+  padding-block: .75rem .25rem;
+}
+.control > span { flex: 1 1 15rem; }
+.control > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .25rem;
+  width: min(100%, 21rem);
+}
+.control button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  padding: .375rem .25rem;
+  min-height: 2.75rem;
+  font-size: .75rem;
+  line-height: 1.35;
+  font-weight: 550;
+  background: var(--card);
+}
+.control button:hover { border-color: var(--primary); }
+.control [aria-pressed="true"] {
+  --tono: var(--primary);
+  border-color: var(--tono);
+  background: color-mix(in srgb, var(--tono) 12%, var(--card));
+  box-shadow: inset 0 0 0 1px var(--tono);
+}
+.control [aria-pressed="true"][data-valor="ok"] { --tono: var(--success); }
+.control [aria-pressed="true"][data-valor="no"] { --tono: var(--destructive); }
+.control [aria-pressed="true"] svg { color: var(--tono); }
+@media (max-width: 31rem) {
+  .control button { flex-direction: column; }
+  .filtros { grid-template-columns: minmax(0, 1fr); }
+  .fila { grid-template-areas: "identidad identidad" "obra obra" "cifras cifras" "estado accion" "notas notas"; }
+  .estado { justify-self: start; }
+}
+@media (min-width: 40rem) {
+  .metrado { width: 15rem; flex-shrink: 0; }
+}

@@ -3,8 +3,9 @@
  * Convierte el estado del sistema en acciones pendientes priorizadas por rol.
  */
 import { puedeVerExpediente, puedeVerReporte, rutaPermitida } from "./permisos";
+import { tareosPorAtender } from "./pendientes";
 import type {
-  Alerta, Expediente, NoConformidad, OrdenTrabajo, OutboxOp, PedidoMaterial,
+  Alerta, Cuadrilla, Expediente, NoConformidad, OrdenTrabajo, OutboxOp, PedidoMaterial,
   ReporteDiario, Tareo, Usuario, Valorizacion,
 } from "../types";
 import { ETIQUETA_ROL } from "../types";
@@ -18,6 +19,7 @@ interface EntradaAlertas {
   expedientes: Expediente[];
   reportes: ReporteDiario[];
   tareos: Tareo[];
+  cuadrillas?: Cuadrilla[];
   valorizaciones: Valorizacion[];
   pedidos: PedidoMaterial[];
   ordenes: OrdenTrabajo[];
@@ -108,17 +110,19 @@ export function calcularAlertas(d: EntradaAlertas): Alerta[] {
     }
   }
 
-  /* --- 4. Tareos borrador (campo) --- */
+  /* --- 4. Tareos por corregir o enviar (campo) --- */
   if (esCampo) {
-    const tareosBorrador = d.tareos.filter((t) => ids.has(t.expedienteId) && t.estado === "borrador" && t.fecha <= hoy);
-    if (tareosBorrador.length) {
+    const tareas = tareosPorAtender({ usuario: sesion, hoy, expedientes: expedientesVisibles, tareos: d.tareos, cuadrillas: d.cuadrillas });
+    for (const t of tareas) {
+      const corregir = t.estado === "devuelto";
+      const cuadrilla = d.cuadrillas?.find((c) => c.id === t.cuadrillaId);
       out.push({
-        id: "tareo-borrador",
-        severidad: "media",
-        titulo: `${tareosBorrador.length} tareo(s) en borrador sin enviar`,
-        detalle: tareosBorrador.slice(0, 3).map((t) => `${fmtFecha(t.fecha)} · turno ${t.turno}`).join(" · "),
-        hash: "#/tareo",
-        categoria: "plazo",
+        id: `tareo-${t.id}`,
+        severidad: corregir ? "alta" : "media",
+        titulo: corregir ? "Tareo devuelto para corrección" : "Tareo pendiente de envío",
+        detalle: `${fmtFecha(t.fecha)} · ${cuadrilla?.nombre ?? t.cuadrillaId}`,
+        hash: `#/tareo/${t.expedienteId}/${t.id}`,
+        categoria: corregir ? "validacion" : "plazo",
       });
     }
   }

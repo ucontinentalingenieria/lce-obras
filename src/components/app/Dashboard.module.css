@@ -1,0 +1,371 @@
+.panel {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  color: var(--foreground);
+}
+
+.proyecto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.25rem;
+}
+
+.identidad, .contexto, .acciones, .plazo, .progreso, .titulo, .limite,
+.contexto span, .titulo a, .dato, .detalles summary, .detalles summary span {
+  display: flex;
+  align-items: center;
+}
+
+.identidad, .contexto, .plazo {
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  color: var(--muted-foreground);
+  font-size: .765625rem;
+}
+
+.identidad {
+  gap: .35rem .75rem;
+  font-weight: 550;
+}
+
+.identidad button {
+  font-size: inherit;
+}
+
+.proyecto h1 {
+  margin: .35rem 0 .45rem;
+  color: var(--heading-ink);
+  font-size: clamp(1.25rem, 2.25cqi, 1.625rem);
+  font-weight: 680;
+  line-height: 1.25;
+  letter-spacing: -.026em;
+  overflow-wrap: anywhere;
+}
+
+.contexto span, .titulo a, .detalles summary span {
+  gap: .375rem;
+}
+
+.contexto svg, .titulo a svg {
+  flex: none;
+  width: .95rem;
+  height: .95rem;
+}
+
+.acciones {
+  flex: none;
+  gap: .5rem;
+}
+
+.acciones a {
+  min-height: 2.75rem;
+  font-size: .8125rem;
+}
+
+.plazo {
+  gap: .625rem 1.25rem;
+  padding: .625rem 0;
+  border-block: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.progreso {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+  margin-inline-start: auto;
+  gap: .875rem;
+  color: var(--foreground);
+}
+
+.progreso progress {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: .375rem;
+  overflow: hidden;
+  appearance: none;
+  border: none;
+  border-radius: .5rem;
+  background: var(--chart-track);
+  accent-color: var(--primary);
+}
+
+.progreso progress::-webkit-progress-bar {
+  background: var(--chart-track);
+}
+
+.progreso progress::-webkit-progress-value {
+  border-radius: .5rem;
+  background: var(--primary);
+}
+
+.indicadores, .turnoDatos, .accesos, .resumen, .listaAvisos {
+  display: grid;
+  min-width: 0;
+}
+
+.indicadores, .turnoDatos {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .875rem;
+}
+
+.resumen {
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1.55fr) minmax(21rem, 1fr);
+}
+
+.curva, .tareas, .turno, .avisos, .actividad, .distribucion, .detalles {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: .875rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  padding: 1rem 1.1875rem;
+  box-shadow: 0 2px 4px #0b233806;
+}
+
+.titulo, .detalles summary {
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .975rem;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+
+.titulo {
+  flex-wrap: wrap;
+  margin-bottom: .625rem;
+}
+
+.titulo a, .accion {
+  font-size: .75rem;
+  color: var(--primary);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.titulo a {
+  min-height: 2.75rem;
+  margin-block: -.375rem;
+}
+
+.titulo a:hover, .tarea:hover .accion {
+  text-decoration: underline;
+  text-underline-offset: .225rem;
+}
+
+.curva {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+}
+
+.tareas {
+  display: flex;
+  flex-direction: column;
+}
+
+.cantidad, .icono {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--primary);
+}
+
+.cantidad {
+  min-width: 1.7rem;
+  min-height: 1.7rem;
+  padding-inline: .25rem;
+  border-radius: .5rem;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tarea {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .625rem;
+  padding: .975rem .25rem;
+  border-radius: .45rem;
+  overflow-wrap: anywhere;
+}
+
+.tarea:hover {
+  background: var(--secondary);
+}
+
+.icono {
+  width: 2.0625rem;
+  height: 2.0625rem;
+  border-radius: .625rem;
+}
+
+.icono[data-urgente="true"] {
+  color: var(--destructive);
+  background: color-mix(in srgb, var(--destructive) 9%, var(--card));
+}
+
+.icono svg {
+  width: 1.0625rem;
+  height: 1.0625rem;
+}
+
+.accion {
+  display: inline-flex;
+  align-items: center;
+}
+
+.limite {
+  margin-top: auto;
+  padding: .65rem .75rem;
+  gap: .5rem;
+  border-radius: .5rem;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  font-size: .75rem;
+}
+
+.limite strong {
+  color: var(--foreground);
+}
+
+.turnoDatos {
+  margin-top: .75rem;
+  gap: 1rem;
+}
+
+.turnoDatos > div + div {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: 1rem;
+}
+
+.turnoDatos dt, .turnoDatos dd:last-child {
+  font-size: .75rem;
+  color: var(--muted-foreground);
+}
+
+.turnoDatos dd:nth-child(2) {
+  margin-block: .175rem;
+  font-size: 1.25rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.listaAvisos {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .625rem;
+}
+
+.listaAvisos li {
+  border-radius: .625rem;
+  background: color-mix(in srgb, var(--secondary) 65%, var(--card));
+}
+
+.dato {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-block: .875rem;
+  font-size: .825rem;
+}
+
+.dato dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.detalles {
+  padding-block: .5rem;
+}
+
+.detalles[open] {
+  padding-bottom: 1.125rem;
+}
+
+.detalles summary {
+  min-height: 2.75rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.detalles[open] summary > svg {
+  transform: rotate(180deg);
+}
+
+.accesos {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: .5rem;
+}
+
+@container (max-width: 56rem) {
+  .proyecto {
+    flex-wrap: wrap;
+  }
+  .resumen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tareas {
+    grid-row: 1;
+  }
+  .indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .625rem;
+  }
+  .progreso {
+    max-width: none;
+  }
+}
+
+@container (max-width: 35rem) {
+  .acciones {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .acciones a {
+    flex: 1;
+    gap: .25rem;
+    padding-inline: .5rem;
+    font-size: .75rem;
+  }
+  .panel > .plazo {
+    column-gap: .75rem;
+  }
+  .plazo, .contexto {
+    font-size: .71875rem;
+  }
+  .progreso {
+    flex-basis: 100%;
+  }
+  .indicadores :global(.icono-kpi) {
+    display: none;
+  }
+  .indicadores :global(.kpi) {
+    padding: .75rem;
+  }
+  .curva, .tareas, .turno, .avisos, .actividad, .distribucion, .detalles {
+    padding-inline: .875rem;
+  }
+  .tarea {
+    padding-inline: 0;
+    gap: .375rem;
+  }
+  .turnoDatos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .turnoDatos > div:nth-child(odd) {
+    padding-inline-start: 0;
+    border: 0;
+  }
+}
+
+@container (max-width: 21rem) {
+  .tarea {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .icono {
+    display: none;
+  }
+}

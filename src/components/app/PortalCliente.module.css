@@ -1,0 +1,86 @@
+.frente {
+  display: grid;
+  min-width: 0;
+  gap: .65rem;
+  padding: .875rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.frente:hover, .reporte:hover {
+  background: color-mix(in srgb, var(--primary) 5%, var(--card));
+}
+
+.frente :global(.barra-avance) > div {
+  background: var(--chart-3);
+}
+
+.listado {
+  scroll-margin-top: calc(var(--lce-header, 4.25rem) + .75rem);
+  border-radius: .875rem;
+}
+
+.filtros, .paginas {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+
+.filtros > div { flex: 1 1 12rem; }
+.filtros {
+  align-items: end;
+  gap: .875rem;
+  padding-block: .25rem .875rem;
+}
+
+.paginas {
+  justify-content: space-between;
+  padding-top: .875rem;
+  border-top: 1px solid var(--border);
+}
+
+.reporte {
+  display: grid;
+  grid-template-columns: minmax(11rem, 1fr) minmax(13rem, 1.4fr) 5.25rem 7.25rem auto;
+  align-items: center;
+  gap: .375rem 1rem;
+  padding: .8125rem .5rem;
+  border-radius: .5rem;
+  font-size: .8125rem;
+}
+
+.reporte :global(.estado) {
+  justify-self: start;
+}
+
+@container (max-width: 50rem) {
+  .reporte {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .45rem .675rem;
+    padding-inline: .125rem;
+  }
+  .reporte :global(.estado) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .reporte > span:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+  .reporte > svg {
+    justify-self: end;
+  }
+}
+
+@container (max-width: 35rem) {
+  .filtros button {
+    flex: 1 1 11rem;
+    min-height: 2.75rem;
+  }
+  .paginas {
+    justify-content: center;
+  }
+}

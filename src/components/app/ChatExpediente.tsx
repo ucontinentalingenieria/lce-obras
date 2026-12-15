@@ -1,243 +1,215 @@
 "use client";
 
-/*
- * Chat de consulta del expediente (v3) — el usuario pregunta en lenguaje natural
- * ("¿cuántas horas de paralización llevamos?") y el asistente responde con los
- * datos LOCALES del expediente. En línea usa la IA del servidor con el contexto
- * compacto; sin conexión responde el motor heurístico local.
- */
 import { useEffect, useRef, useState } from "react";
+import { Send, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import * as repo from "@/lib/pwa/repository";
-import { reportesVigentes } from "@/lib/pwa/domain/rectificacion";
-import { construirCurvaS, resumenCurva } from "@/lib/pwa/domain/curvaS";
+import { estadoDelCronograma, type lecturaCurvaAlCorte } from "@/lib/pwa/domain/curvaS";
 import { calcularIndicesEVM } from "@/lib/pwa/domain/evm";
 import { horasParalizacion } from "@/lib/pwa/domain/avance";
+import { rutaPermitida } from "@/lib/pwa/domain/permisos";
+import { esperaRevisionJefe } from "@/lib/pwa/domain/revision";
 import { useApp } from "./AppRoot";
-import { fmtFecha, fmtNum, fmtPct } from "@/lib/pwa/format";
-import type { Expediente } from "@/lib/pwa/types";
+import { fmtFecha, fmtNum, fmtPct, fmtUSD } from "@/lib/pwa/format";
+import type { Expediente, LineaBase, ReporteDiario, Rol } from "@/lib/pwa/types";
 
 interface Mensaje {
-  rol: "usuario" | "ia";
+  rol: "usuario" | "ia" | "local";
   texto: string;
 }
 
-interface Props {
-  abierto: boolean;
-  onCerrar: () => void;
+interface DatosConsulta {
   expediente: Expediente;
+  lb: LineaBase;
+  reportes: ReporteDiario[];
+  lectura: ReturnType<typeof lecturaCurvaAlCorte>;
 }
 
-const SUGERIDAS = [
-  "¿Cómo va el avance de la obra?",
-  "¿Cuántas horas de paralización llevamos?",
-  "¿Qué reportes están pendientes?",
-  "¿Hay hallazgos de seguridad o no conformidades?",
-];
+// Se reutilizan la lectura y los reportes visibles del resumen. Solo se consulta
+// información complementaria cuando el perfil dispone del módulo correspondiente.
+async function resumir({ expediente, lb, reportes, lectura }: DatosConsulta, rol: Rol, hoy: string) {
+  const verMontos = rutaPermitida(rol, "costos");
+  const [tareos, recursos, ncs, incidentes] = await Promise.all([
+    verMontos ? repo.getTareos() : [],
+    verMontos ? repo.getRecursos() : [],
+    rutaPermitida(rol, "nc") ? repo.getNcs() : [],
+    rutaPermitida(rol, "hse") ? repo.getIncidentes() : [],
+  ]);
+  const alCorte = (registro: { expedienteId: string; fecha: string }) =>
+    registro.expedienteId === expediente.id && registro.fecha <= hoy;
+  const propios = reportes.filter(alCorte);
+  const validados = propios.filter((r) => r.estado === "validado");
+  const hh = validados.reduce((s, r) => s + r.personal.reduce((x, p) => x + p.horas, 0), 0);
+  const pendientes = propios.filter((r) => !esperaRevisionJefe(r));
+  const evm = verMontos ? calcularIndicesEVM(lb, propios, tareos.filter(alCorte), recursos) : null;
+  const calidad = ncs.filter(alCorte);
+  return {
+    expediente: { codigo: expediente.codigo, nombre: expediente.nombre, estado: expediente.estado },
+    fechaCorte: fmtFecha(hoy),
+    versionLineaBase: lb.version,
+    curva: {
+      avanceValidado: fmtPct(lectura.real, 2),
+      programado: fmtPct(lectura.plan, 2),
+      desvioPp: lectura.desvioPp === null ? null : Number(lectura.desvioPp.toFixed(2)),
+      idc: lectura.idc,
+      estado: estadoDelCronograma(lectura.idc),
+    },
+    reportes: {
+      validados: validados.length,
+      porValidar: propios.filter((r) => r.estado === "enviado").length,
+      enRevisionJefe: propios.filter(esperaRevisionJefe).length,
+      devueltos: pendientes.filter((r) => r.estado === "devuelto" || (r.estado === "borrador" && r.notaJefe)).length,
+      borradores: pendientes.filter((r) => r.estado === "borrador" && !r.notaJefe).length,
+      hhValidadas: Math.round(hh * 10) / 10,
+      horasParalizacionValidadas: horasParalizacion(validados),
+    },
+    evm: evm ? { spi: evm.spi, cpi: evm.cpi, proyeccionCostoUsd: evm.eac } : undefined,
+    calidad: rutaPermitida(rol, "nc") ? {
+      abiertas: calidad.filter((n) => n.estado !== "cerrada").length,
+      cerradas: calidad.filter((n) => n.estado === "cerrada").length,
+    } : undefined,
+    hse: rutaPermitida(rol, "hse") ? {
+      registrosAbiertos: incidentes.filter((i) => alCorte(i) && i.estado === "abierto").length,
+    } : undefined,
+  };
+}
 
-export default function ChatExpediente({ abierto, onCerrar, expediente }: Props) {
-  const { hoy } = useApp();
+type Contexto = Awaited<ReturnType<typeof resumir>>;
+const TEMA_COSTOS = /costo|precio|presupuesto|\bspi\b|\bcpi\b|\bevm\b|valoriz|monto|utilidad/i;
+const TEMA_CALIDAD = /seguridad|hse|conformidad|hallazg|\bnc\b/i;
+
+function responderLocal(p: string, c: Contexto): string {
+  const q = p.toLowerCase();
+  const { curva, reportes, evm, hse, calidad } = c;
+  if (TEMA_COSTOS.test(q)) {
+    if (!evm) return "El perfil actual no tiene acceso a los costos de la obra.";
+    return `Al último reporte validado, el SPI es ${fmtNum(evm.spi)} y el CPI es ${fmtNum(evm.cpi)}. ${evm.proyeccionCostoUsd === null ? "Aún no hay una proyección de costo." : `El costo directo estimado al término es ${fmtUSD(evm.proyeccionCostoUsd)}.`}`;
+  }
+  if (/avance|curva|avanz|atras|adelant|idc|programad|desvío/.test(q)) {
+    if (curva.avanceValidado === "—") return "No hay reportes validados al corte para calcular el avance.";
+    if (curva.programado === "—") return `El avance validado es ${curva.avanceValidado}. No hay un programa comparable.`;
+    return `Al ${c.fechaCorte}, el avance validado es ${curva.avanceValidado} frente al ${curva.programado} programado. La diferencia es de ${fmtNum(curva.desvioPp)} pp. IDC ${fmtNum(curva.idc)} · ${curva.estado}.`;
+  }
+  if (/paraliz|lluvia|clima/.test(q)) {
+    return `Los reportes validados suman ${fmtNum(reportes.horasParalizacionValidadas)} h de paralización. En cada reporte puedes consultar los horarios y el motivo.`;
+  }
+  if (TEMA_CALIDAD.test(q)) {
+    if (!calidad || !hse) return "El perfil actual no tiene acceso al registro de calidad y seguridad.";
+    return `Hay ${calidad.abiertas} no conformidades abiertas y ${calidad.cerradas} cerradas. Seguridad tiene ${hse.registrosAbiertos} registros abiertos.`;
+  }
+  if (/pendiente|validar|devuelto|reporte|horas|personal|hh/.test(q)) {
+    return `Hay ${reportes.porValidar} reportes por validar, ${reportes.enRevisionJefe} en revisión del jefe, ${reportes.devueltos} devueltos y ${reportes.borradores} borradores. Los ${reportes.validados} reportes validados suman ${fmtNum(reportes.hhValidadas, 1)} horas-hombre.`;
+  }
+  return "Puedes consultar el avance, las paralizaciones y el estado de los reportes.";
+}
+
+export default function ChatExpediente({ expediente, lb, reportes, lectura, onCerrar }: DatosConsulta & { onCerrar: () => void }) {
+  const { hoy, sesion, enLinea } = useApp();
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
   const [pregunta, setPregunta] = useState("");
   const [cargando, setCargando] = useState(false);
-  const [ctx, setCtx] = useState<Record<string, unknown> | null>(null);
+  const [ctx, setCtx] = useState<Contexto>();
+  const [error, setError] = useState(false);
   const finRef = useRef<HTMLDivElement>(null);
+  const sugeridas = [
+    "¿Cómo va el avance de la obra?",
+    "¿Cuántas horas de paralización llevamos?",
+    "¿Qué reportes están pendientes?",
+    ...(ctx?.calidad && ctx.hse ? ["¿Qué hallazgos de seguridad y calidad siguen abiertos?"] : []),
+    ...(ctx?.evm ? ["¿Cuál es la proyección de costo directo?"] : []),
+  ];
 
   useEffect(() => {
-    if (!abierto) return;
-    (async () => {
-      const [lb, reportes, ncs, ordenes, tareos, recursos] = await Promise.all([
-        repo.getLineaBaseVigente(expediente.id),
-        repo.getReportes(),
-        repo.getNcs(),
-        repo.getOrdenes(),
-        repo.getTareos(),
-        repo.getRecursos(),
-      ]);
-      const propios = reportes.filter((r) => r.expedienteId === expediente.id).sort((a, b) => b.numero - a.numero);
-      const validados = propios.filter((r) => r.estado === "validado");
-      const curva = lb ? construirCurvaS(lb, propios) : null;
-      const resumen = curva ? resumenCurva(curva, hoy) : null;
-      /* mismos índices que «Costos y valorización», para no dar dos cifras */
-      const evm = lb ? calcularIndicesEVM(lb, propios, tareos, recursos) : null;
-      const hhTotales = validados.reduce((s, r) => s + r.personal.reduce((x, p) => x + p.horas, 0), 0);
-      const horasParal = reportesVigentes(propios).reduce((s, r) => s + r.paralizaciones.reduce((x, p) => x + p.horas, 0), 0);
-      setCtx({
-        expediente: {
-          codigo: expediente.codigo,
-          nombre: expediente.nombre,
-          estado: expediente.estado,
-          cliente: expediente.adjudicacion?.cliente ?? null,
-        },
-        curva: curva && resumen
-          ? {
-              avanceRealAcumulado: curva.realAcumUltimoValidado !== null ? fmtPct(curva.realAcumUltimoValidado) : "sin datos",
-              programadoHoy: fmtPct(resumen.programadoHoy),
-              desvioPp: resumen.desvioPp,
-              idc: curva.idcActual,
-              etiqueta: curva.etiqueta,
-              proyeccionFecha: curva.proyeccionFecha,
-              diasAtraso: curva.diasAtraso,
-            }
-          : null,
-        evm: evm ? { spi: evm.spi, cpi: evm.cpi, proyeccionCostoUsd: evm.eac, totalParalizacionHoras: horasParalizacion(validados) } : null,
-        reportes: {
-          total: propios.length,
-          validados: validados.length,
-          enviadosPendientes: propios.filter((r) => r.estado === "enviado").length,
-          devueltos: propios.filter((r) => r.estado === "devuelto").length,
-          borradores: propios.filter((r) => r.estado === "borrador").length,
-          ultimo: propios[0]
-            ? { numero: propios[0].numero, fecha: fmtFecha(propios[0].fecha), estado: propios[0].estado, avanceDia: fmtPct(propios[0].avanceDia) }
-            : null,
-          hhValidadasAcumuladas: Math.round(hhTotales * 10) / 10,
-          horasParalizacionAcumuladas: Math.round(horasParal * 10) / 10,
-        },
-        hse: {
-          ncsAbiertas: ncs.filter((n) => n.expedienteId === expediente.id && n.estado !== "cerrada").length,
-          ncsCerradas: ncs.filter((n) => n.expedienteId === expediente.id && n.estado === "cerrada").length,
-          ordenesRegistradas: ordenes.filter((o) => o.expedienteId === expediente.id).length,
-        },
-      });
-    })();
-  }, [abierto, expediente, hoy]);
+    let activo = true;
+    resumir({ expediente, lb, reportes, lectura }, sesion.rol, hoy).then((resumen) => {
+      if (activo) { setCtx(resumen); setError(false); }
+    }).catch(() => { if (activo) setError(true); });
+    return () => { activo = false; };
+  }, [expediente, lb, reportes, lectura, sesion.rol, hoy]);
 
   useEffect(() => {
-    finRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    finRef.current?.scrollIntoView({ block: "end" });
   }, [mensajes, cargando]);
-
-  type CtxTipo = {
-    curva?: { avanceRealAcumulado: string; programadoHoy: string; desvioPp: number | null; idc: number | null; etiqueta: string } | null;
-    evm?: { spi: number | null; cpi: number | null; proyeccionCostoUsd: number | null; totalParalizacionHoras: number } | null;
-    reportes?: { enviadosPendientes: number; devueltos: number; borradores: number; horasParalizacionAcumuladas: number; hhValidadasAcumuladas: number } | null;
-    hse?: { ncsAbiertas: number; ncsCerradas: number; ordenesRegistradas: number } | null;
-  };
-
-  const responderLocal = (p: string): string => {
-    const c = (ctx ?? {}) as CtxTipo;
-    const q = p.toLowerCase();
-    if (q.includes("avance") || q.includes("curva") || q.includes("avanz") || q.includes("atras") || q.includes("adelant")) {
-      return c.curva
-        ? `Estado: ${c.curva.etiqueta}. Avance acumulado real ${c.curva.avanceRealAcumulado} frente al programado de ${c.curva.programadoHoy} (desvío ${c.curva.desvioPp !== null ? `${fmtNum(c.curva.desvioPp, 1)} pp` : "sin datos"}). IDC actual: ${c.curva.idc ?? "—"}.`
-        : "Este expediente aún no tiene línea base vigente, así que no hay curva de avance calculada.";
-    }
-    if (q.includes("paraliz") || q.includes("lluvia") || q.includes("clima")) {
-      return `Llevamos ${fmtNum(c.evm?.totalParalizacionHoras ?? 0, 1)} h de paralización acumuladas en reportes validados. El detalle por día (hora inicio/fin y motivo) está en cada reporte.`;
-    }
-    if (q.includes("pendiente") || q.includes("validar") || q.includes("devuelto") || q.includes("reporte")) {
-      return `Reportes: ${c.reportes?.enviadosPendientes ?? 0} enviado(s) por validar, ${c.reportes?.devueltos ?? 0} devuelto(s) por corregir y ${c.reportes?.borradores ?? 0} borrador(es). HH validadas acumuladas: ${c.reportes?.hhValidadasAcumuladas ?? 0}.`;
-    }
-    if (q.includes("seguridad") || q.includes("hse") || q.includes("conformidad") || q.includes("hallazg") || q.includes("nc")) {
-      return `Calidad y seguridad: ${c.hse?.ncsAbiertas ?? 0} no conformidad(es) abierta(s) y ${c.hse?.ncsCerradas ?? 0} cerrada(s). Los hallazgos del IPERC diario están en el paso Seguridad de cada reporte.`;
-    }
-    if (q.includes("costo") || q.includes("spi") || q.includes("cpi") || q.includes("evm") || q.includes("valoriz")) {
-      return c.evm?.spi !== null && c.evm
-        ? `SPI actual: ${fmtNum(c.evm.spi ?? 0, 2)} (${(c.evm.spi ?? 0) < 1 ? "ritmo bajo el programa" : "ritmo dentro del programa"}). Proyección de costo directo: ${c.evm.proyeccionCostoUsd !== null ? `USD ${fmtNum(c.evm.proyeccionCostoUsd, 0)}` : "sin datos"}.`
-        : "Sin datos EVM todavía: se calculan cuando hay reportes validados sobre la línea base.";
-    }
-    return "Puedo responder sobre avance (Curva S), paralizaciones, estado de reportes, seguridad/no conformidades y costos (SPI). Pregunta por cualquiera de esos temas.";
-  };
 
   const enviar = async (texto?: string) => {
     const p = (texto ?? pregunta).trim();
-    if (!p || cargando) return;
+    if (!p || cargando || !ctx || error) return;
     setMensajes((m) => [...m, { rol: "usuario", texto: p }]);
     setPregunta("");
     setCargando(true);
+    const local = responderLocal(p, ctx);
+    const restringido = (!ctx.evm && TEMA_COSTOS.test(p)) || (!ctx.calidad && TEMA_CALIDAD.test(p));
+    let respuesta: string | undefined;
     try {
-      let respuesta: string;
-      if (navigator.onLine && ctx) {
-        try {
-          const res = await fetch("/api/ia", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ tarea: "chat-expediente", contexto: { ...ctx, pregunta: p } }),
-          });
-          const data = (await res.json()) as { opciones?: string[]; error?: string };
-          respuesta = data.opciones?.[0] ?? responderLocal(p);
-        } catch {
-          respuesta = responderLocal(p);
-        }
-      } else {
-        respuesta = responderLocal(p);
+      if (enLinea && !sugeridas.includes(p) && !restringido) {
+        const res = await fetch("/api/ia", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tarea: "chat-expediente", contexto: { ...ctx, pregunta: p } }),
+          signal: AbortSignal.timeout(12000),
+        });
+        if (res.ok) respuesta = (await res.json()).opciones?.[0];
       }
-      setMensajes((m) => [...m, { rol: "ia", texto: respuesta }]);
+    } catch {
+      // Sin servicio de IA se conserva la consulta de los indicadores locales.
     } finally {
+      setMensajes((m) => [...m, { rol: respuesta ? "ia" : "local", texto: respuesta || local }]);
       setCargando(false);
     }
   };
 
   return (
-    <Dialog open={abierto} onOpenChange={(v) => (!v ? onCerrar() : undefined)}>
+    <Dialog open onOpenChange={(v) => { if (!v) onCerrar(); }}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base">
-            <span aria-hidden="true" className="text-royal-signal">✦</span>
-            Consulta IA del expediente
+          <DialogTitle className="flex items-center gap-2">
+            <Sparkles aria-hidden="true" className="size-5 text-primary" />
+            Consulta del expediente
           </DialogTitle>
-          <DialogDescription>
-            Pregunta sobre avance, paralizaciones, reportes o seguridad de <strong>{expediente.codigo}</strong>. Las respuestas usan los datos locales del sistema.
-          </DialogDescription>
+          <DialogDescription>{expediente.codigo} · Línea base v{lb.version} · Corte {fmtFecha(hoy)}</DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-xl border border-border bg-secondary/50 p-3 max-h-72 overflow-y-auto space-y-3" aria-live="polite">
-          {mensajes.length === 0 && (
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Preguntas sugeridas:</p>
-              <div className="flex flex-wrap gap-2">
-                {SUGERIDAS.map((s) => (
+        <div className="max-h-72 space-y-3 overflow-y-auto rounded-xl border bg-secondary/50 p-3" aria-live="polite">
+          {error ? <p role="alert">No se pudo leer la obra. Cierra la consulta e inténtalo nuevamente.</p>
+            : !ctx ? <p role="status">Leyendo la obra…</p> : !mensajes.length && (
+              <div className="grid gap-2">
+                <p className="text-sm text-muted-foreground">Consultas rápidas con datos del expediente</p>
+                {sugeridas.map((s) => (
                   <button
-                    key={s}
-                    type="button"
-                    onClick={() => enviar(s)}
-                    className="tap rounded-full border border-royal-signal/40 bg-card px-3 py-1.5 text-xs font-medium text-royal-deep hover:bg-lavender-wash transition-colors"
+                    key={s} type="button" onClick={() => enviar(s)}
+                    className="tap rounded-lg border bg-card px-3 py-2 text-left text-sm font-medium hover:border-primary hover:text-primary"
                   >
                     {s}
                   </button>
                 ))}
               </div>
-            </div>
-          )}
+            )}
           {mensajes.map((m, i) => (
             <div key={i} className={m.rol === "usuario" ? "flex justify-end" : "flex justify-start"}>
-              <div
-                className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${m.rol === "usuario" ? "bg-royal-signal text-white rounded-br-sm" : "bg-card border border-border rounded-bl-sm"}`}
-              >
+              <div className={`max-w-[90%] rounded-xl px-3 py-2 text-sm break-words ${m.rol === "usuario" ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border rounded-bl-sm"}`}>
+                {m.rol !== "usuario" && <p className="mb-1 text-xs font-medium text-muted-foreground">{m.rol === "local" ? "Datos del expediente" : "Respuesta de IA"}</p>}
                 {m.texto}
               </div>
             </div>
           ))}
-          {cargando && (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
-              <span className="h-3.5 w-3.5 rounded-full border-2 border-royal-signal/30 border-t-royal-signal animate-spin" aria-hidden="true" />
-              Consultando los datos del expediente…
-            </div>
-          )}
+          {cargando && <p className="text-sm text-muted-foreground" role="status">Consultando el expediente…</p>}
           <div ref={finRef} />
         </div>
 
-        <form
-          className="flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void enviar();
-          }}
-        >
+        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
           <Input
-            value={pregunta}
-            onChange={(e) => setPregunta(e.target.value)}
-            placeholder="Escribe tu pregunta…"
-            aria-label="Pregunta para el asistente"
-            className="tap"
+            value={pregunta} onChange={(e) => setPregunta(e.target.value)}
+            placeholder="Escribe tu pregunta…" aria-label="Pregunta para el asistente"
+            className="tap min-w-0" disabled={error || !ctx}
           />
-          <Button type="submit" size="sm" className="tap px-4" disabled={!pregunta.trim() || cargando}>
-            Enviar
+          <Button type="submit" disabled={!pregunta.trim() || cargando || error || !ctx}>
+            <Send aria-hidden="true" />Enviar
           </Button>
         </form>
         <p className="text-xs text-muted-foreground">
-          Sin conexión responde el motor local con los últimos datos guardados en el dispositivo.
+          {enLinea ? "Las preguntas escritas pueden enviarse al asistente de IA junto con el resumen de tu obra." : "Sin conexión, las respuestas usan los datos guardados en este dispositivo."}
         </p>
       </DialogContent>
     </Dialog>

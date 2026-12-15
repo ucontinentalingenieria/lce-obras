@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, ListFilter } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dominioGrafico, segmentosGrafico } from "@/lib/pwa/graficos";
 
@@ -23,10 +23,12 @@ function SinDatos() {
 export function TablaGrafico({ columnas, filas, nombre }: DatosGrafico & { nombre: string }) {
   if (!filas.length) return null;
   return (
-    <details className="rounded-lg border border-border">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium text-accent-foreground [&::-webkit-details-marker]:hidden">
-        <ListFilter size={16} aria-hidden="true" />
+    <details className="group/tabla rounded-lg border border-border">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-muted/50 [&::-webkit-details-marker]:hidden">
+        <Table2 size={16} aria-hidden="true" />
         Ver tabla de datos
+        <span className="ml-auto text-xs font-normal text-muted-foreground tnum">{filas.length} {filas.length === 1 ? "fila" : "filas"}</span>
+        <ChevronDown size={16} aria-hidden="true" className="group-open/tabla:rotate-180" />
       </summary>
       <div className="max-h-80 overflow-auto border-t border-border">
         <table className="tabla-monocroma text-sm">
@@ -64,7 +66,7 @@ type Referencia = { valor: number; nombre: string; color: string };
 
 function Leyenda({ serie }: { serie: Pick<Serie, "nombre" | "color" | "tipo" | "discontinuo"> }) {
   return (
-    <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+    <span className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
       <span
         aria-hidden="true"
         className={serie.tipo === "barra" ? "size-2.5 rounded-sm" : "inline-block w-5 border-t-2"}
@@ -78,7 +80,7 @@ function Leyenda({ serie }: { serie: Pick<Serie, "nombre" | "color" | "tipo" | "
 export function GraficoSeries({
   etiquetas, series, alto = 240, formato = valorLegible, aria = "Gráfico",
   tabla = true, datosTabla, referencias = [], onSeleccionar, textoSeleccionar = "Ver detalle",
-  seleccion, descripcionIndice,
+  seleccion, descripcionIndice, onVerDetalle,
 }: {
   etiquetas: string[];
   series: Serie[];
@@ -89,11 +91,13 @@ export function GraficoSeries({
   datosTabla?: DatosGrafico;
   referencias?: Referencia[];
   onSeleccionar?: (indice: number) => void;
+  onVerDetalle?: (indice: number) => void;
   textoSeleccionar?: string;
   seleccion?: number;
   descripcionIndice?: (indice: number) => string;
 }) {
   const plotRef = useRef<HTMLDivElement>(null);
+  const idGrafico = useId();
   const [ancho, setAncho] = useState(520);
   const [fijado, setFijado] = useState<number>();
   const [hover, setHover] = useState<number>();
@@ -110,26 +114,36 @@ export function GraficoSeries({
   if (!hayDatos) return <SinDatos />;
 
   const limite = etiquetas.length - 1;
-  const ultimo = etiquetas.findLastIndex((_, i) => series.some((s) => typeof s.valores[i] === "number"));
-  const indice = Math.max(0, Math.min(limite, hover ?? seleccion ?? fijado ?? ultimo));
-  const margen = { izquierda: 63, derecha: 16, superior: 12, inferior: 30 };
+  const ultimo = etiquetas.findLastIndex((_, i) => series.some((s) => Number.isFinite(s.valores[i])));
+  const ultimoReal = etiquetas.findLastIndex((_, i) => series.some((s) => !s.discontinuo && Number.isFinite(s.valores[i])));
+  const activo = Math.max(0, Math.min(limite, seleccion ?? fijado ?? (ultimoReal >= 0 ? ultimoReal : ultimo)));
+  const indice = hover !== undefined && hover <= limite ? hover : activo;
+  const [minimo, maximo] = dominioGrafico([...series.flatMap((s) => s.valores), ...referencias.map((r) => r.valor)]);
+  const ticks = Array.from({ length: 5 }, (_, i) => minimo + (maximo - minimo) * i / 4);
+  const longitudY = Math.max(...ticks.map((tick) => formato(tick).length));
+  const margen = { izquierda: Math.max(38, Math.min(124, longitudY * 7 + 10)), derecha: 14, superior: 12, inferior: 30 };
   const h = Math.max(164, alto);
   const anchoGrafico = ancho - margen.izquierda - margen.derecha;
   const altoGrafico = h - margen.superior - margen.inferior;
-  const [minimo, maximo] = dominioGrafico([...series.flatMap((s) => s.valores), ...referencias.map((r) => r.valor)]);
   const paso = anchoGrafico / etiquetas.length;
   const x = (i: number) => margen.izquierda + (i + 0.5) * paso;
   const y = (valor: number) => margen.superior + (maximo - valor) / (maximo - minimo) * altoGrafico;
   const barras = series.filter((s) => s.tipo === "barra");
   const anchoBarra = Math.min(25, (paso * 0.74) / Math.max(1, barras.length));
-  const pasoEtiqueta = Math.max(1, Math.ceil(etiquetas.length / Math.max(2, Math.floor(anchoGrafico / 49))));
-  const ticks = Array.from({ length: 5 }, (_, i) => minimo + (maximo - minimo) * i / 4);
+  const largoEtiqueta = Math.min(11, Math.max(...etiquetas.map((etiqueta) => etiqueta.length)));
+  const pasoEtiqueta = Math.max(1, Math.ceil((largoEtiqueta * 7 + 12) / paso));
   const valor = (v: Valor) => typeof v === "number" && Number.isFinite(v) ? formato(v) : "Sin dato";
   const cambiarIndice = (nuevo: number) => {
+    if (nuevo < 0 || nuevo > limite) return;
     setHover(undefined);
     setFijado(nuevo);
     onSeleccionar?.(nuevo);
   };
+  const detalle = onVerDetalle ?? onSeleccionar;
+  const describirPunto = (i: number) => [
+    descripcionIndice?.(i) ?? etiquetas[i],
+    ...series.map((serie) => serie.nombre + " " + valor(serie.valores[i])),
+  ].join(" · ");
   const datos = datosTabla ?? {
     columnas: ["Punto", ...series.map((s) => s.nombre)],
     filas: etiquetas.map((etiqueta, i) => [etiqueta, ...series.map((s) => valor(s.valores[i]))]),
@@ -141,23 +155,46 @@ export function GraficoSeries({
         {series.map((s) => <Leyenda key={s.nombre} serie={s} />)}
         {referencias.filter((r) => r.nombre).map((r) => <Leyenda key={r.nombre} serie={{ ...r, discontinuo: true }} />)}
       </div>
-      <div ref={plotRef} className="w-full min-w-0" onPointerLeave={() => setHover(undefined)}>
-        <svg viewBox={"0 0 " + ancho + " " + h} className="block w-full" style={{ height: h }} role="img" aria-label={aria}>
+      <div ref={plotRef} className="relative w-full min-w-0 rounded-lg outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
+        role="slider" tabIndex={0} aria-label={aria} aria-valuemin={1} aria-valuemax={etiquetas.length}
+        aria-valuenow={activo + 1} aria-valuetext={describirPunto(activo)}
+        onPointerLeave={() => setHover(undefined)}
+        onKeyDown={(event) => {
+          switch (event.key) {
+            case "ArrowLeft": case "ArrowDown": cambiarIndice(activo - 1); break;
+            case "ArrowRight": case "ArrowUp": cambiarIndice(activo + 1); break;
+            case "Home": cambiarIndice(0); break;
+            case "End": cambiarIndice(limite); break;
+            case "Enter": if (!detalle) return; detalle(activo); break;
+            default: return;
+          }
+          event.preventDefault();
+        }}>
+        <svg viewBox={"0 0 " + ancho + " " + h} aria-hidden="true" className="block w-full tnum" style={{ height: h }}>
+          <defs>
+            {series.map((serie, i) => serie.area && (
+              <linearGradient key={serie.nombre} id={idGrafico + "-area-" + i} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={serie.color} stopOpacity={0.23} />
+                <stop offset="100%" stopColor={serie.color} stopOpacity={0.02} />
+              </linearGradient>
+            ))}
+          </defs>
           {ticks.map((tick) => (
             <g key={tick}>
-              <line x1={margen.izquierda} x2={ancho - margen.derecha} y1={y(tick)} y2={y(tick)} stroke="var(--chart-grid)" />
+              <line x1={margen.izquierda} x2={ancho - margen.derecha} y1={y(tick)} y2={y(tick)} stroke="var(--chart-grid)" strokeDasharray={tick ? "3 4" : undefined} />
               <text textAnchor="end" x={margen.izquierda - 7} y={y(tick) + 4} fill="var(--chart-axis)" fontSize={11}>{formato(tick)}</text>
             </g>
           ))}
           {referencias.map((r) => <line key={r.valor} x1={margen.izquierda} x2={ancho - margen.derecha} y1={y(r.valor)} y2={y(r.valor)} stroke={r.color} strokeDasharray="5 4" />)}
           {minimo < 0 && maximo > 0 && <line x1={margen.izquierda} x2={ancho - margen.derecha} y1={y(0)} y2={y(0)} stroke="var(--chart-axis)" />}
-          <line x1={x(indice)} x2={x(indice)} y1={margen.superior} y2={h - margen.inferior} stroke="var(--chart-axis)" strokeDasharray="3 4" opacity={0.45} />
+          <rect x={x(indice) - paso / 2} y={margen.superior} width={paso} height={altoGrafico} rx={4} fill={AZUL} opacity={0.045} />
+          <line x1={x(indice)} x2={x(indice)} y1={margen.superior} y2={h - margen.inferior} stroke="var(--chart-axis)" strokeDasharray="3 4" opacity={0.65} />
           {barras.map((s, grupo) => (
             <g key={s.nombre}>
               {s.valores.slice(0, etiquetas.length).map((v, i) => typeof v === "number" && Number.isFinite(v) ? (
                 <rect key={i} x={x(i) + (grupo - barras.length / 2) * anchoBarra} y={Math.min(y(0), y(v))}
                   width={Math.max(1, anchoBarra - 1)} height={Math.abs(y(v) - y(0))}
-                  fill={s.colores?.[i] ?? s.color} opacity={hover === undefined || indice === i ? 1 : 0.58}
+                  rx={Math.min(3, anchoBarra / 4)} fill={s.colores?.[i] ?? s.color} opacity={hover === undefined || indice === i ? 1 : 0.58}
                 />
               ) : null)}
             </g>
@@ -170,11 +207,11 @@ export function GraficoSeries({
                 const linea = tramo.map(({ indice: i, valor: v }, j) => (j ? "L" : "M") + x(i) + " " + y(v)).join(" ");
                 return (
                   <g key={inicio.indice}>
-                    {s.area && tramo.length > 1 && <path d={linea + " L" + x(fin.indice) + " " + y(0) + " L" + x(inicio.indice) + " " + y(0) + " Z"} fill={s.color} opacity={0.11} />}
-                    <path d={linea} stroke={s.color} strokeWidth={2.25} strokeLinecap="round" fill="none" strokeDasharray={s.discontinuo ? "6 5" : undefined} />
+                    {s.area && tramo.length > 1 && <path d={linea + " L" + x(fin.indice) + " " + y(0) + " L" + x(inicio.indice) + " " + y(0) + " Z"} fill={`url(#${idGrafico}-area-${series.indexOf(s)})`} />}
+                    <path d={linea} stroke={s.color} strokeWidth={s.discontinuo ? 2 : 2.6} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray={s.discontinuo ? "6 5" : undefined} />
                     {tramo.map(({ indice: i, valor: v }) => (
-                      <circle key={i} cx={x(i)} cy={y(v)} r={indice === i ? 4.2 : s.discontinuo ? 0 : 2.8}
-                        fill={s.color} stroke="var(--card)" strokeWidth={1} />
+                      <circle key={i} cx={x(i)} cy={y(v)} r={indice === i ? 5 : tramo.length === 1 ? 3.5 : s.discontinuo || paso < 10 ? 0 : 2.9}
+                        fill={s.color} stroke="var(--card)" strokeWidth={indice === i ? 2 : 1} />
                     ))}
                   </g>
                 );
@@ -184,33 +221,36 @@ export function GraficoSeries({
           {etiquetas.map((etiqueta, i) => (
             <g key={i}>
               {i % pasoEtiqueta === 0 && (
-                <text x={x(i)} y={h - 8} textAnchor="middle" fill="var(--chart-axis)" fontSize={11}>
+                <text x={Math.min(x(i), ancho - largoEtiqueta * 3.5 - 3)} y={h - 8} textAnchor="middle" fill="var(--chart-axis)" fontSize={11}>
                   {etiqueta.length > 11 ? etiqueta.slice(0, 10) + "…" : etiqueta}
                 </text>
               )}
               <rect x={margen.izquierda + paso * i} y={margen.superior} width={paso} height={altoGrafico} fill="transparent"
-                className={onSeleccionar ? "cursor-pointer" : ""}
+                className="cursor-crosshair"
                 onPointerEnter={(e) => { if (e.pointerType === "mouse") setHover(i); }}
-                onClick={() => cambiarIndice(i)}>
-                <title>{etiqueta + " · " + series.map((s) => s.nombre + ": " + valor(s.valores[i])).join(" · ")}</title>
+                onClick={() => { cambiarIndice(i); onVerDetalle?.(i); }}>
+                <title>{describirPunto(i)}</title>
               </rect>
             </g>
           ))}
         </svg>
       </div>
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-secondary/40 px-3 py-2">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/45 px-3 py-2">
         <div className="min-w-0" aria-live={hover === undefined ? "polite" : "off"}>
-          <div className="text-xs font-semibold">{descripcionIndice?.(indice) ?? etiquetas[indice]}</div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground tnum">
-            {series.map((s) => <span key={s.nombre}>{s.nombre} <strong className="text-foreground">{valor(s.valores[indice])}</strong></span>)}
+          <div className="text-xs font-semibold tnum">{descripcionIndice?.(indice) ?? etiquetas[indice]}</div>
+          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground tnum">
+            {series.map((s) => <span key={s.nombre} className="inline-flex items-center gap-1.5">
+              <span className="size-2 shrink-0 rounded-full" aria-hidden="true" style={{ backgroundColor: s.colores?.[indice] ?? s.color }} />
+              {s.nombre} <strong className="text-foreground">{valor(s.valores[indice])}</strong>
+            </span>)}
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1 no-print">
           <Button type="button" size="icon-sm" variant="outline" aria-label="Dato anterior" disabled={indice === 0}
             onClick={() => cambiarIndice(indice - 1)}><ChevronLeft aria-hidden="true" /></Button>
           <Button type="button" size="icon-sm" variant="outline" aria-label="Dato siguiente" disabled={indice === limite}
             onClick={() => cambiarIndice(indice + 1)}><ChevronRight aria-hidden="true" /></Button>
-          {onSeleccionar && <Button type="button" variant="ghost" size="sm" onClick={() => onSeleccionar(indice)}>{textoSeleccionar}</Button>}
+          {detalle && textoSeleccionar && <Button type="button" variant="ghost" size="sm" className="text-primary" onClick={() => detalle(indice)}>{textoSeleccionar}</Button>}
         </div>
       </div>
       {tabla && <TablaGrafico {...datos} nombre={aria} />}
@@ -236,24 +276,25 @@ export function GraficoDonut({ datos, centroTitulo = "Total", tamano = 200, gros
   const centro = tamano / 2;
   const r = Math.max(1, (tamano - grosor) / 2 - 6);
   const circunferencia = 2 * Math.PI * r;
-  let pos = 0;
-  const segmentos = datos.map((d) => {
-    const frac = Math.max(0, d.valor) / total;
-    const offset = pos;
-    pos += frac;
-    return { ...d, frac, offset };
-  });
+  const segmentos: (DatoDonut & { frac: number; offset: number })[] = [];
+  for (const dato of datos) {
+    const previo = segmentos.at(-1);
+    const offset = previo ? previo.offset + previo.frac : 0;
+    segmentos.push({ ...dato, frac: Math.max(0, dato.valor) / total, offset });
+  }
   const activo = seleccion === null ? undefined : segmentos[seleccion];
 
   return (
-    <figure className="flex flex-wrap items-center justify-center gap-4">
+    <figure className="flex min-w-0 flex-wrap items-center justify-center gap-4">
       <svg viewBox={"0 0 " + tamano + " " + tamano} className="size-36 shrink-0 sm:size-40" role="img" aria-label="Distribución por categoría">
         <circle cx={centro} cy={centro} r={r} fill="none" stroke="var(--chart-track)" strokeWidth={grosor} />
         <g transform={"rotate(-90 " + centro + " " + centro + ")"}>
           {segmentos.map((s, i) => s.frac > 0 && (
-            <circle key={i} cx={centro} cy={centro} r={r} fill="none" stroke={s.color} strokeWidth={grosor}
-              strokeDasharray={s.frac * circunferencia + " " + circunferencia} strokeDashoffset={-s.offset * circunferencia}
-              opacity={!activo || seleccion === i ? 1 : 0.26} />
+            <circle key={i} cx={centro} cy={centro} r={r} fill="none" stroke={s.color} strokeWidth={seleccion === i ? grosor + 6 : grosor}
+              strokeDasharray={s.frac * circunferencia - (s.frac < 1 ? Math.min(3, s.frac * circunferencia * 0.1) : 0) + " " + circunferencia}
+              strokeDashoffset={-s.offset * circunferencia} opacity={!activo || seleccion === i ? 1 : 0.26}>
+              <title>{s.etiqueta} · {valorLegible(s.valor)} ({valorLegible(s.frac * 100)} %)</title>
+            </circle>
           ))}
         </g>
         <text x="50%" y="45%" textAnchor="middle" fontSize={27} fontWeight={700} fill="var(--foreground)">{activo ? valorLegible(activo.valor) : valorLegible(total)}</text>

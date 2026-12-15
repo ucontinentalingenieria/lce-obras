@@ -6,7 +6,7 @@
  *  - JS/CSS e imágenes: network-first con respaldo (permite actualizar en desarrollo).
  *  - Navegación offline: devuelve la última respuesta de "/" cacheada.
  */
-const CACHE = "lce-obras-v9";
+const CACHE = "lce-obras-v10";
 const PRECACHE = [
   "/",
   "/manifest.webmanifest",

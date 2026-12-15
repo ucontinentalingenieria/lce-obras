@@ -3,34 +3,35 @@
 /* Organigrama de referencia con personal y contactos ficticios. */
 import { useState } from "react";
 import { ORGANIGRAMA_LCE, ORGANIGRAMA_META, type NodoOrg } from "@/lib/pwa/organigrama";
-import { Tarjeta } from "./bits";
+import { Label } from "@/components/ui/label";
+import { ChevronDown, ChevronRight, Printer, Search } from "lucide-react";
+import { CabeceraPantalla, Vacio, Tarjeta } from "./bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 /* resalta coincidencias de búsqueda dentro de un texto */
 function Resaltar({ texto, q }: { texto: string; q: string }) {
   if (!q.trim()) return <>{texto}</>;
-  const i = texto.toLowerCase().indexOf(q.toLowerCase());
+  const i = normalizar(texto).indexOf(normalizar(q));
   if (i < 0) return <>{texto}</>;
   return (
     <>
       {texto.slice(0, i)}
-      <mark className="bg-[#fff3cd] text-inherit rounded px-0.5">{texto.slice(i, i + q.length)}</mark>
+      <mark className="bg-[#fff3cd] text-[#122b44] rounded px-0.5">{texto.slice(i, i + q.length)}</mark>
       {texto.slice(i + q.length)}
     </>
   );
 }
 
+const normalizar = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function contiene(n: NodoOrg, q: string): boolean {
+  return !q || [n.cargo, ...n.personas].some((v) => normalizar(v).includes(normalizar(q))) || !!n.hijos?.some((h) => contiene(h, q));
+}
+
 function Nodo({ nodo, nivel, q }: { nodo: NodoOrg; nivel: number; q: string }) {
   const [abierto, setAbierto] = useState(true);
-  const coincide = (n: NodoOrg): boolean =>
-    !q.trim() ||
-    n.cargo.toLowerCase().includes(q.toLowerCase()) ||
-    n.personas.some((p) => p.toLowerCase().includes(q.toLowerCase()));
-  const hijos = (nodo.hijos ?? []).filter((h) => coincide(h) || (h.hijos ?? []).some(coincide));
-  const visible = coincide(nodo);
-
-  if (!visible && hijos.length === 0) return null;
+  const hijos = (nodo.hijos ?? []).filter((h) => contiene(h, q));
+  if (!contiene(nodo, q)) return null;
 
   return (
     <li className="relative">
@@ -43,15 +44,15 @@ function Nodo({ nodo, nivel, q }: { nodo: NodoOrg; nivel: number; q: string }) {
               : "border-border bg-card hover:bg-secondary/60"
         }`}
       >
-        {(nodo.hijos?.length ?? 0) > 0 && (
+        {hijos.length > 0 && (
           <button
             type="button"
             onClick={() => setAbierto((v) => !v)}
-            className="tap flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-[11px] font-bold hover:bg-secondary"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-current/30 hover:bg-primary/10"
             aria-expanded={abierto}
             aria-label={abierto ? `Colapsar ${nodo.cargo}` : `Expandir ${nodo.cargo}`}
           >
-            {abierto ? "−" : "+"}
+            {abierto ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
           </button>
         )}
         <div className="min-w-0">
@@ -81,7 +82,7 @@ function Nodo({ nodo, nivel, q }: { nodo: NodoOrg; nivel: number; q: string }) {
         </div>
       </div>
       {abierto && hijos.length > 0 && (
-        <ul className={`ml-4 md:ml-7 pl-4 md:pl-5 border-l-2 ${nivel === 0 ? "border-[#145aff]/30" : "border-border"}`} role="group">
+        <ul className={`ml-1 md:ml-7 pl-2 md:pl-5 border-l-2 ${nivel === 0 ? "border-[#145aff]/30" : "border-border"}`} role="group">
           {hijos.map((h) => (
             <Nodo key={h.cargo} nodo={h} nivel={nivel + 1} q={q} />
           ))}
@@ -98,23 +99,17 @@ export default function OrganigramaPantalla() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-[var(--heading-ink)]">Organigrama</h1>
-          <p className="text-sm text-muted-foreground">
-            Estructura de referencia para la demostración con {totalPersonas(ORGANIGRAMA_LCE)} perfiles ficticios.
-          </p>
+      <CabeceraPantalla titulo="Organigrama" detalle={"Estructura de referencia de LCE con " + totalPersonas(ORGANIGRAMA_LCE) + " perfiles de demostración."}
+        accion={<Button variant="outline" onClick={() => window.print()}><Printer aria-hidden />Imprimir</Button>} />
+      <Tarjeta className="no-print">
+        <div className="campo-form">
+          <Label htmlFor="org-q">Buscar cargo o persona</Label>
+          <div className="relative">
+            <Search aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-4" />
+            <Input id="org-q" className="pl-9" type="search" placeholder="Ej. Oficina técnica" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
         </div>
-        <div className="w-full sm:w-56">
-          <Input
-            className="tap"
-            placeholder="Buscar cargo o persona…"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            aria-label="Buscar en el organigrama"
-          />
-        </div>
-      </div>
+      </Tarjeta>
 
       <Tarjeta className="overflow-x-auto">
         {/* encabezado formal según formato OPE PROY-002 */}
@@ -126,15 +121,15 @@ export default function OrganigramaPantalla() {
               Área: {ORGANIGRAMA_META.area} · Formato: {ORGANIGRAMA_META.formato} · Versión: {ORGANIGRAMA_META.version} · Emisión: {ORGANIGRAMA_META.fechaEmision}
             </div>
           </div>
-          <Button variant="outline" size="sm" className="tap" onClick={() => window.print()}>Imprimir</Button>
+
         </div>
 
         <ul className="pt-4 space-y-2" role="tree" aria-label="Organigrama LCE 2026">
-          <Nodo nodo={ORGANIGRAMA_LCE} nivel={0} q={q} />
+          <Nodo key={q} nodo={ORGANIGRAMA_LCE} nivel={0} q={q.trim()} />
         </ul>
+        {!contiene(ORGANIGRAMA_LCE, q.trim()) && <Vacio>Sin coincidencias. <Button variant="link" onClick={() => setQ("")}>Limpiar búsqueda</Button></Vacio>}
 
         <p className="pt-3 text-[11px] text-muted-foreground border-t border-border mt-4">
-          Fuente: ORGANIGRAMA_EMPRESA.xlsx (hoja «Org 2026» · formato {ORGANIGRAMA_META.formato} v{ORGANIGRAMA_META.version}).
           Los nombres de los usuarios de demostración del sistema corresponden a estos cargos.
         </p>
       </Tarjeta>

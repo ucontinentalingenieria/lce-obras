@@ -8,16 +8,20 @@
  * ⇄ PARALIZADO → POR_CIERRE → CERRADO.
  */
 import { useEffect, useMemo, useState } from "react";
+import { ArrowUpRight, CalendarDays, ChartNoAxesCombined, Check, ChevronLeft, ChevronRight, ClipboardCheck, MapPin, Plus, Search, Sparkles, Target, Trash2, Users, X, Save, FileUp, Send, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "./AppRoot";
+import { useConfirmar } from "./Confirmacion";
 import * as repo from "@/lib/pwa/repository";
-import { puedeEscribir, puedeVerExpediente, puedeEditarPlan } from "@/lib/pwa/domain/permisos";
-import { construirCurvaS, resumenCurva } from "@/lib/pwa/domain/curvaS";
+import { estadoCuadrillas, nombreFrente, prepararCuadrillasDemo } from "@/lib/pwa/cuadrillasDemo";
+import { puedeEscribir, puedeVerExpediente, puedeEditarPlan, puedeVerReporte, rutaPermitida } from "@/lib/pwa/domain/permisos";
+import { construirCurvaS, lecturaCurvaAlCorte, estadoDelCronograma } from "@/lib/pwa/domain/curvaS";
 import { calcularPesosDesdePrecios, pesosValidos } from "@/lib/pwa/domain/avance";
 import { totalSinIGV } from "@/lib/pwa/domain/costos";
 import { metradoAnteriorDe, revisarMetrado } from "@/lib/pwa/domain/lineaBase";
-import { fmtFecha, fmtPct, fmtNum, fmtUSD, uuid, sumarDias, hoyISO } from "@/lib/pwa/format";
-import { AlertaTexto, BarraAvance, EstadoChip, FilaDato, Tarjeta, Vacio } from "./bits";
+import { fmtFecha, fmtPct, fmtNum, fmtUSD, uuid, sumarDias } from "@/lib/pwa/format";
+import { AlertaTexto, BarraAvance, CabeceraPantalla, Cifra, CurvaSGrafico, EstadoChip, FilaDato, Tarjeta, Vacio } from "./bits";
+import styles from "./ExpedientesPantalla.module.css";
 import AsistenteIA from "./AsistenteIA";
 import ChatExpediente from "./ChatExpediente";
 import { Button } from "@/components/ui/button";
@@ -27,104 +31,122 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type {
   Componente, DetalleObra, Expediente, ExpedienteEstado, GrupoPartida, LineaBase,
-  Partida, SolicitudCambio, Usuario,
+  Partida, ReporteDiario, SolicitudCambio, Usuario,
 } from "@/lib/pwa/types";
 import { ETIQUETA_ROL } from "@/lib/pwa/types";
 
 /* =================== lista =================== */
 
 export default function ExpedientesPantalla({ expedienteId, pestaña }: { expedienteId?: string; pestaña?: string }) {
-  const { sesion } = useApp();
-  const [expedientes, setExpedientes] = useState<Expediente[]>([]);
-  const [cargando, setCargando] = useState(true);
+  const { sesion, expedientes, hoy, version, bump } = useApp();
+  const [datos, setDatos] = useState<{ lineas: LineaBase[]; reportes: ReporteDiario[] }>();
+  const [error, setError] = useState(false);
   const [nuevo, setNuevo] = useState(false);
+  const [busqueda, setBusqueda] = useState("");
+  const [estado, setEstado] = useState("todos");
 
   useEffect(() => {
-    repo.getExpedientes().then((es) => {
-      setExpedientes(es);
-      setCargando(false);
-    });
-  }, []);
+    if (expedienteId) return;
+    let activo = true;
+    Promise.all([repo.getLineasBase(), repo.getReportes()]).then(([lineas, reportes]) => {
+      if (!activo) return;
+      setDatos({ lineas, reportes });
+      setError(false);
+    }).catch(() => { if (activo) setError(true); });
+    return () => { activo = false; };
+  }, [expedienteId, version]);
 
-  if (expedienteId) {
-    return <ExpedienteDetalle expedienteId={expedienteId} pestaña={pestaña} />;
-  }
-
-  if (nuevo) {
-    return <AsistenteExpediente onListo={(id) => { setNuevo(false); window.location.hash = `#/expediente/${id}`; }} onCancelar={() => setNuevo(false)} />;
-  }
-
-  const visibles = expedientes.filter((e) => puedeVerExpediente(sesion, e));
+  if (expedienteId) return <ExpedienteDetalle expedienteId={expedienteId} pestaña={pestaña} />;
   const puedeCrear = sesion.rol === "lider_proyecto";
+  if (nuevo && puedeCrear) {
+    return <AsistenteExpediente onListo={(id) => {
+      setNuevo(false);
+      bump();
+      window.location.hash = `#/expediente/${id}/asignacion`;
+    }} onCancelar={() => setNuevo(false)} />;
+  }
+
+  const consulta = normalizar(busqueda.trim()).split(/\s+/);
+  const visibles = expedientes.filter((e) => {
+    if (estado !== "todos" && e.estado !== estado) return false;
+    const ficha = normalizar([e.codigo, e.nombre, e.adjudicacion.oc, e.adjudicacion.cliente, e.adjudicacion.ubicacion].join(" "));
+    return consulta.every((palabra) => ficha.includes(palabra));
+  });
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-[var(--heading-ink)]">
-            {sesion.rol === "jefe_obra" ? "Mis obras asignadas" : sesion.rol === "supervisor_frente" ? "Mi expediente" : "Expedientes"}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Flujo: adjudicación → expediente con plan y programación → asignación a Jefe de Obra → ejecución → Curva S.
-          </p>
+      <CabeceraPantalla titulo={sesion.rol === "jefe_obra" ? "Mis obras asignadas" : "Expedientes"}
+        detalle={`Avance validado al ${fmtFecha(hoy)} · ${expedientes.length} ${expedientes.length === 1 ? "obra" : "obras"}`}
+        accion={puedeCrear && <Button onClick={() => setNuevo(true)}><Plus aria-hidden="true" /> Nuevo expediente</Button>} />
+      <Tarjeta className="flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-1 basis-64 space-y-1.5">
+          <Label htmlFor="buscar-obra">Buscar obra</Label>
+          <div className="relative">
+            <Search size={16} aria-hidden="true" className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" className="pl-9" id="buscar-obra" placeholder="Código, nombre, OC, cliente o ubicación" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+          </div>
         </div>
-        {puedeCrear && (
-          <Button className="tap" onClick={() => setNuevo(true)}>Nuevo expediente</Button>
-        )}
-      </div>
-
-      {cargando ? (
-        <div className="py-10 text-center text-sm text-muted-foreground animate-pulse">Cargando expedientes…</div>
-      ) : visibles.length === 0 ? (
-        <Vacio>No hay expedientes visibles para tu rol.</Vacio>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {visibles.map((e) => <TarjetaExpediente key={e.id} e={e} />)}
+        <div className="w-full space-y-1.5 sm:w-52">
+          <Label htmlFor="estado-obra">Estado</Label>
+          <Select value={estado} onValueChange={setEstado}>
+            <SelectTrigger id="estado-obra" className="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todos">Todos los estados</SelectItem>
+              {[...new Set(expedientes.map((exp) => exp.estado))].map((clave) => (
+                <SelectItem key={clave} value={clave}>{ESTADOS[clave].texto}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-      )}
+        <span className="pb-2 text-sm text-muted-foreground tnum" role="status">{visibles.length} de {expedientes.length}</span>
+      </Tarjeta>
+      {error ? <Vacio>No se pudo cargar el avance. <Button variant="outline" onClick={bump}>Reintentar</Button></Vacio>
+        : !datos ? <p role="status" className="py-10 text-center text-sm text-muted-foreground">Cargando expedientes…</p>
+        : !expedientes.length ? <Vacio>No tienes expedientes asignados.</Vacio>
+        : !visibles.length ? <Vacio>Sin coincidencias. <Button variant="link" onClick={() => { setBusqueda(""); setEstado("todos"); }}>Limpiar filtros</Button></Vacio>
+        : <div className={styles.lista}>{visibles.map((e) => {
+          const versiones = datos.lineas.filter((l) => l.expedienteId === e.id);
+          const lb = versiones.filter((l) => l.vigente).sort((a, b) => b.version - a.version)[0];
+          const reportes = datos.reportes.filter((r) => r.expedienteId === e.id && puedeVerReporte(sesion, r));
+          const curva = lb && construirCurvaS(lb, reportes, { fechaCorte: hoy, versiones });
+          const lectura = curva && lecturaCurvaAlCorte(curva, hoy);
+          const ruta = `#/expediente/${e.id}`;
+          const porAsignar = e.estado === "LISTO_PARA_ASIGNAR" && puedeCrear;
+          return (
+            <Tarjeta key={e.id} className="flex min-w-0 flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-primary tnum">{e.codigo}</span>
+                <EstadoExpedienteChip estado={e.estado} />
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold leading-snug"><a className="hover:underline" href={ruta}>{e.nombre}</a></h2>
+                <p className="text-sm text-muted-foreground">{e.adjudicacion.cliente} · {e.adjudicacion.oc}</p>
+                <p className="flex items-start gap-1 text-xs text-muted-foreground"><MapPin size={14} className="shrink-0" aria-hidden="true" />{e.adjudicacion.ubicacion || "Ubicación pendiente"}</p>
+              </div>
+              <div className="mt-auto space-y-2 text-sm">
+                {lectura?.real != null ? <>
+                  <div className="flex justify-between gap-2"><span>Avance validado</span><strong className="tnum">{fmtPct(lectura.real, 2)}</strong></div>
+                  <BarraAvance frac={lectura.real} />
+                  <div className="flex flex-wrap justify-between gap-1 text-xs text-muted-foreground tnum">
+                    <span>Programado {fmtPct(lectura.plan, 2)}</span>
+                    <span className={lectura.idc !== null && lectura.idc < 0.98 ? "text-destructive" : undefined}>{estadoDelCronograma(lectura.idc)} · IDC {fmtNum(lectura.idc)}</span>
+                  </div>
+                </> : <p className="text-sm text-muted-foreground">{!lb ? "Sin línea base" : porAsignar ? "Pendiente de asignar equipo" : "Sin reportes validados al corte"}</p>}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                <Button asChild size="sm" variant="outline"><a href={ruta}>Ver expediente <ArrowUpRight aria-hidden="true" /></a></Button>
+                {porAsignar ? <Button asChild size="sm"><a href={ruta + "/asignacion"}><Users aria-hidden="true" />Asignar equipo</a></Button>
+                  : lb && e.estado !== "BORRADOR" && <Button asChild size="sm" variant="ghost"><a href={`#/curva-s/${e.id}`}><ChartNoAxesCombined aria-hidden="true" />Curva S</a></Button>}
+              </div>
+            </Tarjeta>
+          );
+        })}</div>}
     </div>
   );
 }
 
-function TarjetaExpediente({ e }: { e: Expediente }) {
-  const { sesion } = useApp();
-  const [avance, setAvance] = useState<number | null>(null);
-  const [idc, setIdc] = useState<number | null>(null);
-
-  useEffect(() => {
-    (async () => {
-      const [lb, rs] = await Promise.all([repo.getLineaBaseVigente(e.id), repo.getReportes()]);
-      if (!lb) return;
-      const curva = construirCurvaS(lb, rs.filter((r) => r.expedienteId === e.id));
-      setAvance(curva.realAcumUltimoValidado);
-      setIdc(curva.idcActual);
-    })();
-  }, [e.id]);
-
-  return (
-    <Tarjeta>
-      <a href={`#/expediente/${e.id}`} className="block space-y-2">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="font-semibold text-sm">{e.codigo}</span>
-          <EstadoExpedienteChip estado={e.estado} />
-        </div>
-        <div className="font-semibold text-sm leading-snug">{e.nombre}</div>
-        <div className="text-xs text-muted-foreground">{e.adjudicacion.cliente} · {e.adjudicacion.oc}</div>
-        <div className="text-xs text-muted-foreground">{e.adjudicacion.ubicacion}</div>
-        {avance !== null && (
-          <div className="text-xs tnum flex items-center gap-1.5 flex-wrap">Avance validado: {fmtPct(avance)} · IDC <span className="punto" aria-hidden="true" style={{ background: idc === null ? "#6b7280" : idc >= 1.02 ? "#16ca2e" : idc >= 0.98 ? "#145aff" : "#f26052" }} /> {idc?.toFixed(2) ?? "—"}</div>
-        )}
-        {avance !== null && <BarraAvance frac={avance} />}
-        <div className="text-[11px] text-muted-foreground">
-          {sesion.rol === "jefe_obra" ? "Responsable: tú" : e.jefeObraId ? "Con Jefe de Obra asignado" : "Sin Jefe de Obra — pendiente de asignación"}
-        </div>
-      </a>
-    </Tarjeta>
-  );
-}
-
-export function EstadoExpedienteChip({ estado }: { estado: ExpedienteEstado }) {
-  const mapa: Record<string, { simbolo: string; texto: string; clase: string }> = {
+const normalizar = (valor: string) => valor.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const ESTADOS: Record<ExpedienteEstado, { simbolo: string; texto: string; clase: string }> = {
     BORRADOR: { simbolo: "○", texto: "Borrador", clase: "estado-borrador" },
     LISTO_PARA_ASIGNAR: { simbolo: "◐", texto: "Listo para asignar", clase: "estado-enviado" },
     ASIGNADO: { simbolo: "●", texto: "Asignado", clase: "estado-sincronizado" },
@@ -133,7 +155,8 @@ export function EstadoExpedienteChip({ estado }: { estado: ExpedienteEstado }) {
     POR_CIERRE: { simbolo: "◐", texto: "Por cierre", clase: "estado-enviado" },
     CERRADO: { simbolo: "●", texto: "Cerrado", clase: "estado-validado" },
   };
-  const m = mapa[estado] ?? mapa.BORRADOR;
+export function EstadoExpedienteChip({ estado }: { estado: ExpedienteEstado }) {
+  const m = ESTADOS[estado] ?? ESTADOS.BORRADOR;
   return <span className={`estado ${m.clase}`} role="status"><span aria-hidden="true">{m.simbolo}</span> {m.texto}</span>;
 }
 
@@ -141,18 +164,34 @@ export function EstadoExpedienteChip({ estado }: { estado: ExpedienteEstado }) {
 
 interface PlanPartida { id: string; grupoId: string; codigo: string; descripcion: string; unidad: string; metrado: number; precioUnit: number; }
 
+/** La edición conserva la coma decimal durante la entrada en móvil. */
+function Cantidad({ id, valor, cambiar }: { id: string; valor: number; cambiar: (n: number) => void }) {
+  const [texto, setTexto] = useState<string>();
+  return <Input id={id} inputMode="decimal" className="tnum" placeholder="0"
+    value={texto ?? valor} onBlur={() => setTexto(undefined)}
+    onChange={(e) => {
+      const cadena = e.target.value;
+      if (!/^\d*([.,]\d*)?$/.test(cadena)) return;
+      const n = Number(cadena.replace(",", "."));
+      setTexto(cadena);
+      if (Number.isFinite(n)) cambiar(n);
+    }} />;
+}
+
 function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) => void; onCancelar: () => void }) {
-  const { sesion } = useApp();
+  const { sesion, hoy } = useApp();
+  const confirmar = useConfirmar();
+  const [guardando, setGuardando] = useState(false);
   const [paso, setPaso] = useState(0);
   const PASOS = ["Datos de adjudicación", "Plan económico", "Programación", "Pesos", "Revisión y creación"];
   const [adjudicacion, setAdjudicacion] = useState({
-    cliente: "Cliente Minero (demo)", proceso: "", oc: "", fechaAdjudicacion: hoyISO(),
-    fechaInicioPrevista: sumarDias(hoyISO(), 10), plazoDias: 20, garantiaMeses: 6, ubicacion: "",
+    cliente: "Cliente Minero (demo)", proceso: "", oc: "", fechaAdjudicacion: hoy,
+    fechaInicioPrevista: sumarDias(hoy, 10), plazoDias: 20, garantiaMeses: 6, ubicacion: "",
   });
   const [nombre, setNombre] = useState("");
-  const [grupos, setGrupos] = useState([
-    { codigo: "1", nombre: "Obras preliminares y civiles", frente: "civil" as const },
-    { codigo: "2", nombre: "Electromecánico", frente: "electromecanico" as const },
+  const [grupos, setGrupos] = useState<{ id: string; codigo: string; nombre: string; frente: "civil" | "electromecanico" }[]>([
+    { id: uuid(), codigo: "1", nombre: "Obras preliminares y civiles", frente: "civil" as const },
+    { id: uuid(), codigo: "2", nombre: "Electromecánico", frente: "electromecanico" as const },
   ]);
   const [partidas, setPartidas] = useState<PlanPartida[]>([
     { id: uuid(), grupoId: "1", codigo: "1.1", descripcion: "", unidad: "glb", metrado: 1, precioUnit: 0 },
@@ -165,12 +204,16 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
   const ut = r2(cd * 0.10);
   const total = r2(cd + gg + ut);
 
-  const pesosGrupo = useMemo(
-    () => calcularPesosDesdePrecios(partidas.map((p) => ({ id: p.id, precio: p.metrado * p.precioUnit }))),
-    [partidas]
-  );
+  const pesosGrupo = useMemo(() => {
+    const pesos: Record<string, number> = {};
+    for (const grupo of grupos) {
+      const propias = partidas.filter((p) => p.grupoId === grupo.codigo);
+      Object.assign(pesos, calcularPesosDesdePrecios(propias.map((p) => ({ id: p.id, precio: p.metrado * p.precioUnit }))));
+    }
+    return pesos;
+  }, [partidas, grupos]);
   const cdPorGrupo = useMemo(() => {
-    const m: Record<string, number> = {};
+    const m: Record<string, number> = Object.create(null);
     for (const p of partidas) m[p.grupoId] = r2((m[p.grupoId] ?? 0) + p.metrado * p.precioUnit);
     return m;
   }, [partidas]);
@@ -179,12 +222,14 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
     [cdPorGrupo]
   );
 
-  const generarProgramado = () => {
-    const n = adjudicacion.plazoDias || 1;
-    setProgramado(Array.from({ length: n }, (_, i) => ({ dia: i + 1, programadoDia: r4(1 / n) })));
+  const generarProgramado = async () => {
+    if (programado.length && !await confirmar({ titulo: "Redistribuir el avance", mensaje: "Se reemplazarán los porcentajes que ingresaste.", accion: "Redistribuir" })) return;
+    const n = adjudicacion.plazoDias;
+    // Ajusta las diferencias de redondeo entre días y termina en 100 %.
+    setProgramado(Array.from({ length: n }, (_, i) => ({ dia: i + 1, programadoDia: r4(r4((i + 1) / n) - r4(i / n)) })));
   };
 
-  const importarJSON = () => {
+  const importarJSON = async () => {
     try {
       const datos = JSON.parse(importar) as { codigo?: string; descripcion?: string; unidad?: string; metrado?: number; precioUnit?: number; grupo?: string }[];
       const nuevas: PlanPartida[] = datos.map((d) => ({
@@ -201,51 +246,72 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
         toast.error("Hay códigos de partida duplicados en el archivo");
         return;
       }
+      if (!nuevas.length || nuevas.some((p) => !Number.isFinite(p.metrado) || !Number.isFinite(p.precioUnit) || !grupos.some((g) => g.codigo === p.grupoId))) {
+        toast.error("Verifica los grupos, metrados y precios de las partidas.");
+        return;
+      }
+      if (partidas.length && !await confirmar({ titulo: "Importar partidas", mensaje: "Esta lista reemplazará las partidas del plan.", accion: "Reemplazar" })) return;
       setPartidas(nuevas);
       toast.success(`${nuevas.length} partida(s) importada(s)`);
     } catch {
-      toast.error("JSON inválido");
+      toast.error("No se pudo leer la lista. Revisa el formato de las partidas.");
     }
   };
 
-  const crear = async () => {
-    // validaciones
-    if (!nombre.trim() || !adjudicacion.proceso || !adjudicacion.oc) {
-      toast.error("Completa los datos de adjudicación y el nombre de la obra");
-      setPaso(0);
-      return;
+  const validar = (indice: number) => {
+    if (indice === 0) {
+      if (![nombre, adjudicacion.cliente, adjudicacion.proceso, adjudicacion.oc].every((s) => s.trim())) return "Indica la obra, el cliente, el proceso y la orden de compra.";
+      if (!adjudicacion.fechaAdjudicacion || !adjudicacion.fechaInicioPrevista || adjudicacion.fechaInicioPrevista < adjudicacion.fechaAdjudicacion) return "Indica ambas fechas. El inicio debe ser igual o posterior a la adjudicación.";
+      if (!Number.isInteger(adjudicacion.plazoDias) || adjudicacion.plazoDias < 1 || adjudicacion.plazoDias > 36525 || !Number.isInteger(adjudicacion.garantiaMeses) || adjudicacion.garantiaMeses < 0) return "Ingresa un plazo de 1 a 36 525 días y una garantía de cero meses o más.";
     }
-    if (!partidas.length || cd <= 0) {
-      toast.error("El plan económico necesita al menos una partida con precio");
-      setPaso(1);
-      return;
+    if (indice === 1) {
+      if (!grupos.length || grupos.some((g) => !g.nombre.trim())) return "Da un nombre a cada grupo del plan.";
+      if (!partidas.length || cd <= 0 || !Number.isFinite(cd)) return "Ingresa al menos una partida con un precio válido.";
+      if (partidas.some((p) => !p.codigo.trim() || !p.descripcion.trim() || !p.unidad.trim() || p.metrado <= 0 || p.precioUnit < 0)) return "Completa el código, la descripción, la unidad y el metrado de cada partida.";
+      if (new Set(partidas.map((p) => p.codigo.trim().toLowerCase())).size !== partidas.length) return "Revisa los códigos duplicados de las partidas.";
+      if (partidas.some((p) => !grupos.some((g) => g.codigo === p.grupoId))) return "Asocia cada partida a un grupo del plan.";
+      const vacio = grupos.find((g) => !(cdPorGrupo[g.codigo] > 0));
+      if (vacio) return `Agrega una partida con precio al grupo ${vacio.codigo} o retíralo del plan.`;
     }
-    const codigos = new Set(partidas.map((p) => p.codigo));
-    if (codigos.size !== partidas.length) {
-      toast.error("Hay partidas duplicadas por código");
-      setPaso(1);
-      return;
+    if (indice === 2) {
+      if (!programado.length || programado.length !== adjudicacion.plazoDias) return "Distribuye la programación para el plazo previsto.";
+      if (!pesosValidos(programado.map((p) => p.programadoDia), 0.000001)) return "La suma de los porcentajes diarios debe ser 100 %.";
     }
-    if (!programado.length) {
-      toast.error("Genera la programación antes de crear el expediente");
-      setPaso(2);
-      return;
-    }
-    const sumaProg = programado.reduce((s, p) => s + p.programadoDia, 0);
-    if (Math.abs(sumaProg - 1) > 0.001) {
-      toast.error(`La programación debe acumular 100 % (actual: ${fmtPct(sumaProg)})`);
-      setPaso(2);
-      return;
-    }
-    for (const g of grupos) {
-      const ps = partidas.filter((p) => p.grupoId === g.codigo);
-      if (!pesosValidos(ps.map((p) => pesosGrupo[p.id] ?? 0))) {
-        toast.error(`El grupo ${g.codigo} no tiene partidas con costo válido`);
-        setPaso(3);
-        return;
+    if (indice === 3 && !pesosValidos(Object.values(pesoGrupo))) return "Revisa el peso de los grupos del plan.";
+    return "";
+  };
+
+  const cambiarPaso = (destino: number) => {
+    for (let i = 0; i < destino; i++) {
+      const error = validar(i);
+      if (error) {
+        setPaso(i);
+        toast.error(error);
+        return false;
       }
     }
+    setPaso(destino);
+    return true;
+  };
 
+  const crear = async () => {
+    if (guardando || !cambiarPaso(4)) return;
+    if (!await confirmar({
+      titulo: "Confirmar nuevo expediente",
+      mensaje: `Se guardará ${nombre.trim()} con ${partidas.length} partidas y un presupuesto de ${fmtUSD(total)} sin IGV. Después podrás asignar el equipo.`,
+      accion: "Crear expediente",
+    })) return;
+    setGuardando(true);
+    try {
+      await guardarPlan();
+    } catch {
+      toast.error("No se pudo guardar el expediente. Revisa los datos e inténtalo de nuevo.");
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const guardarPlan = async () => {
     const expId = "exp-" + Date.now().toString(36);
     const codigo = `EXP-2026-${String(Math.floor(Math.random() * 800) + 100).padStart(3, "0")}`;
     const expediente: Expediente = {
@@ -277,17 +343,19 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-[var(--heading-ink)]">Nuevo expediente</h1>
-        <Button variant="outline" className="tap" onClick={onCancelar}>← Cancelar</Button>
-      </div>
-      <div className="grid grid-cols-5 gap-1" role="progressbar" aria-valuemin={1} aria-valuemax={5} aria-valuenow={paso + 1}>
+    <div className={`${styles.formulario} space-y-4`}>
+      <CabeceraPantalla titulo="Nuevo expediente" detalle={`Paso ${paso + 1} de ${PASOS.length} · ${PASOS[paso]}`}
+        accion={<Button disabled={guardando} variant="outline" onClick={async () => {
+          if (await confirmar({ titulo: "Cancelar la creación", mensaje: "Se descartarán los datos que aún no se han guardado.", accion: "Descartar", destructiva: true })) onCancelar();
+        }}><X aria-hidden="true" />Cancelar</Button>} />
+      <nav aria-label="Etapas del expediente" className={styles.pasos}>
         {PASOS.map((t, i) => (
-          <button key={t} onClick={() => setPaso(i)} aria-label={`Paso ${i + 1}: ${t}`} className={`h-2 rounded-full ${i <= paso ? "bg-royal-signal" : "bg-secondary"}`} aria-current={i === paso ? "step" : undefined} />
+          <button key={t} disabled={guardando} type="button" onClick={() => cambiarPaso(i)} aria-label={`Paso ${i + 1} · ${t}`}
+            data-completo={i < paso} aria-current={i === paso ? "step" : undefined}>
+            <span>{i < paso ? <Check size={16} aria-hidden="true" /> : i + 1}</span><span>{t}</span>
+          </button>
         ))}
-      </div>
-      <div className="text-xs text-muted-foreground">Paso {paso + 1} de 5 — {PASOS[paso]}</div>
+      </nav>
 
       {paso === 0 && (
         <Tarjeta className="space-y-3">
@@ -313,16 +381,16 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
               <Input id="ex-fadj" type="date" className="tap tnum" value={adjudicacion.fechaAdjudicacion} onChange={(e) => setAdjudicacion({ ...adjudicacion, fechaAdjudicacion: e.target.value })} />
             </div>
             <div>
-              <Label htmlFor="ex-fini">Inicio previsto (+10 días de la OC)</Label>
+              <Label htmlFor="ex-fini">Inicio previsto</Label>
               <Input id="ex-fini" type="date" className="tap tnum" value={adjudicacion.fechaInicioPrevista} onChange={(e) => setAdjudicacion({ ...adjudicacion, fechaInicioPrevista: e.target.value })} />
             </div>
             <div>
               <Label htmlFor="ex-plazo">Plazo (días calendario)</Label>
-              <Input id="ex-plazo" inputMode="numeric" className="tap tnum" value={String(adjudicacion.plazoDias)} onChange={(e) => setAdjudicacion({ ...adjudicacion, plazoDias: parseInt(e.target.value) || 0 })} />
+              <Input id="ex-plazo" type="number" min={1} inputMode="numeric" className="tap tnum" value={adjudicacion.plazoDias || ""} onChange={(e) => setAdjudicacion({ ...adjudicacion, plazoDias: Number(e.target.value) })} />
             </div>
             <div>
               <Label htmlFor="ex-gar">Garantía (meses)</Label>
-              <Input id="ex-gar" inputMode="numeric" className="tap tnum" value={String(adjudicacion.garantiaMeses)} onChange={(e) => setAdjudicacion({ ...adjudicacion, garantiaMeses: parseInt(e.target.value) || 0 })} />
+              <Input id="ex-gar" type="number" min={0} inputMode="numeric" className="tap tnum" value={String(adjudicacion.garantiaMeses)} onChange={(e) => setAdjudicacion({ ...adjudicacion, garantiaMeses: Number(e.target.value) })} />
             </div>
             <div>
               <Label htmlFor="ex-ubi">Ubicación / frente de operación</Label>
@@ -334,50 +402,114 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
 
       {paso === 1 && (
         <div className="space-y-3">
-          <Tarjeta className="space-y-2">
-            <Label htmlFor="ex-grupos">Grupos del plan (código: nombre | frente civil/electromecanico — uno por línea)</Label>
-            <Textarea id="ex-grupos" className="min-h-16" value={grupos.map((g) => `${g.codigo}: ${g.nombre} | ${g.frente}`).join("\n")} onChange={(e) => setGrupos(e.target.value.split("\n").filter(Boolean).map((l) => {
-              const [codnom, frente] = l.split("|").map((s) => s.trim());
-              const [codigo, nombre] = codnom.split(":").map((s) => s.trim());
-              return { codigo: codigo ?? "1", nombre: nombre ?? "Grupo", frente: frente === "electromecanico" ? "electromecanico" as const : "civil" as const };
-            }))} />
-          </Tarjeta>
-          <Tarjeta className="overflow-x-auto">
-            <table className="tabla-monocroma min-w-[720px]" aria-label="Partidas del plan económico">
-              <thead>
-                <tr><th>Grupo</th><th>Código</th><th className="text-left">Descripción</th><th>Und.</th><th>Metrado</th><th>Precio unit.</th><th>Parcial</th><th /></tr>
-              </thead>
-              <tbody>
-                {partidas.map((p, i) => (
-                  <tr key={p.id}>
-                    <td>
-                      <Select value={p.grupoId} onValueChange={(v) => setPartidas(partidas.map((x, j) => (j === i ? { ...x, grupoId: v } : x)))}>
-                        <SelectTrigger className="h-8 w-16" aria-label={`Grupo de partida ${i + 1}`}><SelectValue /></SelectTrigger>
-                        <SelectContent>{grupos.map((g) => <SelectItem key={g.codigo} value={g.codigo}>{g.codigo}</SelectItem>)}</SelectContent>
-                      </Select>
-                    </td>
-                    <td><Input className="h-8 w-20 tnum" value={p.codigo} onChange={(e) => setPartidas(partidas.map((x, j) => (j === i ? { ...x, codigo: e.target.value } : x)))} aria-label={`Código ${i + 1}`} /></td>
-                    <td><Input className="h-8 w-56" value={p.descripcion} onChange={(e) => setPartidas(partidas.map((x, j) => (j === i ? { ...x, descripcion: e.target.value } : x)))} aria-label={`Descripción ${i + 1}`} /></td>
-                    <td><Input className="h-8 w-16" value={p.unidad} onChange={(e) => setPartidas(partidas.map((x, j) => (j === i ? { ...x, unidad: e.target.value } : x)))} aria-label={`Unidad ${i + 1}`} /></td>
-                    <td><Input className="h-8 w-20 tnum text-right" inputMode="decimal" value={String(p.metrado)} onChange={(e) => setPartidas(partidas.map((x, j) => (j === i ? { ...x, metrado: parseFloat(e.target.value) || 0 } : x)))} aria-label={`Metrado ${i + 1}`} /></td>
-                    <td><Input className="h-8 w-24 tnum text-right" inputMode="decimal" value={String(p.precioUnit)} onChange={(e) => setPartidas(partidas.map((x, j) => (j === i ? { ...x, precioUnit: parseFloat(e.target.value) || 0 } : x)))} aria-label={`Precio ${i + 1}`} /></td>
-                    <td className="tnum text-right">{fmtUSD(p.metrado * p.precioUnit)}</td>
-                    <td><Button size="sm" variant="ghost" className="tap" onClick={() => setPartidas(partidas.filter((_, j) => j !== i))} aria-label={`Quitar partida ${i + 1}`}>✕</Button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Tarjeta>
-          <div className="flex flex-wrap gap-2 justify-between items-start">
-            <div className="flex flex-col gap-2">
-              <Button size="sm" variant="outline" className="tap" onClick={() => setPartidas([...partidas, { id: uuid(), grupoId: grupos[0]?.codigo ?? "1", codigo: "", descripcion: "", unidad: "glb", metrado: 1, precioUnit: 0 }])}>Agregar partida</Button>
-              <details className="rounded-xl border border-border/80 bg-card shadow-relate-sm p-3 max-w-md">
-                <summary className="text-xs font-semibold cursor-pointer">Importar desde JSON</summary>
-                <Textarea className="min-h-24 mt-2 text-xs" placeholder='[{"grupo":"1","codigo":"1.1","descripcion":"…","unidad":"m3","metrado":10,"precioUnit":48.5}]' value={importar} onChange={(e) => setImportar(e.target.value)} aria-label="JSON de partidas" />
-                <Button size="sm" className="tap mt-2" onClick={importarJSON}>Importar partidas</Button>
-              </details>
+          <Tarjeta className="space-y-4">
+            <div className={styles.acciones}>
+              <h2 className="font-semibold">Grupos del plan</h2>
+              <Button size="sm" variant="outline" onClick={() => setGrupos([...grupos, {
+                id: uuid(), codigo: String(Math.max(0, ...grupos.map((g) => Number.isSafeInteger(Number(g.codigo)) ? Number(g.codigo) : 0)) + 1), nombre: "", frente: "civil",
+              }])}><Plus aria-hidden="true" />Agregar grupo</Button>
             </div>
-            <Tarjeta className="w-full sm:w-80">
+            {grupos.map((grupo) => {
+              const actualizar = (datos: Partial<typeof grupo>) => setGrupos(grupos.map((g) => g.codigo === grupo.codigo ? { ...g, ...datos } : g));
+              const utilizado = partidas.some((p) => p.grupoId === grupo.codigo);
+              return <div className={styles.grupo} key={grupo.id}>
+                <div>
+                  <Label htmlFor={`codigo-grupo-${grupo.codigo}`}>Código</Label>
+                  <Input id={`codigo-grupo-${grupo.codigo}`} defaultValue={grupo.codigo}
+                    onBlur={(event) => {
+                      const codigo = event.target.value.trim();
+                      if (codigo === grupo.codigo) { event.target.value = codigo; return; }
+                      if (!/^[a-z0-9.-]+$/i.test(codigo) || grupos.some((g) => g.codigo.toLowerCase() === codigo.toLowerCase())) {
+                        event.target.value = grupo.codigo;
+                        toast.error("Usa un código distinto para cada grupo, con letras, números, puntos o guiones.");
+                        return;
+                      }
+                      event.target.value = codigo;
+                      actualizar({ codigo });
+                      setPartidas(partidas.map((p) => p.grupoId === grupo.codigo ? { ...p, grupoId: codigo } : p));
+                    }} />
+                </div>
+                <div>
+                  <Label htmlFor={`grupo-${grupo.codigo}`}>Nombre del grupo</Label>
+                  <Input id={`grupo-${grupo.codigo}`} placeholder="Nombre del grupo" value={grupo.nombre}
+                    onChange={(e) => actualizar({ nombre: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor={`frente-${grupo.codigo}`}>Frente de trabajo</Label>
+                  <Select value={grupo.frente} onValueChange={(v) => actualizar({ frente: v as typeof grupo.frente })}>
+                    <SelectTrigger id={`frente-${grupo.codigo}`}><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="civil">Civil y montaje</SelectItem>
+                      <SelectItem value="electromecanico">Electromecánico</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button variant="ghost" size="icon" className="text-destructive" aria-label={`Quitar grupo ${grupo.codigo}`}
+                  disabled={grupos.length === 1} onClick={() => {
+                    if (utilizado) return toast.error("Reasigna las partidas del grupo antes de quitarlo.");
+                    setGrupos(grupos.filter((g) => g.codigo !== grupo.codigo));
+                  }}><Trash2 aria-hidden="true" /></Button>
+              </div>;
+            })}
+          </Tarjeta>
+          <Tarjeta className="space-y-4">
+            <h2 className="font-semibold">Partidas y presupuesto</h2>
+            {partidas.map((p, i) => {
+              const editar = (datos: Partial<PlanPartida>) => setPartidas(partidas.map((x) => x.id === p.id ? { ...x, ...datos } : x));
+              return <fieldset key={p.id} className={styles.partida}>
+                <legend className="text-sm font-semibold text-primary">Partida {i + 1}</legend>
+                <div className={styles.ancho}>
+                  <Label htmlFor={`gp-${p.id}`}>Grupo</Label>
+                  <Select value={p.grupoId} onValueChange={(grupoId) => editar({ grupoId })}>
+                    <SelectTrigger id={`gp-${p.id}`}><SelectValue /></SelectTrigger>
+                    <SelectContent>{grupos.map((g) => <SelectItem key={g.codigo} value={g.codigo}>{g.codigo} · {g.nombre}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor={`cod-${p.id}`}>Código</Label>
+                  <Input id={`cod-${p.id}`} value={p.codigo} onChange={(e) => editar({ codigo: e.target.value })} placeholder="1.1" />
+                </div>
+                <div>
+                  <Label htmlFor={`un-${p.id}`}>Unidad</Label>
+                  <Input id={`un-${p.id}`} value={p.unidad} onChange={(e) => editar({ unidad: e.target.value })} placeholder="m²" />
+                </div>
+                <div className={styles.ancho}>
+                  <Label htmlFor={`de-${p.id}`}>Descripción</Label>
+                  <Input id={`de-${p.id}`} value={p.descripcion} placeholder="Trabajo previsto" onChange={(e) => editar({ descripcion: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor={`mt-${p.id}`}>Metrado</Label>
+                  <Cantidad id={`mt-${p.id}`} valor={p.metrado} cambiar={(metrado) => editar({ metrado })} />
+                </div>
+                <div>
+                  <Label htmlFor={`pu-${p.id}`}>Precio unit. (USD)</Label>
+                  <Cantidad id={`pu-${p.id}`} valor={p.precioUnit} cambiar={(precioUnit) => editar({ precioUnit })} />
+                </div>
+                <div className={styles.acciones}>
+                  <span className="text-sm">Parcial <strong className="tnum">{fmtUSD(p.metrado * p.precioUnit)}</strong></span>
+                  <Button variant="ghost" size="sm" className="text-destructive" onClick={async () => {
+                    if (p.descripcion && !await confirmar({ titulo: "Quitar partida", mensaje: p.descripcion, accion: "Quitar", destructiva: true })) return;
+                    setPartidas(partidas.filter((x) => x.id !== p.id));
+                  }} aria-label={`Quitar partida ${i + 1}`}><Trash2 aria-hidden="true" />Quitar</Button>
+                </div>
+              </fieldset>;
+            })}
+            <Button variant="outline" onClick={() => setPartidas([...partidas, {
+              id: uuid(), grupoId: grupos[0].codigo, codigo: "", descripcion: "", unidad: "glb", metrado: 1, precioUnit: 0,
+            }])}><Plus aria-hidden="true" />Agregar partida</Button>
+          </Tarjeta>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Tarjeta>
+              <details>
+                <summary className="text-sm font-semibold">Importar partidas</summary>
+                <div className="mt-4">
+                  <Label htmlFor="partidas-json">Lista de partidas en formato JSON</Label>
+                  <Textarea id="partidas-json" className="min-h-28" placeholder='[{"grupo":"1","codigo":"1.1","descripcion":"Excavación","unidad":"m3","metrado":10,"precioUnit":48.5}]' value={importar} onChange={(e) => setImportar(e.target.value)} />
+                  <Button size="sm" disabled={!importar.trim()} className="mt-2" onClick={importarJSON}><FileUp aria-hidden="true" />Importar partidas</Button>
+                </div>
+              </details>
+            </Tarjeta>
+            <Tarjeta>
               <FilaDato etiqueta="Costo directo">{fmtUSD(cd)}</FilaDato>
               <FilaDato etiqueta="Gastos generales (15 %)">{fmtUSD(gg)}</FilaDato>
               <FilaDato etiqueta="Utilidad (10 %)">{fmtUSD(ut)}</FilaDato>
@@ -390,27 +522,26 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
       {paso === 2 && (
         <Tarjeta className="space-y-3">
           <div className="flex flex-wrap gap-2 items-center">
-            <Button size="sm" className="tap" onClick={generarProgramado} disabled={!adjudicacion.plazoDias}>Distribuir uniformemente ({adjudicacion.plazoDias} días)</Button>
+            <Button size="sm" className="tap" onClick={generarProgramado} disabled={!adjudicacion.plazoDias}><CalendarDays aria-hidden="true" />Distribuir en {adjudicacion.plazoDias} días</Button>
             <span className="text-sm tnum">
-              Σ = {fmtPct(programado.reduce((s, p) => s + p.programadoDia, 0))}
+              Avance total {fmtPct(programado.reduce((s, p) => s + p.programadoDia, 0), 2)}
             </span>
           </div>
           {programado.length === 0 ? (
-            <Vacio>Genera la programación con «Distribuir uniformemente» o ajusta los porcentajes por día.</Vacio>
+            <Vacio>Distribuye el avance entre los días previstos. Después podrás ajustar cada valor.</Vacio>
           ) : (
-            <div className="grid grid-cols-5 sm:grid-cols-8 gap-2 max-h-72 overflow-y-auto">
+            <div className={styles.dias}>
               {programado.map((p, i) => (
                 <div key={p.dia}>
-                  <Label className="text-[10px]" htmlFor={`pd-${i}`}>Día {p.dia}</Label>
-                  <Input id={`pd-${i}`} className="h-9 tnum text-right" inputMode="decimal" value={String(r4(p.programadoDia * 100))} onChange={(e) => {
-                    const v = (parseFloat(e.target.value) || 0) / 100;
-                    setProgramado(programado.map((x, j) => (j === i ? { ...x, programadoDia: v } : x)));
+                  <Label htmlFor={`pd-${i}`}>Día {p.dia} (%)</Label>
+                  <Cantidad id={`pd-${i}`} valor={r4(p.programadoDia * 100)} cambiar={(v) => {
+                    setProgramado(programado.map((x, j) => j === i ? { ...x, programadoDia: v / 100 } : x));
                   }} />
                 </div>
               ))}
             </div>
           )}
-          <p className="text-xs text-muted-foreground">Los valores se ingresan en porcentaje diario; el acumulado final debe sumar 100 %.</p>
+          <p className="text-xs text-muted-foreground">La suma de los porcentajes diarios debe alcanzar el 100 %.</p>
         </Tarjeta>
       )}
 
@@ -438,7 +569,7 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
             </tbody>
           </table>
           <p className="text-xs text-muted-foreground mt-2">
-            Regla: pesoPartida = costoPartida / costoGrupo; pesoGrupo = costoGrupo / costoDirecto. Σ debe ser 100 %.
+            Cada partida se pondera según su costo dentro del grupo. El peso de cada grupo corresponde a su participación en el costo directo.
           </p>
         </Tarjeta>
       )}
@@ -454,13 +585,13 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
             <FilaDato etiqueta="Programación">{programado.length} días · Σ {fmtPct(programado.reduce((s, p) => s + p.programadoDia, 0))}</FilaDato>
           </Tarjeta>
           <AlertaTexto>Al asignar el Jefe de Obra, el plan económico y la programación se congelan como Línea Base v1.</AlertaTexto>
-          <Button size="lg" className="tap w-full text-base" onClick={crear}>Crear expediente</Button>
+          <Button size="lg" className="tap w-full text-base" disabled={guardando} onClick={crear}><Save aria-hidden="true" />{guardando ? "Creando…" : "Crear expediente"}</Button>
         </div>
       )}
 
       <div className="flex items-center justify-between">
-        <Button variant="outline" className="tap" disabled={paso === 0} onClick={() => setPaso((x) => Math.max(0, x - 1))}>← Anterior</Button>
-        <Button className="tap" disabled={paso === 4} onClick={() => setPaso((x) => Math.min(4, x + 1))}>Siguiente →</Button>
+        <Button variant="outline" disabled={paso === 0 || guardando} onClick={() => cambiarPaso(paso - 1)}><ChevronLeft aria-hidden="true" />Anterior</Button>
+        {paso < 4 && <Button onClick={() => cambiarPaso(paso + 1)}>Siguiente<ChevronRight aria-hidden="true" /></Button>}
       </div>
     </div>
   );
@@ -476,182 +607,162 @@ const TABS = [
   ["detalle", "Detalle de la obra"], ["solicitudes", "Solicitudes de cambio"],
 ] as const;
 
+type Preparacion = ReturnType<typeof estadoCuadrillas>;
+
 function ExpedienteDetalle({ expedienteId, pestaña }: { expedienteId: string; pestaña?: string }) {
-  const { sesion, bump, version } = useApp();
-  const [exp, setExp] = useState<Expediente | null>(null);
-  const [lb, setLb] = useState<LineaBase | null>(null);
-  const [partidas, setPartidas] = useState<Partida[]>([]);
-  const [grupos, setGrupos] = useState<GrupoPartida[]>([]);
-  const [componentes, setComponentes] = useState<Componente[]>([]);
-  const [solicitudes, setSolicitudes] = useState<SolicitudCambio[]>([]);
-  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>((pestaña as typeof TABS[number][0]) ?? "resumen");
-  const [denegado, setDenegado] = useState(false);
+  const { sesion, version } = useApp();
+  const [datos, setDatos] = useState<{
+    exp: Expediente; versiones: LineaBase[]; partidas: Partida[]; grupos: GrupoPartida[];
+    componentes: Componente[]; solicitudes: SolicitudCambio[]; usuarios: Usuario[]; reportes: ReporteDiario[];
+    preparacion: Preparacion;
+  }>();
+  const [error, setError] = useState("");
+  const [reintento, setReintento] = useState(0);
+  const verMontos = rutaPermitida(sesion.rol, "costos");
+  const tabs = TABS.filter(([clave]) => clave !== "asignacion" || sesion.rol === "lider_proyecto" || sesion.rol === "gerencia");
+  const tab = tabs.find(([clave]) => clave === (pestaña || "resumen"))?.[0];
+  const ruta = `#/expediente/${expedienteId}`;
 
   useEffect(() => {
+    let vigente = true;
     (async () => {
-      const e = await repo.getExpediente(expedienteId);
-      if (!e) { setDenegado(true); return; }
-      if (!puedeVerExpediente(sesion, e)) {
-        setDenegado(true);
-        await repo.registrarBitacora(sesion, "expedientes", expedienteId, "permiso", `Intento de acceso directo denegado a ${e.codigo}`);
+      const exp = await repo.getExpediente(expedienteId);
+      if (!vigente) return;
+      if (!exp || !puedeVerExpediente(sesion, exp)) {
+        setError("permiso");
+        if (exp) await repo.registrarBitacora(sesion, "expedientes", expedienteId, "permiso", `Acceso denegado a ${exp.codigo}`);
         return;
       }
-      setExp(e);
-      setLb((await repo.getLineaBaseVigente(expedienteId)) ?? null);
-      setPartidas(await repo.getPartidas(expedienteId));
-      setGrupos(await repo.getGrupos(expedienteId));
-      setComponentes((await repo.getComponentes()).filter((c) => c.expedienteId === expedienteId));
-      setSolicitudes((await repo.getSolicitudesCambio()).filter((s) => s.expedienteId === expedienteId));
-      setUsuarios(await repo.getUsuarios());
-    })();
-    /* `version` cambia con cada escritura: sin releer aquí, el siguiente
-       guardado parte de un expediente antiguo y pisa el anterior. */
-  }, [expedienteId, version]);
+      const [lineas, partidas, grupos, componentes, solicitudes, usuarios, reportes, cuadrillas, personal] = await Promise.all([
+        repo.getLineasBase(), repo.getPartidas(expedienteId), repo.getGrupos(expedienteId), repo.getComponentes(),
+        repo.getSolicitudesCambio(), sesion.rol === "jefe_obra" ? [] : repo.getUsuarios(), repo.getReportes(),
+        repo.getCuadrillas(), repo.getPersonal(),
+      ]);
+      if (!vigente) return;
+      setDatos({
+        exp, partidas, grupos, usuarios,
+        preparacion: estadoCuadrillas(expedienteId, partidas, cuadrillas, personal),
+        versiones: lineas.filter((lb) => lb.expedienteId === expedienteId).sort((a, b) => b.version - a.version),
+        componentes: componentes.filter((c) => c.expedienteId === expedienteId),
+        solicitudes: solicitudes.filter((s) => s.expedienteId === expedienteId),
+        reportes: reportes.filter((r) => r.expedienteId === expedienteId && puedeVerReporte(sesion, r)),
+      });
+      setError("");
+    })().catch(() => { if (vigente) setError("carga"); });
+    return () => { vigente = false; };
+  }, [expedienteId, sesion, version, reintento]);
 
-  if (denegado) {
-    return (
-      <div className="rounded-xl border border-border/80 bg-card shadow-relate-sm p-8 max-w-md mx-auto text-center space-y-3 mt-10">
-        <div className="text-3xl text-coral-lost" aria-hidden="true">!</div>
-        <h1 className="text-lg font-semibold">Sin permiso</h1>
-        <p className="text-sm text-muted-foreground">
-          Este expediente no está asignado a tu usuario o tu rol no puede verlo. El intento quedó registrado en la bitácora.
-        </p>
-        <Button className="tap" onClick={() => (window.location.hash = "#/panel")}>Ir al panel</Button>
-      </div>
-    );
+  if (!tab || error === "permiso") {
+    return <Vacio>
+      <h1 className="mb-1 text-lg font-semibold">Acceso restringido</h1>
+      <p className="mb-4">La sección solicitada no está disponible para tu perfil.</p>
+      <Button asChild><a href={error === "permiso" ? "#/expedientes" : ruta}>{error === "permiso" ? "Ver mis expedientes" : "Volver al resumen"}</a></Button>
+    </Vacio>;
   }
-  if (!exp || !lb) return <div className="py-16 text-center text-sm text-muted-foreground animate-pulse">Cargando expediente…</div>;
-
+  if (error) return <Vacio>No se pudo cargar el expediente. <Button variant="outline" onClick={() => setReintento((n) => n + 1)}>Reintentar</Button></Vacio>;
+  if (!datos || datos.exp.id !== expedienteId) return <p role="status" className="py-16 text-center text-sm text-muted-foreground">Cargando expediente…</p>;
+  const { exp, versiones, grupos, partidas, componentes, solicitudes, usuarios, reportes } = datos;
+  const lb = versiones.find((l) => l.vigente);
+  if (!lb) return <Vacio>El expediente {exp.codigo} aún no tiene línea base vigente.</Vacio>;
   const esJefeAsignado = puedeEscribir(sesion, exp);
   const editaPlan = puedeEditarPlan(sesion, exp) && ["BORRADOR", "LISTO_PARA_ASIGNAR"].includes(exp.estado);
-  const tabs = (sesion.rol === "jefe_obra" || sesion.rol === "supervisor_frente" ? TABS.filter(([k]) => k !== "asignacion") : TABS) as readonly (readonly [string, string])[];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">{exp.codigo} · {exp.adjudicacion.oc} · {exp.adjudicacion.cliente}</div>
-          <h1 className="text-xl font-semibold leading-tight">{exp.nombre}</h1>
-          <div className="text-xs text-muted-foreground">{exp.adjudicacion.ubicacion} · Inicio {fmtFecha(exp.adjudicacion.fechaInicioPrevista)} · {exp.adjudicacion.plazoDias} días</div>
-        </div>
-        <div className="flex flex-col items-end gap-1">
-          <EstadoExpedienteChip estado={exp.estado} />
-          <span className="text-[11px] text-muted-foreground">Línea base v{lb.version} · Total {fmtUSD(totalSinIGV(lb))} (sin IGV)</span>
-        </div>
+    <div className={`${styles.formulario} min-w-0 space-y-4`}>
+      <CabeceraPantalla titulo={exp.nombre} detalle={`${exp.codigo} · ${exp.adjudicacion.oc} · ${exp.adjudicacion.cliente}`}
+        accion={<EstadoExpedienteChip estado={exp.estado} />} />
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+        {exp.adjudicacion.ubicacion && <span className="inline-flex items-center gap-1"><MapPin size={15} aria-hidden="true" />{exp.adjudicacion.ubicacion}</span>}
+        <span>Inicio {fmtFecha(exp.adjudicacion.fechaInicioPrevista)}</span>
+        <span>Línea base v{lb.version}</span>
+        {verMontos && <span className="font-medium tnum">{fmtUSD(totalSinIGV(lb))} sin IGV</span>}
       </div>
-
-      <div className="flex flex-wrap gap-1 rounded-full border border-border/80 bg-card shadow-relate-sm p-1" role="tablist" aria-label="Secciones del expediente">
-        {tabs.map(([k, t]) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k as typeof TABS[number][0])}
-            className={`px-3 py-2 text-sm tap rounded-full ${tab === k ? "bg-royal-signal text-white font-semibold" : "hover:bg-secondary"}`}>
-            {t}
-          </button>
+      <nav className={styles.pestanas} aria-label="Secciones del expediente">
+        {tabs.map(([clave, titulo]) => (
+          <a key={clave} href={ruta + "/" + clave} aria-current={tab === clave ? "page" : undefined}>{titulo}</a>
         ))}
-      </div>
-
-      {tab === "resumen" && <Resumen exp={exp} lb={lb} partidas={partidas} grupos={grupos} esJefeAsignado={esJefeAsignado} editaPlan={editaPlan} />}
+      </nav>
+      {tab === "resumen" && <Resumen exp={exp} lb={lb} versiones={versiones} reportes={reportes} esJefeAsignado={esJefeAsignado} editaPlan={editaPlan} />}
       {tab === "plan" && <PlanTab exp={exp} lb={lb} partidas={partidas} grupos={grupos} editaPlan={editaPlan} />}
-      {tab === "asignacion" && <AsignacionTab exp={exp} usuarios={usuarios} />}
-      {tab === "detalle" && <DetalleObraTab exp={exp} partidas={partidas} componentes={componentes} esJefeAsignado={esJefeAsignado} />}
+      {tab === "asignacion" && <AsignacionTab exp={exp} usuarios={usuarios} preparacion={datos.preparacion} />}
+      {tab === "detalle" && <DetalleObraTab exp={exp} partidas={partidas} componentes={componentes} esJefeAsignado={esJefeAsignado} preparacion={datos.preparacion} />}
       {tab === "solicitudes" && <SolicitudesTab exp={exp} partidas={partidas} solicitudes={solicitudes} esJefeAsignado={esJefeAsignado} editaPlan={puedeEditarPlan(sesion, exp)} />}
-
-      <div className="flex justify-end">
-        {/* El botón «Volver» y las migas de pan son globales (BarraRetroceso en AppRoot). */}
-      </div>
     </div>
   );
 }
 
-/* ---------- resumen ---------- */
-
-function Resumen({ exp, lb, partidas, grupos, esJefeAsignado, editaPlan }: { exp: Expediente; lb: LineaBase; partidas: Partida[]; grupos: GrupoPartida[]; esJefeAsignado: boolean; editaPlan: boolean }) {
-  const { hoy } = useApp();
-  const [curva, setCurva] = useState<ReturnType<typeof construirCurvaS> | null>(null);
-  const [pendientesValidar, setPendientesValidar] = useState(0);
+function Resumen({ exp, lb, versiones, reportes, esJefeAsignado, editaPlan }: {
+  exp: Expediente; lb: LineaBase; versiones: LineaBase[]; reportes: ReporteDiario[]; esJefeAsignado: boolean; editaPlan: boolean;
+}) {
+  const { hoy, config, sesion } = useApp();
   const [chatAbierto, setChatAbierto] = useState(false);
-
-  useEffect(() => {
-    (async () => {
-      const rs = (await repo.getReportes()).filter((r) => r.expedienteId === exp.id);
-      setCurva(construirCurvaS(lb, rs));
-      setPendientesValidar(rs.filter((r) => r.estado === "enviado").length);
-    })();
-  }, [exp.id, lb]);
-
+  const verMontos = rutaPermitida(sesion.rol, "costos");
+  const curva = construirCurvaS(lb, reportes, { fechaCorte: hoy, versiones, diasProyeccion: config.diasProyeccion });
+  const lectura = lecturaCurvaAlCorte(curva, hoy, verMontos ? lb.costoDirecto : undefined);
+  const pendientes = reportes.filter((r) => r.fecha <= hoy && r.estado === "enviado").length;
+  const estado = estadoDelCronograma(lectura.idc);
+  const ruta = `#/expediente/${exp.id}`;
   return (
     <div className="space-y-4">
-      {curva && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <Tarjeta><FilaDato etiqueta="Estado"><span className="inline-flex items-center gap-1.5 font-semibold"><span className="punto" aria-hidden="true" style={{ background: curva.etiqueta === "Atrasado" ? "#f26052" : curva.etiqueta === "Adelantado" ? "#16ca2e" : curva.etiqueta === "En plazo" ? "#145aff" : "#6b7280" }} />{curva.etiqueta}</span></FilaDato></Tarjeta>
-          <Tarjeta><FilaDato etiqueta="Avance validado">{fmtPct(curva.realAcumUltimoValidado ?? 0)}</FilaDato><FilaDato etiqueta="Programado hoy">{fmtPct(resumenCurva(curva, hoy).programadoHoy)}</FilaDato></Tarjeta>
-          <Tarjeta><FilaDato etiqueta="IDC">{curva.idcActual?.toFixed(2) ?? "—"}</FilaDato><FilaDato etiqueta="Desvío">{curva.desvioPpActual !== null ? `${curva.desvioPpActual > 0 ? "+" : ""}${(curva.desvioPpActual * 100).toFixed(2)} pp` : "—"}</FilaDato></Tarjeta>
-          <Tarjeta><FilaDato etiqueta="Valor ganado">{fmtUSD(curva.valorGanado)}</FilaDato><FilaDato etiqueta="Valor planificado">{fmtUSD(curva.valorPlanificado)}</FilaDato></Tarjeta>
-        </div>
-      )}
-      <Tarjeta>
-        <FilaDato etiqueta="Licitación / OC">{exp.adjudicacion.proceso} · {exp.adjudicacion.oc}</FilaDato>
-        <FilaDato etiqueta="Adjudicación">{fmtFecha(exp.adjudicacion.fechaAdjudicacion)}</FilaDato>
-        <FilaDato etiqueta="Plazo / garantía">{exp.adjudicacion.plazoDias} días · {exp.adjudicacion.garantiaMeses} meses</FilaDato>
-        <FilaDato etiqueta="Costo directo">{fmtUSD(lb.costoDirecto)}</FilaDato>
-        <FilaDato etiqueta="Total (sin IGV)">{fmtUSD(totalSinIGV(lb))}</FilaDato>
-        <FilaDato etiqueta="Partidas / grupos">{partidas.length} / {grupos.length}</FilaDato>
-        <FilaDato etiqueta="Reportes por validar">{pendientesValidar}</FilaDato>
-      </Tarjeta>
-      {curva && <Tarjeta><GraficoMini puntos={curva.puntos} /></Tarjeta>}
-      <div className="flex flex-wrap gap-2">
-        <Button asChild size="sm" className="tap"><a href="#/curva-s">Ver Curva S completa</a></Button>
-        <Button size="sm" variant="outline" className="tap gap-1.5 border-royal-signal/40 text-royal-signal hover:bg-lavender-wash hover:text-royal-signal" onClick={() => setChatAbierto(true)}>
-          <span aria-hidden="true">✦</span> Consultar con IA
-        </Button>
-        {esJefeAsignado && <Button asChild size="sm" variant="outline" className="tap"><a href="#/reportes">Ir a reportes diarios</a></Button>}
-        {editaPlan && exp.estado === "LISTO_PARA_ASIGNAR" && <Button asChild size="sm" variant="outline" className="tap"><a href="#/expediente">Asignar Jefe de Obra</a></Button>}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Cifra etiqueta="Avance validado" valor={fmtPct(lectura.real, 2)} tono="teal" icono={ChartNoAxesCombined}
+          sub={lectura.fechaUltimoReal ? `Último reporte · ${fmtFecha(lectura.fechaUltimoReal)}` : "Sin reportes validados"} />
+        <Cifra etiqueta="Programado" icono={CalendarDays} valor={fmtPct(lectura.plan, 2)} sub={`Corte ${fmtFecha(hoy)}`} />
+        <Cifra etiqueta="IDC al corte" icono={Target} valor={fmtNum(lectura.idc)} tono={estado === "Atrasado" ? "coral" : undefined} sub={estado} />
+        <Cifra etiqueta="Por validar" icono={ClipboardCheck} valor={pendientes} tono={pendientes ? "ámbar" : undefined} sub="Reportes enviados" />
       </div>
-      <ChatExpediente abierto={chatAbierto} onCerrar={() => setChatAbierto(false)} expediente={exp} />
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <Tarjeta className="min-w-0 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold">Avance acumulado</h2>
+            {lectura.desvioPp !== null && <span className={`text-sm font-semibold tnum ${lectura.desvioPp < 0 ? "text-destructive" : "text-success"}`}>
+              {lectura.desvioPp > 0 ? "+" : ""}{fmtNum(lectura.desvioPp)} pp
+            </span>}
+          </div>
+          <CurvaSGrafico puntos={curva.puntos} alto={220} compacto mostrarProgramado={curva.programaComparable} />
+          {exp.estado !== "BORRADOR" && <Button asChild variant="outline" size="sm"><a href={`#/curva-s/${exp.id}`}>Ver Curva S completa <ArrowUpRight aria-hidden="true" /></a></Button>}
+        </Tarjeta>
+        <Tarjeta className="min-w-0">
+          <h2 className="mb-2 text-base font-semibold">Datos de adjudicación</h2>
+          <FilaDato etiqueta="Licitación">{exp.adjudicacion.proceso}</FilaDato>
+          <FilaDato etiqueta="Adjudicación">{fmtFecha(exp.adjudicacion.fechaAdjudicacion)}</FilaDato>
+          <FilaDato etiqueta="Plazo y garantía">{exp.adjudicacion.plazoDias} días · {exp.adjudicacion.garantiaMeses} meses</FilaDato>
+          <FilaDato etiqueta="Alcance">{lb.partidas.length} partidas · {lb.grupos.length} grupos</FilaDato>
+          {verMontos && <>
+            <FilaDato etiqueta="Costo directo">{fmtUSD(lb.costoDirecto)}</FilaDato>
+            <FilaDato etiqueta="Valor ganado">{fmtUSD(lectura.valorGanado)}</FilaDato>
+            <FilaDato etiqueta="Valor planificado">{fmtUSD(lectura.valorPlanificado)}</FilaDato>
+          </>}
+        </Tarjeta>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {editaPlan && exp.estado === "LISTO_PARA_ASIGNAR" && <Button asChild><a href={ruta + "/asignacion"}><Users aria-hidden="true" />Asignar Jefe de Obra</a></Button>}
+        {esJefeAsignado && exp.estado === "ASIGNADO" && <Button asChild><a href={ruta + "/detalle"}>Completar preparación</a></Button>}
+        {rutaPermitida(sesion.rol, "reportes") && <Button asChild variant="outline"><a href={`#/reportes/${exp.id}`}>Reportes diarios</a></Button>}
+        <Button variant="outline" onClick={() => setChatAbierto(true)}><Sparkles aria-hidden="true" /> Consultar con IA</Button>
+      </div>
+      {chatAbierto && <ChatExpediente onCerrar={() => setChatAbierto(false)} expediente={exp} lb={lb} reportes={reportes} lectura={lectura} />}
     </div>
-  );
-}
-
-function GraficoMini({ puntos }: { puntos: { dia: number; programadoAcum: number; realAcum: number | null }[] }) {
-  const W = 640, H = 160, M = { sup: 10, der: 10, inf: 16, izq: 34 };
-  const yMax = 1;
-  const x = (d: number) => M.izq + ((d - 1) / Math.max(1, puntos.length - 1)) * (W - M.izq - M.der);
-  const y = (v: number) => H - M.inf - (v / yMax) * (H - M.sup - M.inf);
-  const prog = puntos.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.dia).toFixed(1)},${y(p.programadoAcum).toFixed(1)}`).join(" ");
-  const reales = puntos.filter((p) => p.realAcum !== null);
-  const real = reales.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.dia).toFixed(1)},${y(p.realAcum!).toFixed(1)}`).join(" ");
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Mini Curva S del expediente">
-      {[0.25, 0.5, 0.75, 1].map((v) => (
-        <g key={v}>
-          <line x1={M.izq} x2={W - M.der} y1={y(v)} y2={y(v)} stroke="currentColor" strokeOpacity={0.12} />
-          <text x={M.izq - 4} y={y(v) + 3} textAnchor="end" fontSize={8} fillOpacity={0.5}>{(v * 100).toFixed(0)}%</text>
-        </g>
-      ))}
-      <path d={prog} fill="none" stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="5 4" />
-      {reales.length > 1 && <path d={real} fill="none" stroke="#145aff" strokeWidth={2.2} />}
-      {reales.map((p) => <circle key={p.dia} cx={x(p.dia)} cy={y(p.realAcum!)} r={2.5} fill="#145aff" />)}
-    </svg>
   );
 }
 
 /* ---------- plan y programación ---------- */
 
 function PlanTab({ exp, lb, partidas, grupos, editaPlan }: { exp: Expediente; lb: LineaBase; partidas: Partida[]; grupos: GrupoPartida[]; editaPlan: boolean }) {
-  const { sesion, bump } = useApp();
-  const ejecutado = new Map<string, number>();
-  void ejecutado;
+  const { sesion } = useApp();
+  const verMontos = rutaPermitida(sesion.rol, "costos");
   return (
     <div className="space-y-4">
       {!editaPlan && (
         <AlertaTexto>
-          Línea base v{lb.version} congelada {lb.congeladaEn ? fmtFecha(lb.congeladaEn.slice(0, 10)) : ""}. El plan no es editable en ejecución: usa «Solicitudes de cambio» (Jefe de Obra) o «Emitir revisión» (Líder).
+          Línea base v{lb.version}{lb.congeladaEn ? ` congelada el ${fmtFecha(lb.congeladaEn.slice(0, 10))}` : ""}.
+          {puedeEscribir(sesion, exp) && <> Para modificar un metrado, <a className="font-semibold underline" href={`#/expediente/${exp.id}/solicitudes`}>envía una solicitud de cambio</a>.</>}
         </AlertaTexto>
       )}
       <Tarjeta className="overflow-x-auto max-h-96 overflow-y-auto">
-        <table className="tabla-monocroma min-w-[760px]" aria-label="Plan económico de la línea base">
+        <table className={`tabla-monocroma ${verMontos ? "min-w-[760px]" : "min-w-[580px]"}`} aria-label="Partidas de la línea base">
           <thead className="sticky top-0 bg-card">
-            <tr><th>Código</th><th className="text-left">Partida</th><th>Frente</th><th>Und.</th><th>Metrado</th><th>Precio unit.</th><th>Parcial</th><th>Peso en grupo</th><th>Peso en obra</th></tr>
+            <tr><th>Código</th><th className="text-left">Partida</th><th>Frente</th><th>Und.</th><th>Metrado</th>{verMontos && <><th>Precio unit.</th><th>Parcial</th></>}<th>Peso en grupo</th><th>Peso en obra</th></tr>
           </thead>
           <tbody>
             {grupos.map((g) => (
@@ -660,8 +771,11 @@ function PlanTab({ exp, lb, partidas, grupos, editaPlan }: { exp: Expediente; lb
                   <td className="tnum font-semibold">{g.codigo}</td>
                   <td className="font-semibold">{g.nombre}</td>
                   <td className="text-xs">{g.frente === "civil" ? "Civil/montaje" : "Electromec."}</td>
-                  <td>—</td><td>—</td><td>—</td>
-                  <td className="tnum">{fmtUSD(r2(partidas.filter((p) => p.grupoId === g.id).reduce((s, p) => s + p.precioRef, 0)))}</td>
+                  <td>—</td><td>—</td>
+                  {verMontos && <>
+                    <td>—</td>
+                    <td className="tnum">{fmtUSD(r2(partidas.filter((p) => p.grupoId === g.id).reduce((s, p) => s + p.precioRef, 0)))}</td>
+                  </>}
                   <td className="tnum">Σ {fmtPct(partidas.filter((p) => p.grupoId === g.id).reduce((s, p) => s + p.pesoEnGrupo, 0), 2)}</td>
                   <td className="tnum font-semibold">{fmtPct(g.peso, 2)}</td>
                 </tr>
@@ -670,8 +784,10 @@ function PlanTab({ exp, lb, partidas, grupos, editaPlan }: { exp: Expediente; lb
                     <td className="tnum pl-6">{p.codigo}</td>
                     <td>{p.nombre}</td><td /><td className="tnum">{p.unidad}</td>
                     <td className="tnum">{fmtNum(p.metradoTotal)}</td>
-                    <td className="tnum">{fmtUSD(r2(p.precioRef / (p.metradoTotal || 1)))}</td>
-                    <td className="tnum">{fmtUSD(p.precioRef)}</td>
+                    {verMontos && <>
+                      <td className="tnum">{fmtUSD(r2(p.precioRef / (p.metradoTotal || 1)))}</td>
+                      <td className="tnum">{fmtUSD(p.precioRef)}</td>
+                    </>}
                     <td className="tnum">{fmtPct(p.pesoEnGrupo, 2)}</td>
                     <td className="tnum text-muted-foreground">{fmtPct(g.peso * p.pesoEnGrupo, 2)}</td>
                   </tr>
@@ -681,25 +797,11 @@ function PlanTab({ exp, lb, partidas, grupos, editaPlan }: { exp: Expediente; lb
           </tbody>
         </table>
       </Tarjeta>
-      {editaPlan && exp.estado !== "CERRADO" && (
-        <AlertaTexto>
-          Modo edición de plan (solo antes de asignar). Al guardar se recalculan los pesos automáticos y se valida que Σ = 100 %.
-        </AlertaTexto>
-      )}
-      <div className="text-xs text-muted-foreground">
+      {verMontos && <div className="text-xs text-muted-foreground">
         Gastos generales {lb.gastosGeneralesPct} % · Utilidad {lb.utilidadPct} % · Total sin IGV {fmtUSD(totalSinIGV(lb))}
-      </div>
-      {editaPlan && (
-        <Button size="sm" className="tap" onClick={async () => {
-          const totalPesos = grupos.reduce((s, g) => s + g.peso, 0);
-          if (!pesosValidos([totalPesos])) {
-            toast.error("Los pesos de grupos no suman 100 %");
-            return;
-          }
-          await repo.guardarExpediente(exp, sesion, "Plan del expediente guardado (pre-asignación)");
-          bump();
-          toast.success("Plan guardado");
-        }}>Guardar plan (pre-asignación)</Button>
+      </div>}
+      {editaPlan && exp.estado === "LISTO_PARA_ASIGNAR" && (
+        <Button asChild><a href={`#/expediente/${exp.id}/asignacion`}><Users aria-hidden="true" />Asignar equipo</a></Button>
       )}
     </div>
   );
@@ -709,26 +811,62 @@ function Tareas({ children }: { children: React.ReactNode }) { return <>{childre
 
 /* ---------- asignación ---------- */
 
-function AsignacionTab({ exp, usuarios }: { exp: Expediente; usuarios: Usuario[] }) {
+function AsignacionTab({ exp, usuarios, preparacion }: { exp: Expediente; usuarios: Usuario[]; preparacion: Preparacion }) {
   const { sesion, bump } = useApp();
+  const confirmar = useConfirmar();
   const jefes = usuarios.filter((u) => u.rol === "jefe_obra" && u.activo);
   const supervisores = usuarios.filter((u) => u.rol === "supervisor_frente" && u.activo);
   const [jefesSel, setJefesSel] = useState<string[]>(exp.jefesObraIds ?? (exp.jefeObraId ? [exp.jefeObraId] : []));
-  const [supsSel, setSupsSel] = useState<string[]>(exp.supervisoresIds ?? []);
+  const [supsSel, setSupsSel] = useState<string[]>(() => supervisores.filter((s) => s.expedienteId === exp.id).map((s) => s.id));
   const [motivo, setMotivo] = useState("");
-  const puede = sesion.rol === "lider_proyecto" && exp.liderId === sesion.id || sesion.rol === "administrador";
+  const [guardando, setGuardando] = useState(false);
+  const puede = sesion.rol === "lider_proyecto" && exp.liderId === sesion.id;
+  const inicial = exp.estado === "LISTO_PARA_ASIGNAR";
+  const faltantes = preparacion.filter((f) => f.pendiente);
+  const preparar = async () => {
+    if (!puede || guardando || !faltantes.length) return;
+    if (!await confirmar({
+      titulo: "Preparar cuadrillas de prueba",
+      mensaje: `Se agregará personal ficticio en ${exp.codigo} para ${faltantes.map((f) => nombreFrente[f.frente]).join(" y ")}. Se conservarán las cuadrillas existentes.`,
+      accion: "Preparar cuadrillas",
+    })) return;
+    setGuardando(true);
+    try {
+      const n = await prepararCuadrillasDemo(exp.id, sesion);
+      toast.success(n ? "Cuadrillas de prueba preparadas" : "Las cuadrillas ya están completas");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudieron preparar las cuadrillas.");
+    } finally {
+      setGuardando(false);
+      bump();
+    }
+  };
 
   const alternar = (lista: string[], id: string, set: (v: string[]) => void) =>
     set(lista.includes(id) ? lista.filter((x) => x !== id) : [...lista, id]);
 
   const asignar = async () => {
+    if (!puede || guardando) return;
     if (!jefesSel.length && !supsSel.length) { toast.error("Selecciona al menos un Jefe de Obra o Supervisor"); return; }
     if (!motivo.trim()) { toast.error("Escribe el motivo de la asignación/reasignación"); return; }
-    await repo.asignarEquipo(exp, jefesSel, supsSel, motivo.trim(), sesion);
-    setMotivo("");
-    bump();
-    toast.success(`Equipo asignado: ${jefesSel.length} jefe(s) y ${supsSel.length} supervisor(es) — línea base congelada`);
-    window.location.reload();
+    const traslados = supervisores.filter((s) => supsSel.includes(s.id) && s.expedienteId && s.expedienteId !== exp.id);
+    const traslado = traslados.length ? ` Dejarán su obra anterior ${traslados.map((s) => s.nombre).join(", ")}.` : "";
+    if (!await confirmar({
+      titulo: `${inicial ? "Asignar" : "Actualizar"} equipo de ${exp.codigo}`,
+      mensaje: `El equipo quedará integrado por ${[...jefesSel, ...supsSel].map(nombre).join(", ")}. Quienes salgan perderán acceso a esta obra.${traslado}`,
+      accion: inicial ? "Confirmar asignación" : "Actualizar equipo",
+    })) return;
+    setGuardando(true);
+    try {
+      await repo.asignarEquipo(exp, jefesSel, supsSel, motivo.trim(), sesion);
+      setMotivo("");
+      bump();
+      toast.success(inicial ? "Equipo asignado y línea base congelada" : "Equipo actualizado");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo guardar el equipo.");
+    } finally {
+      setGuardando(false);
+    }
   };
 
   const nombre = (id: string | null | undefined) => usuarios.find((u) => u.id === id)?.nombre ?? "—";
@@ -738,22 +876,22 @@ function AsignacionTab({ exp, usuarios }: { exp: Expediente; usuarios: Usuario[]
     <button
       type="button"
       onClick={onClick}
-      disabled={!puede}
+      disabled={guardando}
       aria-pressed={activo}
-      className={`text-left rounded-xl border px-3 py-2 transition-all tap disabled:opacity-50 ${
+      className={`min-w-0 text-left rounded-xl border px-3 py-3 transition-colors tap disabled:opacity-50 ${
         activo
-          ? "border-[#145aff]/60 bg-lavender-wash shadow-[0_2px_10px_-4px_rgba(20,90,255,0.4)]"
+          ? "border-primary bg-accent text-accent-foreground"
           : "border-border bg-card hover:bg-secondary"
       }`}
     >
       <div className="flex items-center gap-1.5 text-xs font-semibold">
         <span
           aria-hidden="true"
-          className={`flex h-3.5 w-3.5 items-center justify-center rounded-[4px] border text-[9px] leading-none ${activo ? "border-[#145aff] bg-[#145aff] text-white" : "border-border"}`}
+          className={`flex h-3.5 w-3.5 items-center justify-center rounded-[4px] border text-[9px] leading-none ${activo ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
         >
-          {activo ? "✓" : ""}
+          {activo && <Check className="size-3" />}
         </span>
-        <span className="truncate">{titulo}</span>
+        <span className="min-w-0">{titulo}</span>
       </div>
       <div className="text-[11px] text-muted-foreground truncate mt-0.5">{sub}</div>
     </button>
@@ -761,17 +899,12 @@ function AsignacionTab({ exp, usuarios }: { exp: Expediente; usuarios: Usuario[]
 
   return (
     <div className="space-y-4">
-      <AlertaTexto>
-        Asignación múltiple: un expediente puede tener varios <strong>jefes de obra</strong> y varios <strong>supervisores de frente</strong>,
-        por las especialidades involucradas, el alcance, la duración y los relevos del proyecto. Cada persona agregada gana acceso
-        de inmediato; al reasignar, quienes salen lo pierden — lo ya registrado conserva su autor y queda en bitácora.
-      </AlertaTexto>
-
-      <Tarjeta className="space-y-3">
-        <div className="font-semibold text-sm">Asignar / reasignar equipo del expediente</div>
+      {puede ? <Tarjeta className="space-y-3">
+        <h2 className="font-semibold">{inicial ? "Asignar equipo" : "Actualizar equipo"}</h2>
+        <p className="text-sm text-muted-foreground">Puedes seleccionar varios responsables. Cada supervisor reporta a una sola obra. Los cambios quedan registrados en la bitácora.</p>
 
         <div>
-          <Label>Jefes de Obra ({jefesSel.length} seleccionado(s))</Label>
+          <Label>Jefes de obra · {jefesSel.length} de {jefes.length}</Label>
           <div className="grid sm:grid-cols-2 gap-2 mt-1.5">
             {jefes.map((j) => (
               <Chip key={j.id} activo={jefesSel.includes(j.id)} onClick={() => alternar(jefesSel, j.id, setJefesSel)} titulo={j.nombre} sub={ETIQUETA_ROL[j.rol]} />
@@ -781,7 +914,7 @@ function AsignacionTab({ exp, usuarios }: { exp: Expediente; usuarios: Usuario[]
         </div>
 
         <div>
-          <Label>Supervisores de frente ({supsSel.length} seleccionado(s))</Label>
+          <Label>Supervisores de frente · {supsSel.length} de {supervisores.length}</Label>
           <div className="grid sm:grid-cols-2 gap-2 mt-1.5">
             {supervisores.map((s) => (
               <Chip
@@ -789,7 +922,7 @@ function AsignacionTab({ exp, usuarios }: { exp: Expediente; usuarios: Usuario[]
                 activo={supsSel.includes(s.id)}
                 onClick={() => alternar(supsSel, s.id, setSupsSel)}
                 titulo={s.nombre}
-                sub={`${ETIQUETA_ROL[s.rol]} · ${s.frente === "electromecanico" ? "Electromecánico" : "Civil y montaje"}`}
+                sub={`${s.frente === "electromecanico" ? "Electromecánico" : s.frente === "civil" ? "Civil y montaje" : "Sin frente"}${s.expedienteId && s.expedienteId !== exp.id ? " · En otra obra" : ""}`}
               />
             ))}
             {supervisores.length === 0 && <p className="text-xs text-muted-foreground">Sin supervisores activos.</p>}
@@ -798,13 +931,29 @@ function AsignacionTab({ exp, usuarios }: { exp: Expediente; usuarios: Usuario[]
 
         <div>
           <Label htmlFor="as-motivo">Motivo</Label>
-          <Input id="as-motivo" className="tap" value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Asignación inicial / reasignación por disponibilidad / relevo de turno" disabled={!puede} />
+          <Input id="as-motivo" className="tap" value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Por ejemplo, relevo de turno" disabled={guardando} />
         </div>
 
-        <Button className="tap" onClick={asignar} disabled={!puede}>Asignar equipo y congelar línea base</Button>
-        {!puede && <p className="text-xs text-muted-foreground">Solo el Líder de Proyecto dueño del expediente (o el Administrador) puede asignar.</p>}
-      </Tarjeta>
+        <Button className="tap" onClick={asignar} disabled={guardando}><Users aria-hidden="true" />{guardando ? "Guardando…" : inicial ? "Asignar equipo y congelar línea base" : "Actualizar equipo"}</Button>
+      </Tarjeta> : <Tarjeta>
+        <h2 className="mb-2 font-semibold">Equipo actual</h2>
+        <FilaDato etiqueta="Jefes de obra">{jefesSel.map(nombre).join(", ") || "Sin asignar"}</FilaDato>
+        <FilaDato etiqueta="Supervisores de frente">{supsSel.map(nombre).join(", ") || "Sin asignar"}</FilaDato>
+      </Tarjeta>}
 
+      <Tarjeta className="space-y-3">
+        <h2 className="font-semibold">Cuadrillas por frente</h2>
+        {!preparacion.length && <p className="text-sm text-muted-foreground">Agrega partidas a la línea base para habilitar los frentes.</p>}
+        {preparacion.map((f) => (
+          <FilaDato key={f.frente} etiqueta={nombreFrente[f.frente]}>
+            {f.pendiente ? "Personal pendiente" : f.activos === 1 ? "1 integrante activo" : f.activos + " integrantes activos"}
+          </FilaDato>
+        ))}
+        {puede && faltantes.length > 0 && !["POR_CIERRE", "CERRADO"].includes(exp.estado) && <>
+          <p className="text-sm text-muted-foreground">Para probar el tareo, puedes agregar dos integrantes ficticios por frente pendiente. Se crearán solo las cuadrillas que falten en esta obra.</p>
+          <Button variant="outline" disabled={guardando} onClick={preparar}><Users aria-hidden="true" />Preparar cuadrillas de prueba</Button>
+        </>}
+      </Tarjeta>
       <Tarjeta>
         <div className="font-semibold text-sm mb-2">Historial de asignaciones</div>
         {exp.asignaciones.length === 0 ? (
@@ -827,45 +976,71 @@ function AsignacionTab({ exp, usuarios }: { exp: Expediente; usuarios: Usuario[]
 
 /* ---------- detalle de la obra (§F) ---------- */
 
-function DetalleObraTab({ exp, partidas, componentes, esJefeAsignado }: { exp: Expediente; partidas: Partida[]; componentes: Componente[]; esJefeAsignado: boolean }) {
+function DetalleObraTab({ exp, partidas, componentes, esJefeAsignado, preparacion }: { exp: Expediente; partidas: Partida[]; componentes: Componente[]; esJefeAsignado: boolean; preparacion: Preparacion }) {
   const { sesion, bump } = useApp();
+  const confirmar = useConfirmar();
+  const [iniciando, setIniciando] = useState(false);
   const [d, setD] = useState<DetalleObra>(exp.detalleObra);
   const [componentesTab, setComponentesTab] = useState<Componente[]>(componentes);
   const [nuevoComp, setNuevoComp] = useState("");
   const [nuevaPartidaComp, setNuevaPartidaComp] = useState("");
   const [nuevoRiesgo, setNuevoRiesgo] = useState({ descripcion: "", contingencia: "" });
 
+  const cuadrillasListas = preparacion.length > 0 && preparacion.every((f) => !f.pendiente);
   const checklistItems: [keyof DetalleObra["checklist"], string, boolean][] = [
     ["caracteristicas", "Características generales", Boolean(d.descripcion && d.ubicacionTexto)],
     ["componentes", "Componentes / áreas de la obra", componentesTab.length > 0 && partidas.every((p) => componentesTab.some((c) => c.partidaIds.includes(p.id)))],
-    ["frentes", "Frentes de trabajo", true],
-    ["cuadrillas", "Cuadrillas y personal", true],
+    ["frentes", "Frentes de trabajo", preparacion.length > 0],
+    ["cuadrillas", "Cuadrillas y personal", cuadrillasListas],
     ["recursos", "Recursos previstos", true],
     ["entregables", "Entregables de liberación", exp.entregables.length > 0],
     ["riesgos", "Riesgos y plan de contingencia", (d.riesgos?.length ?? 0) > 0],
   ];
   const completo = checklistItems.every(([, , ok]) => ok);
+  const editable = esJefeAsignado && !iniciando;
 
   const guardar = async (nuevoDetalle: DetalleObra) => {
+    if (!editable) return;
     setD(nuevoDetalle);
     await repo.guardarExpediente({ ...exp, detalleObra: nuevoDetalle }, sesion, "Detalle de la obra actualizado");
     bump();
   };
 
   const aceptar = async () => {
+    if (!editable || exp.estado !== "ASIGNADO") return;
     if (!completo) {
       const faltan = checklistItems.filter(([, , ok]) => !ok).map(([, t]) => t);
       toast.error(`Falta completar: ${faltan.join(", ")}`);
       return;
     }
-    await guardar({ ...d, completo: true, checklist: Object.fromEntries(checklistItems.map(([k]) => [k, true])) as DetalleObra["checklist"], aceptadaEn: new Date().toISOString() });
-    await repo.guardarExpediente({ ...exp, detalleObra: { ...d, completo: true, checklist: Object.fromEntries(checklistItems.map(([k]) => [k, true])) as DetalleObra["checklist"], aceptadaEn: new Date().toISOString() }, estado: "EN_EJECUCION" }, sesion, "Detalle de la obra aceptado — expediente pasa a EN_EJECUCION");
-    bump();
-    toast.success("Detalle aceptado — expediente en ejecución ●");
-    window.location.reload();
+    if (!await confirmar({
+      titulo: "Iniciar ejecución de la obra",
+      mensaje: `Se registrará la aceptación de la lista de preparación de ${exp.codigo} y la obra pasará a ejecución.`,
+      accion: "Iniciar ejecución",
+    })) return;
+    setIniciando(true);
+    try {
+      const actual = await repo.getExpediente(exp.id);
+      if (!actual || actual.estado !== "ASIGNADO" || !puedeEscribir(sesion, actual)) {
+        bump();
+        toast.error("La obra o su asignación cambiaron. Revisa el expediente.");
+        return;
+      }
+      const detalleObra = {
+        ...d, completo: true,
+        checklist: Object.fromEntries(checklistItems.map(([k]) => [k, true])) as DetalleObra["checklist"],
+        aceptadaEn: new Date().toISOString(),
+      };
+      await repo.guardarExpediente({ ...actual, detalleObra, estado: "EN_EJECUCION" }, sesion, "Detalle de la obra aceptado — expediente pasa a EN_EJECUCION");
+      bump();
+      toast.success("Preparación aceptada. La obra está en ejecución.");
+      window.location.hash = `#/expediente/${exp.id}/resumen`;
+    } catch {
+      toast.error("No se pudo iniciar la ejecución. Revisa el expediente e inténtalo de nuevo.");
+    } finally {
+      setIniciando(false);
+    }
   };
-
-  const editable = esJefeAsignado && ["ASIGNADO", "EN_EJECUCION", "PARALIZADO"].includes(exp.estado);
 
   return (
     <div className="space-y-4">
@@ -873,17 +1048,25 @@ function DetalleObraTab({ exp, partidas, componentes, esJefeAsignado }: { exp: E
       <Tarjeta className="space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="font-semibold text-sm">Lista de verificación de preparación</div>
-          <span className={`estado ${completo ? "estado-sincronizado" : "estado-borrador"}`}>{completo ? "✓ Completa" : "Incompleta"}</span>
+          <span className={`estado ${completo ? "estado-sincronizado" : "estado-borrador"}`}>{completo ? "Completa" : "Incompleta"}</span>
         </div>
         <ul className="text-sm space-y-1">
           {checklistItems.map(([k, t, ok]) => (
-            <li key={k} className="flex items-center gap-2"><span aria-hidden="true">{ok ? "●" : "○"}</span><span className="punto" aria-hidden="true" style={{ background: ok ? "#16ca2e" : "#6b7280" }} />{t}</li>
+            <li key={k} className="flex items-center gap-2"><CheckCircle2 aria-hidden="true" className={`size-4 shrink-0 ${ok ? "text-success" : "text-muted-foreground opacity-40"}`} /><span className="sr-only">{ok ? "Completo" : "Pendiente"}</span>{t}</li>
           ))}
         </ul>
-        <Button className="tap w-full" onClick={aceptar} disabled={!editable || exp.estado !== "ASIGNADO" || !completo} title={exp.estado !== "ASIGNADO" ? (exp.estado === "EN_EJECUCION" ? "La obra ya está en ejecución" : `Estado actual: ${exp.estado}`) : !completo ? "Completa todas las secciones de la lista de preparación" : undefined}>
-          {exp.estado === "EN_EJECUCION" ? "● En ejecución (aceptado)" : "Aceptar y comenzar ejecución"}
-        </Button>
-        {exp.estado === "ASIGNADO" && !completo && (
+        {!cuadrillasListas && preparacion.length > 0 && !["POR_CIERRE", "CERRADO"].includes(exp.estado) && (
+          <p className="text-sm text-muted-foreground">
+            Falta personal en {preparacion.filter((f) => f.pendiente).map((f) => nombreFrente[f.frente]).join(" y ")}.{" "}
+            {sesion.rol === "lider_proyecto" && exp.liderId === sesion.id
+              ? <a className="text-primary underline" href={`#/expediente/${exp.id}/asignacion`}>Preparar cuadrillas en Asignación</a>
+              : "Pide al líder del proyecto que prepare las cuadrillas en Asignación."}
+          </p>
+        )}
+        {esJefeAsignado && exp.estado === "ASIGNADO" && <Button className="tap w-full" onClick={aceptar} disabled={iniciando || !completo}>
+          {iniciando ? "Guardando…" : "Aceptar y comenzar ejecución"}
+        </Button>}
+        {esJefeAsignado && exp.estado === "ASIGNADO" && !completo && (
           <p className="text-xs text-muted-foreground">
             El botón se habilita al completar todas las secciones de la lista. Faltan: {checklistItems.filter(([, , ok]) => !ok).map(([, t]) => t.toLowerCase()).join(", ")}.
           </p>
@@ -899,7 +1082,7 @@ function DetalleObraTab({ exp, partidas, componentes, esJefeAsignado }: { exp: E
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <Label htmlFor="do-ubi">Ubicación (texto)</Label>
+            <Label htmlFor="do-ubi">Ubicación de la obra</Label>
             <Input id="do-ubi" className="tap" value={d.ubicacionTexto ?? ""} disabled={!editable} onChange={(e) => setD({ ...d, ubicacionTexto: e.target.value })} />
           </div>
           <div>
@@ -919,7 +1102,7 @@ function DetalleObraTab({ exp, partidas, componentes, esJefeAsignado }: { exp: E
             <Input id="do-hor" className="tap" value={d.horariosTurnos ?? ""} disabled={!editable} onChange={(e) => setD({ ...d, horariosTurnos: e.target.value })} />
           </div>
           <div>
-            <Label htmlFor="do-ros">Roster de trabajo</Label>
+            <Label htmlFor="do-ros">Régimen de trabajo</Label>
             <Input id="do-ros" className="tap" value={d.rosterTrabajo ?? ""} disabled={!editable} onChange={(e) => setD({ ...d, rosterTrabajo: e.target.value })} />
           </div>
         </div>
@@ -927,13 +1110,13 @@ function DetalleObraTab({ exp, partidas, componentes, esJefeAsignado }: { exp: E
           <Label htmlFor="do-seg">Requisitos de seguridad del cliente</Label>
           <Textarea id="do-seg" className="min-h-12" value={d.requisitosSeguridad ?? ""} disabled={!editable} onChange={(e) => setD({ ...d, requisitosSeguridad: e.target.value })} />
         </div>
-        {editable && <Button size="sm" className="tap" onClick={() => guardar(d)}>Guardar características</Button>}
+        {editable && <Button size="sm" className="tap" onClick={async () => { await guardar(d); toast.success("Características guardadas"); }}><Save aria-hidden="true" />Guardar características</Button>}
       </Tarjeta>
 
       {/* componentes */}
       <Tarjeta className="space-y-3">
         <div className="font-semibold text-sm">Componentes / áreas de la obra</div>
-        <p className="text-xs text-muted-foreground">Cada partida de la línea base pertenece a un componente; ninguna queda sin componente.</p>
+        <p className="text-xs text-muted-foreground">Vincula cada partida a un componente de la obra.</p>
         {componentesTab.map((c) => (
           <div key={c.id} className="rounded-lg border border-border/80 bg-card shadow-relate-sm p-3">
             <div className="font-semibold text-sm">{c.nombre}</div>
@@ -943,7 +1126,7 @@ function DetalleObraTab({ exp, partidas, componentes, esJefeAsignado }: { exp: E
           </div>
         ))}
         {editable && (
-          <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-2 items-end">
+          <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-3 items-end">
             <div>
               <Label htmlFor="comp-n">Nuevo componente</Label>
               <Input id="comp-n" className="tap" value={nuevoComp} onChange={(e) => setNuevoComp(e.target.value)} placeholder="Ej.: Malla de puesta a tierra" />
@@ -964,7 +1147,7 @@ function DetalleObraTab({ exp, partidas, componentes, esJefeAsignado }: { exp: E
               setComponentesTab(await repo.getComponentes().then((cs) => cs.filter((x) => x.expedienteId === exp.id)));
               setNuevoComp(""); setNuevaPartidaComp("");
               toast.success("Componente agregado");
-            }}>Agregar</Button>
+            }}><Plus aria-hidden="true" />Agregar</Button>
           </div>
         )}
       </Tarjeta>
@@ -973,15 +1156,15 @@ function DetalleObraTab({ exp, partidas, componentes, esJefeAsignado }: { exp: E
       <Tarjeta className="space-y-2">
         <div className="font-semibold text-sm">Entregables de liberación</div>
         {exp.entregables.map((e) => (
-          <div key={e.id} className="flex items-center justify-between gap-2 border-b border-dashed py-1.5 last:border-0">
-            <span className="text-sm">{e.nombre}</span>
+          <div key={e.id} className="campo-form border-b border-dashed py-2 last:border-0">
+            <Label htmlFor={`entrega-${e.id}`}>{e.nombre}</Label>
             <Select value={e.estado} onValueChange={async (v) => {
               const entregables = exp.entregables.map((x) => (x.id === e.id ? { ...x, estado: v as typeof x.estado } : x));
               await repo.guardarExpediente({ ...exp, entregables }, sesion, `Entregable actualizado: ${e.nombre} → ${v}`);
               bump();
               toast.success("Entregable actualizado");
             }} disabled={!editable}>
-              <SelectTrigger className="tap h-9 w-40" aria-label={`Estado de ${e.nombre}`}><SelectValue /></SelectTrigger>
+              <SelectTrigger id={`entrega-${e.id}`} className="tap" aria-label={`Estado de ${e.nombre}`}><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="pendiente">Pendiente</SelectItem>
                 <SelectItem value="en_revision">En revisión</SelectItem>
@@ -1018,7 +1201,7 @@ function DetalleObraTab({ exp, partidas, componentes, esJefeAsignado }: { exp: E
               guardar({ ...d, riesgos });
               setNuevoRiesgo({ descripcion: "", contingencia: "" });
               toast.success("Riesgo agregado");
-            }}>Agregar riesgo</Button>
+            }}><Plus aria-hidden="true" />Agregar riesgo</Button>
           </div>
         )}
       </Tarjeta>
@@ -1030,6 +1213,7 @@ function DetalleObraTab({ exp, partidas, componentes, esJefeAsignado }: { exp: E
 
 function SolicitudesTab({ exp, partidas, solicitudes, esJefeAsignado, editaPlan }: { exp: Expediente; partidas: Partida[]; solicitudes: SolicitudCambio[]; esJefeAsignado: boolean; editaPlan: boolean }) {
   const { sesion, bump } = useApp();
+  const confirmar = useConfirmar();
   const [listaSC, setListaSC] = useState<SolicitudCambio[]>(solicitudes);
   const [partidaId, setPartidaId] = useState("");
   const [metrado, setMetrado] = useState("");
@@ -1038,9 +1222,10 @@ function SolicitudesTab({ exp, partidas, solicitudes, esJefeAsignado, editaPlan 
   const crear = async () => {
     const p = partidas.find((x) => x.id === partidaId);
     if (!p) { toast.error("Selecciona la partida"); return; }
-    const mp = parseFloat(metrado);
-    if (!mp || mp <= 0) { toast.error("Ingresa el metrado propuesto"); return; }
+    const mp = Number(metrado.trim().replace(",", "."));
+    if (!Number.isFinite(mp) || mp <= 0 || mp === p.metradoTotal) { toast.error("Ingresa un metrado positivo y distinto del actual."); return; }
     if (!motivo.trim()) { toast.error("Explica el motivo con evidencia"); return; }
+    if (!await confirmar({ titulo: "Enviar solicitud de cambio", mensaje: `Se propondrá cambiar el metrado de ${p.codigo} de ${fmtNum(p.metradoTotal)} a ${fmtNum(mp)} ${p.unidad}.`, accion: "Enviar solicitud" })) return;
     const sc: SolicitudCambio = {
       id: uuid(), expedienteId: exp.id, partidaId, metradoPropuesto: mp,
       motivo: motivo.trim(), estado: "pendiente", porUsuarioId: sesion.id, resueltaPorId: null,
@@ -1049,14 +1234,28 @@ function SolicitudesTab({ exp, partidas, solicitudes, esJefeAsignado, editaPlan 
     await repo.guardarSolicitudCambio(sc, sesion, `Solicitud de cambio: ${p.codigo} → metrado ${mp} ${p.unidad}`);
     setListaSC([...(await repo.getSolicitudesCambio()).filter((s) => s.expedienteId === exp.id)]);
     setMotivo("");
+    setMetrado("");
+    setPartidaId("");
     bump();
     toast.success("Solicitud de cambio enviada al Líder");
   };
 
   const resolver = async (sc: SolicitudCambio, estado: "aprobada" | "rechazada") => {
     if (!editaPlan) { toast.error("Solo el Líder resuelve solicitudes"); return; }
+    const aprobar = estado === "aprobada";
+    if (!await confirmar({
+      titulo: aprobar ? "Aprobar cambio de metrado" : "Rechazar solicitud",
+      mensaje: aprobar ? "Se emitirá una nueva versión de la línea base y se recalcularán los pesos de las partidas." : "Se conservará la línea base vigente y se cerrará la solicitud.",
+      accion: aprobar ? "Aprobar y emitir" : "Rechazar", destructiva: !aprobar,
+    })) return;
+    const vigente = (await repo.getSolicitudesCambio()).find((s) => s.id === sc.id);
+    if (!vigente || vigente.estado !== "pendiente") {
+      setListaSC((await repo.getSolicitudesCambio()).filter((s) => s.expedienteId === exp.id));
+      toast.error("Esta solicitud ya fue atendida.");
+      return;
+    }
     const lb = await repo.getLineaBaseVigente(exp.id);
-    if (!lb) return;
+    if (!lb) { toast.error("No se encontró la línea base vigente."); return; }
     if (estado === "aprobada") {
       // nueva revisión de línea base con el metrado propuesto
       const v2: LineaBase = {
@@ -1073,7 +1272,7 @@ function SolicitudesTab({ exp, partidas, solicitudes, esJefeAsignado, editaPlan 
       ...sc, estado, resueltaPorId: sesion.id, resolucion: sc.motivo,
       metradoAnterior: lb.partidas.find((p) => p.id === sc.partidaId)?.metrado,
     };
-    await idbGuardarSolicitud(actualizada);
+    await repo.guardarSolicitudCambio(actualizada, sesion, `Solicitud de cambio ${estado}`);
     bump();
     toast.success(estado === "aprobada" ? "Solicitud aprobada — nueva revisión de línea base emitida" : "Solicitud rechazada");
     setListaSC([...(await repo.getSolicitudesCambio()).filter((s) => s.expedienteId === exp.id)]);
@@ -1084,7 +1283,7 @@ function SolicitudesTab({ exp, partidas, solicitudes, esJefeAsignado, editaPlan 
       {esJefeAsignado && (
         <Tarjeta className="space-y-3">
           <div className="font-semibold text-sm">Nueva solicitud de cambio</div>
-          <p className="text-xs text-muted-foreground">El Jefe de Obra no edita la línea base: propone cambios de metrado o partidas faltantes; el Líder aprueba y emite nueva revisión.</p>
+          <p className="text-xs text-muted-foreground">Propón el nuevo metrado de una partida. El Líder de Proyecto revisará la solicitud antes de modificar la línea base.</p>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <Label htmlFor="sc-p">Partida</Label>
@@ -1101,7 +1300,7 @@ function SolicitudesTab({ exp, partidas, solicitudes, esJefeAsignado, editaPlan 
             </div>
           </div>
           <div>
-            <div className="flex items-center justify-between gap-2">
+            <div className={styles.acciones}>
               <Label htmlFor="sc-mot">Motivo y evidencia</Label>
               <AsistenteIA
                 compacto
@@ -1117,7 +1316,7 @@ function SolicitudesTab({ exp, partidas, solicitudes, esJefeAsignado, editaPlan 
             </div>
             <Textarea id="sc-mot" className="min-h-16" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
           </div>
-          <Button className="tap" onClick={crear}>Enviar solicitud</Button>
+          <Button className="tap" onClick={crear}><Send aria-hidden="true" />Enviar solicitud</Button>
         </Tarjeta>
       )}
 
@@ -1136,12 +1335,12 @@ function SolicitudesTab({ exp, partidas, solicitudes, esJefeAsignado, editaPlan 
                   <div className="text-xs text-muted-foreground">{sc.motivo}</div>
                   <div className="text-[11px] text-muted-foreground tnum">{fmtFecha(sc.fecha.slice(0, 10))} · por {sc.porUsuarioId}</div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <EstadoChip estado={sc.estado === "pendiente" ? "pendiente" : sc.estado === "aprobada" ? "conforme" : "observado"} />
                   {sc.estado === "pendiente" && editaPlan && (
                     <>
-                      <Button size="sm" variant="success" className="tap" onClick={() => resolver(sc, "aprobada")}>Aprobar</Button>
-                      <Button size="sm" variant="outline-danger" className="tap" onClick={() => resolver(sc, "rechazada")}>Rechazar</Button>
+                      <Button size="sm" variant="success" className="tap" onClick={() => resolver(sc, "aprobada")}><Check aria-hidden="true" />Aprobar</Button>
+                      <Button size="sm" variant="outline-danger" className="tap" onClick={() => resolver(sc, "rechazada")}><X aria-hidden="true" />Rechazar</Button>
                     </>
                   )}
                 </div>
@@ -1158,12 +1357,6 @@ function SolicitudesTab({ exp, partidas, solicitudes, esJefeAsignado, editaPlan 
 async function idbGuardarLineasVigentes(expedienteId: string, nueva: LineaBase) {
   const idb = await import("@/lib/pwa/db");
   const todas = await idb.todos<LineaBase>("lineasBase");
-  for (const l of todas.filter((x) => x.expedienteId === expedienteId)) {
-    await idb.guardar("lineasBase", { ...l, vigente: false });
-  }
-  await idb.guardar("lineasBase", nueva);
-}
-async function idbGuardarSolicitud(sc: SolicitudCambio) {
-  const idb = await import("@/lib/pwa/db");
-  await idb.guardar("solicitudesCambio", sc);
+  const anteriores = todas.filter((x) => x.expedienteId === expedienteId && x.vigente).map((l) => ({ ...l, vigente: false }));
+  await idb.guardarMuchos("lineasBase", [...anteriores, nueva]);
 }

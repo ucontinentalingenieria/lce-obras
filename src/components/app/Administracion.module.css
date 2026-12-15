@@ -1,0 +1,117 @@
+.superficie { container-type: inline-size; min-width: 0; }
+.filtros, .parametros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .875rem;
+  align-items: end;
+}
+.parametros {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+.campo { display: grid; gap: .45rem; min-width: 0; }
+.campo label { font-size: .8125rem; font-weight: 550; }
+.campo p { color: var(--muted-foreground); font-size: .75rem; line-height: 1.5; }
+.campo [data-slot="select-trigger"], .usuario [data-slot="select-trigger"] { width: 100%; min-width: 0; }
+.campo [data-slot="select-value"], .usuario [data-slot="select-value"] {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.buscador { position: relative; }
+.buscador svg {
+  position: absolute;
+  top: 50%;
+  left: .75rem;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.buscador input { padding-inline-start: 2.25rem; }
+.recuento, .recuento > span, .persona, .compartir, .estado, .propio, .obra, .titulo, .acciones {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.recuento {
+  min-height: 3.375rem;
+  margin-block: .625rem .2rem;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  font-size: .8125rem;
+  color: var(--muted-foreground);
+}
+.recuento span:first-child { color: var(--foreground); font-weight: 600; }
+.recuento svg, .compartir svg, .propio svg { width: 1rem; height: 1rem; }
+.usuario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 13rem) 6.25rem 10.25rem;
+  align-items: center;
+  gap: 1.125rem;
+  padding-block: 1rem;
+}
+.usuario:last-child { padding-bottom: .25rem; }
+.usuario button { font-size: .8125rem; }
+.persona { gap: .75rem; font-size: .875rem; overflow-wrap: anywhere; }
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  font-size: .75rem;
+  font-weight: 650;
+  color: var(--accent-foreground);
+  background-color: var(--accent);
+}
+.avatar[data-activo="false"] { background: var(--muted); color: var(--muted-foreground); }
+.estado, .propio { font-size: .8125rem; }
+.propio { justify-content: center; font-weight: 550; color: var(--primary); }
+.compartir { color: var(--primary); margin-top: .25rem; cursor: pointer; font-weight: 550; min-height: 2rem; }
+.compartir:hover { text-decoration: underline; }
+.obra {
+  border: 1px solid var(--border);
+  padding: .75rem;
+  border-radius: .75rem;
+  cursor: pointer;
+  font-size: .8125rem;
+  gap: .75rem;
+}
+.obra:has(:checked) { background: color-mix(in srgb, var(--primary) 6%, var(--card)); border-color: var(--primary); }
+.obra input { width: 1.125rem; height: 1.125rem; flex-shrink: 0; accent-color: var(--primary); }
+.titulo { font-size: 1rem; font-weight: 650; gap: .625rem; }
+.titulo svg { width: 1.125rem; height: 1.125rem; color: var(--primary); }
+.acciones { flex-wrap: wrap; justify-content: flex-end; }
+.entrada {
+  display: grid;
+  grid-template-columns: 8.75rem minmax(0, 1fr) minmax(9rem, 18%);
+  align-items: start;
+  gap: 1rem;
+  padding: 1rem .375rem;
+  overflow-wrap: anywhere;
+  font-size: .8125rem;
+}
+.entrada strong { font-weight: 600; }
+.entrada time, .entrada p { color: var(--muted-foreground); font-size: .75rem; }
+.entrada time { font-variant-numeric: tabular-nums; }
+.entrada p { margin-top: .3rem; line-height: 1.45; }
+.entrada > div:last-child { text-align: end; }
+@container (max-width: 51rem) {
+  .usuario { grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }
+  .estado { grid-row: 1; grid-column: 2; justify-self: end; }
+  .entrada { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; }
+  .entrada > div:first-of-type { grid-row: 2; grid-column: 1 / -1; }
+}
+@container (max-width: 28rem) {
+  .usuario { grid-template-columns: minmax(0, 1fr); }
+  .estado { grid-row: auto; grid-column: auto; justify-self: start; }
+  .propio { justify-content: start; }
+  .usuario button:not([role="switch"]) { min-height: 2.75rem; }
+  .entrada { padding-inline: 0; }
+}

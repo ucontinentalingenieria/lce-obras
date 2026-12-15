@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
-import { useApp } from "./AppRoot";
+import { ArrowUpRight, Search } from "lucide-react";
+import { useApp, type ItemNav } from "./AppRoot";
 import * as repo from "@/lib/pwa/repository";
 import { buscar } from "@/lib/pwa/domain/buscar";
 import { puedeVerReporte, rutaPermitida } from "@/lib/pwa/domain/permisos";
-import { Button } from "@/components/ui/button";
+import { esperaRevisionJefe } from "@/lib/pwa/domain/revision";
+import { fmtFecha } from "@/lib/pwa/format";
+import styles from "./AppRoot.module.css";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
@@ -18,7 +20,7 @@ interface Item {
 }
 
 /** Buscador de obras, reportes y partidas (también con Ctrl+K). Respeta los permisos. */
-export function Buscador() {
+export function Buscador({ secciones }: { secciones: ItemNav[] }) {
   const { sesion, expedientes, version } = useApp();
   const [abierto, setAbierto] = useState(false);
   const [texto, setTexto] = useState("");
@@ -39,6 +41,10 @@ export function Buscador() {
     if (!abierto) return;
     let activo = true;
     (async () => {
+      if (!rutaPermitida(sesion.rol, "reporte")) {
+        setResultados({ items: [], error: false });
+        return;
+      }
       const reportes = await repo.getReportes();
       const out: Item[] = [];
       for (const e of expedientes) {
@@ -53,7 +59,8 @@ export function Buscador() {
           }
         }
         for (const r of reportes.filter((r) => r.expedienteId === e.id && puedeVerReporte(sesion, r)).sort((a, b) => b.numero - a.numero)) {
-          out.push({ tipo: "Reporte", titulo: `Reporte día ${r.numero} · ${r.frente === "civil" ? "Civil y montaje" : "Electromecánico"}`, detalle: `${e.codigo} · ${r.fecha} · ${r.estado}`, hash: `#/reporte/${r.id}` });
+          const estado = esperaRevisionJefe(r) ? "En revisión del Jefe" : r.estado;
+          out.push({ tipo: "Reporte", titulo: `Reporte día ${r.numero} · ${r.frente === "civil" ? "Civil y montaje" : "Electromecánico"}`, detalle: `${e.codigo} · ${fmtFecha(r.fecha)} · ${estado}`, hash: `#/reporte/${r.id}` });
         }
       }
       if (activo) setResultados({ items: out, error: false });
@@ -63,7 +70,10 @@ export function Buscador() {
     return () => { activo = false; };
   }, [abierto, expedientes, sesion, version]);
 
-  const hallados = buscar(texto, resultados?.items ?? []);
+  const accesos = secciones.map(({ hash, titulo }) => ({ titulo, hash, tipo: "Sección", detalle: "" }));
+  const hallados = texto.trim()
+    ? buscar(texto, [...accesos, ...(resultados?.items ?? [])])
+    : accesos.slice(0, 6);
   const cambiarApertura = (valor: boolean) => {
     setAbierto(valor);
     if (!valor) {
@@ -74,26 +84,36 @@ export function Buscador() {
 
   return (
     <>
-      <Button type="button" variant="outline" size="icon" onClick={() => cambiarApertura(true)}
-        aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)" className="tap shrink-0">
-        <Search aria-hidden="true" />
-      </Button>
+      <button type="button" onClick={() => cambiarApertura(true)} aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)" className={styles.buscador}>
+        <Search aria-hidden="true" className="size-[18px] shrink-0" />
+        <span>Buscar</span><kbd>Ctrl K</kbd>
+      </button>
       <Dialog open={abierto} onOpenChange={cambiarApertura}>
         <DialogContent className="sm:max-w-lg max-h-[80vh] overflow-y-auto grid-cols-[minmax(0,1fr)]">
           <DialogHeader>
             <DialogTitle className="text-base">Buscar</DialogTitle>
-            <DialogDescription>Obras, reportes y partidas que puedes ver.</DialogDescription>
+            <DialogDescription>{sesion.rol === "administrador" ? "Busca una sección de administración." : "Encuentra una sección, obra o reporte de tu perfil."}</DialogDescription>
           </DialogHeader>
-          <Input autoFocus className="tap" aria-label="Texto a buscar" placeholder="p. ej. pozo, día 15, EXP-2026" value={texto} onChange={(e) => setTexto(e.target.value)} />
+          <div className="campo-form">
+          <label htmlFor="buscador-texto">Texto a buscar</label>
+          <Input id="buscador-texto" type="search" autoFocus className="tap" placeholder={sesion.rol === "administrador" ? "Usuarios, configuración…" : "Obra, día, sección…"} onKeyDown={(event) => {
+            if (event.key === "Enter" && hallados.length && !event.nativeEvent.isComposing) {
+              window.location.hash = hallados[0].hash;
+              cambiarApertura(false);
+            }
+          }} value={texto} onChange={(e) => setTexto(e.target.value)} />
+          </div>
           {resultados?.error && <p role="status" className="text-sm text-muted-foreground">No se pudo cargar la búsqueda. Vuelve a abrirla para reintentar.</p>}
           {texto.trim() && !resultados && <p role="status" className="text-sm text-muted-foreground">Buscando…</p>}
           {texto.trim() && resultados && !resultados.error && !hallados.length && <p role="status" className="text-sm text-muted-foreground">Sin resultados. Prueba con menos palabras.</p>}
+          {!texto.trim() && <h3 className="text-xs font-semibold text-muted-foreground">Accesos rápidos</h3>}
           <ul className="divide-y divide-border">
             {hallados.map((i) => (
               <li key={`${i.tipo}-${i.hash}-${i.titulo}`}>
-                <a href={i.hash} onClick={() => cambiarApertura(false)} className="flex items-start gap-3 py-2 hover:bg-secondary">
+                <a href={i.hash} onClick={() => cambiarApertura(false)} className="flex min-h-11 items-center gap-3 rounded-md px-2 py-2 hover:bg-secondary focus-visible:bg-accent">
                   <span className="text-xs text-muted-foreground w-16 shrink-0 pt-0.5">{i.tipo}</span>
-                  <span className="min-w-0"><span className="block text-sm font-semibold truncate">{i.titulo}</span><span className="block text-xs text-muted-foreground truncate">{i.detalle}</span></span>
+                  <span className="min-w-0 grow"><span className="block text-sm font-semibold">{i.titulo}</span><span className="block text-xs text-muted-foreground truncate">{i.detalle}</span></span>
+                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 </a>
               </li>
             ))}

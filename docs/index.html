@@ -1,105 +1,145 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-PE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Portada de LCE Obras. Accede a la demostración del sistema de seguimiento de obras y prueba el flujo de campo, validación y control de avance.">
-  <meta name="theme-color" content="#132239">
+  <meta name="description" content="Demostración de LCE Obras. Prueba el registro en campo, la validación de reportes y el seguimiento del avance de obra con seis perfiles.">
+  <meta name="theme-color" content="#0b2338">
   <title>LCE Obras · Demostración</title>
   <link rel="icon" type="image/png" href="./assets/lce-icon.png">
   <style>
     @font-face { font-family: Inter; src: url('./assets/inter-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
     @font-face { font-family: Inter; src: url('./assets/inter-semibold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
     @font-face { font-family: Inter; src: url('./assets/inter-bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-
-    :root {
-      color-scheme: light;
-      --navy: #132239;
-      --ink: #172a44;
-      --blue: #1d50c7;
-      --blue-dark: #173e9b;
-      --muted: #51617a;
-      --line: #dbe4f0;
-      --canvas: #f3f6fb;
-      --paper: #fff;
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 400 1rem/1.55 Inter, system-ui, sans-serif; color: #102940; background: #f3f6fa; }
+    h1,h2,h3,p,ul { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 3px solid #2073ed; outline-offset: 4px; }
+    svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .wrap { width: min(88%, 74rem); margin-inline: auto; }
+    .hero { background: #0b2338; color: white; position: relative; isolation: isolate; }
+    .photo { position: absolute; z-index: -2; right: 0; top: 0; width: 72%; height: 100%; object-fit: cover; object-position: 56% 61%; }
+    .hero::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#0b2338 28%,#0b2338ec 34%,#0b233892 52%,#0b233800 79%),linear-gradient(180deg,#001b3580,transparent 46%,#021a3444); }
+    header,.actions,.cta,.guide,.label { display: flex; align-items: center; }
+    header { justify-content: space-between; padding-block: 1.55rem; border-bottom: 1px solid #ffffff42; }
+    header img { width: clamp(7.9rem,12vw,10rem); height: auto; display: block; }
+    header span { font-weight: 600; font-size: .875rem; text-shadow: 0 1px 5px #001b35; }
+    .intro { padding-block: clamp(3.5rem,6vw,6rem) clamp(4rem,7vw,7rem); }
+    .label { gap: .75rem; font-weight: 600; color: #edf3fa; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .label::before { content: ""; width: 2.5rem; height: 3px; background: #ffbf42; }
+    h1 { font-size: clamp(3.4rem,6.7vw,6.1rem); line-height: 1; letter-spacing: -.06em; margin-block: 1.2rem; }
+    .lead { color: #e0eaf5; max-width: 39ch; font-size: clamp(1rem,1.45vw,1.23rem); text-wrap: pretty; }
+    .actions { margin-top: 2rem; gap: 1rem 1.8rem; flex-wrap: wrap; }
+    .cta,.guide { font-weight: 600; gap: .7rem; min-height: 3.25rem; border-radius: .625rem; }
+    .cta { color: #0a2035; background: #ffbe3e; padding-inline: 1.35rem; }
+    .cta:hover { background: #ffce69; }
+    .guide { font-size: .93rem; }
+    .guide:hover { text-decoration: underline; text-underline-offset: .25rem; }
+    .guide svg { transform: rotate(90deg); width: 17px; }
+    .hero a:focus-visible { outline-color: white; }
+    #como-probar { padding-block: clamp(2.2rem,4vw,3.85rem); }
+    h2 { font-size: clamp(1.65rem,2.6vw,2.3rem); letter-spacing: -.045em; line-height: 1.16; margin-bottom: .65rem; }
+    #como-probar p, footer { color: #50647b; }
+    ul { margin-top: 1.65rem; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+    li a { display: grid; grid-template-columns: 1.55rem 1fr 1.1rem; gap: 1rem; height: 100%; padding: 1.45rem 1.2rem; border: 1px solid #dbe3ed; border-radius: 1rem; background: white; box-shadow: 0 3px 6px #0d284406; }
+    li a:hover { border-color: #1459c7; box-shadow: 0 6px 18px #0d284410; }
+    h3 { font-size: 1.02rem; letter-spacing: -.025em; }
+    li p { font-size: .88rem; margin-top: .4rem; }
+    .icon { color: #1459c7; height: 1.55rem; width: 1.55rem; }
+    .go { width: 17px; color: #5b6f87; margin-top: .15rem; }
+    li a:hover :is(.go,h3) { color: #1459c7; }
+    footer { font-size: .85rem; padding-block: 1.4rem; border-top: 1px solid #dbe3ed; }
+    @media (max-width: 62rem) {
+      ul { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .hero::before { background: linear-gradient(90deg,#0b2338 28%,#0b2338bb 55%,#0b233833),linear-gradient(#001b3566,transparent); }
+      .lead { max-width: 35ch; }
     }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 1rem/1.55 Inter, system-ui, sans-serif; }
-    h1, h2, h3, p, figure { margin: 0; }
-    img { display: block; max-width: 100%; }
-    a { color: inherit; }
-    a:focus-visible, button:focus-visible { outline: 3px solid #6a9bfa; outline-offset: 4px; }
-    .wrap { width: min(100% - 3rem, 72rem); margin-inline: auto; }
-    .skip { position: absolute; top: .5rem; left: .5rem; z-index: 1; padding: .5rem 1rem; color: var(--navy); background: var(--paper); border-radius: .5rem; }
-    .skip:not(:focus) { clip-path: inset(50%); }
-    .header { background: var(--navy); color: #fff; }
-    .header-inner { min-height: 4.65rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-bottom: 1px solid #3b4d66; }
-    .header img { width: 8.7rem; height: auto; }
-    .header nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #d7e3f4; font-size: .86rem; text-decoration: none; }
-    .header nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: .25em; }
-    .hero { color: #fff; background: radial-gradient(ellipse at 80% 4%, #233d60 0%, transparent 62%), var(--navy); }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: clamp(2.8rem, 7vw, 6rem); }
-    .context { font-size: .82rem; font-weight: 600; color: #bed3ff; }
-    h1 { margin-block: .4rem .8rem; font-size: clamp(3rem, 7.5vw, 5.3rem); line-height: .98; font-weight: 700; letter-spacing: -.07em; }
-    .intro { color: #d8e3f3; font-size: clamp(1.02rem, 2vw, 1.22rem); max-width: 34ch; }
-    .access { margin-top: 1.7rem; display: grid; gap: .7rem; justify-items: start; }
-    .cta { display: inline-flex; min-height: 3.15rem; align-items: center; gap: .85rem; border: 0; border-radius: .66rem; padding: .7rem 1rem; background: var(--blue); color: #fff; font: 600 .96rem Inter, system-ui, sans-serif; text-decoration: none; }
-    .cta:hover { background: var(--blue-dark); }
-    .access-note { max-width: 43ch; font-size: .82rem; color: #c2d0e5; }
-    .site-photo { overflow: hidden; border: 1px solid #586d86; border-radius: 1.05rem; background: #20344e; box-shadow: 0 26px 48px -30px #060d18; }
-    .site-photo img { width: 100%; height: auto; aspect-ratio: 1.57; object-fit: cover; object-position: center 70%; }
-    .site-photo figcaption { padding: .65rem .9rem; border-top: 1px solid #465d76; color: #d8e3f3; font-size: .76rem; }
-    .guide { padding-block: clamp(2.4rem, 5vw, 4.2rem); scroll-margin-top: 1.2rem; }
-    h2 { margin-bottom: 1.25rem; font-size: clamp(1.65rem, 3.6vw, 2.35rem); letter-spacing: -.05em; line-height: 1.1; }
-    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
-    .steps li { padding: 1.08rem 1.15rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--paper); }
-    .steps h3 { margin-bottom: .24rem; font-size: 1.04rem; font-weight: 600; letter-spacing: -.025em; }
-    .steps p { color: var(--muted); font-size: .9rem; }
-    .footer { border-top: 1px solid var(--line); padding-block: 1rem; color: var(--muted); font-size: .83rem; }
-    @media (max-width: 48rem) {
-      .wrap { width: calc(100% - 2rem); }
-      .hero-grid { grid-template-columns: 1fr; padding-block: 2.4rem; gap: 1.65rem; }
-      .steps { grid-template-columns: 1fr; gap: .65rem; }
+    @media (max-width: 43rem) {
+      .wrap { width: calc(100% - 2.5rem); }
+      header { padding-block: 1.1rem; }
+      header span { font-size: .75rem; max-width: 15ch; text-align: right; }
+      .photo { width: 100%; height: 80%; object-position: 58% 48%; }
+      .hero::before { background: linear-gradient(#061c35a8, #061c3512 23%, #0b2338e0 52%, #0b2338 79%); }
+      .intro { padding-block: 10rem 2rem; }
+      .label { font-size: .7rem; }
+      .actions { gap: .5rem 1.4rem; margin-top: 1.4rem; }
+      .cta,.guide { justify-content: center; width: 100%; }
+      ul { grid-template-columns: 1fr; gap: .75rem; }
+      li a { padding: 1.2rem 1rem; gap: .8rem; }
     }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
 <body>
-  <a class="skip" href="#contenido">Saltar al contenido</a>
-  <header class="header">
-    <div class="wrap header-inner">
-      <img src="./assets/logo-lce.png" width="1136" height="320" alt="LCE Ingeniería y Construcción">
-      <nav aria-label="Navegación de la portada"><a href="#como-probar">Cómo probar el sistema</a></nav>
-    </div>
-  </header>
-  <main id="contenido">
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0"><symbol id="flecha" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol></svg>
+  <main>
     <section class="hero" aria-labelledby="titulo">
-      <div class="wrap hero-grid">
-        <div>
-          <p class="context">Demostración para el jurado</p>
+      <img class="photo" src="./assets/obra-electromecanica.webp" width="1200" height="900" alt="Técnicos frente a una estructura metálica en la sierra">
+      <div class="wrap">
+        <header>
+          <img src="./assets/logo-lce.png" width="1136" height="320" alt="LCE Ingeniería y Construcción">
+          <span>Chuquibambilla, Apurímac</span>
+        </header>
+        <div class="intro">
+          <p class="label">Demostración para el jurado</p>
           <h1 id="titulo">LCE Obras</h1>
-          <p class="intro">Seguimiento de obras desde el reporte de campo hasta la validación y el control de avance.</p>
-          <div class="access">
-            <a class="cta" href="https://lce-obras.onrender.com/" aria-describedby="demo-estado">Abrir demostración <span aria-hidden="true">↗</span></a>
-            <p class="access-note" id="demo-estado">En la pantalla de ingreso, selecciona «Acceso de demostración».</p>
+          <p class="lead">Sigue el avance de una obra desde el primer reporte de campo hasta la validación y el informe semanal.</p>
+          <div class="actions">
+            <a class="cta" href="https://lce-obras.onrender.com/">Abrir demostración <svg aria-hidden="true"><use href="#flecha"/></svg></a>
+            <a class="guide" href="#como-probar">Elegir un perfil <svg aria-hidden="true"><use href="#flecha"/></svg></a>
           </div>
         </div>
-        <figure class="site-photo">
-          <img src="./assets/obra-electromecanica.webp" width="1200" height="900" alt="Técnicos inspeccionan una estructura metálica en un entorno de montaña">
-          <figcaption>Ilustración de una obra electromecánica</figcaption>
-        </figure>
       </div>
     </section>
-    <section id="como-probar" class="guide wrap" aria-labelledby="guia-titulo">
-      <h2 id="guia-titulo">Cómo probar el sistema</h2>
-      <ul class="steps">
-        <li><h3>Elige un perfil</h3><p>En el formulario de ingreso, abre «Acceso de demostración» y selecciona un perfil.</p></li>
-        <li><h3>Revisa una obra</h3><p>Como Jefe de Obra, abre «Hoy» para retomar un reporte o entra a «Control de obra» para consultar el cronograma.</p></li>
-        <li><h3>Consulta los resultados</h3><p>Como Cliente, revisa el avance validado en la Curva S y descarga el informe semanal.</p></li>
+    <section id="como-probar" class="wrap" aria-labelledby="guia-titulo">
+      <h2 id="guia-titulo">¿Qué quieres probar?</h2>
+      <p>Elige un perfil para completar las credenciales. Al abrir el sistema, pulsa <strong>Iniciar sesión</strong>.</p>
+      <ul>
+        <li>
+          <a href="https://lce-obras.onrender.com/?perfil=jefe1">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17v-2a9 9 0 0 1 6-8.5M15 6.5a9 9 0 0 1 6 8.5v2M9 12V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v7"/><rect x="2" y="17" width="20" height="4" rx="1"/></svg>
+            <div><h3>Jefe de Obra</h3><p>Retoma un reporte del día y revisa los pendientes de cada frente.</p></div>
+            <svg class="go" aria-hidden="true"><use href="#flecha"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://lce-obras.onrender.com/?perfil=sup1">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1" fill="white"/><path d="m9 14 2 2 4-5"/></svg>
+            <div><h3>Supervisor de frente</h3><p>Registra la asistencia de tu cuadrilla y entrega el avance al jefe.</p></div>
+            <svg class="go" aria-hidden="true"><use href="#flecha"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://lce-obras.onrender.com/?perfil=lider1">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12 3 3 5-6"/></svg>
+            <div><h3>Líder de Proyecto</h3><p>Valida un reporte o devuélvelo con una observación para corregirlo.</p></div>
+            <svg class="go" aria-hidden="true"><use href="#flecha"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://lce-obras.onrender.com/?perfil=gerencia">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v17h18M8 15v-4m5 4V5m5 10V8"/></svg>
+            <div><h3>Gerencia</h3><p>Compara las obras y consulta el plazo, los costos y el valor ganado.</p></div>
+            <svg class="go" aria-hidden="true"><use href="#flecha"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://lce-obras.onrender.com/?perfil=cliente">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="m6 13 4-4 3 3 5-5M9 21h6m-3 0v-3"/></svg>
+            <div><h3>Cliente</h3><p>Consulta el avance validado en la Curva S y abre el informe semanal.</p></div>
+            <svg class="go" aria-hidden="true"><use href="#flecha"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://lce-obras.onrender.com/?perfil=admin">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4m7-5 4 2v4c0 3-1.5 5-4 6-2.5-1-4-3-4-6v-4z"/></svg>
+            <div><h3>Administrador</h3><p>Gestiona cuentas y permisos, ajusta la jornada y revisa la bitácora.</p></div>
+            <svg class="go" aria-hidden="true"><use href="#flecha"/></svg>
+          </a>
+        </li>
       </ul>
     </section>
   </main>
-  <footer class="footer"><div class="wrap">LCE Obras · La demostración usa datos ficticios y guarda los cambios en este navegador.</div></footer>
+  <footer class="wrap">LCE Obras · Los datos son ficticios y los cambios se guardan en este navegador. Para cambiar de perfil, cierra sesión desde tu cuenta.</footer>
 </body>
 </html>

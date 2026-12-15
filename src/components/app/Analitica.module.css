@@ -1,0 +1,180 @@
+.filtro,
+.opciones,
+.opciones button,
+.leyenda,
+.leyenda span,
+.estadoPartida,
+.indicador {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.filtro {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.5rem;
+  list-style: none;
+  cursor: pointer;
+  color: var(--primary);
+  font-size: .8125rem;
+  font-weight: 600;
+}
+.filtro::-webkit-details-marker { display: none; }
+.filtro svg { flex-shrink: 0; }
+.filtro::after {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  flex-shrink: 0;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+details[open] > .filtro::after { transform: translateY(2px) rotate(225deg); }
+
+.opciones {
+  width: fit-content;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: .675rem;
+  background: var(--muted);
+}
+.opciones button {
+  min-height: 2.125rem;
+  padding: .375rem .75rem;
+  cursor: pointer;
+  border-radius: .45rem;
+  font-size: .8125rem;
+  font-weight: 550;
+  color: var(--muted-foreground);
+}
+.opciones svg { width: 1rem; height: 1rem; }
+.opciones button:hover { color: var(--foreground); }
+.opciones [aria-pressed="true"] {
+  color: var(--primary);
+  background: var(--card);
+  box-shadow: 0 1px 3px #0b233820;
+}
+
+.leyenda {
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+  color: var(--muted-foreground);
+  font-size: .75rem;
+}
+.muestraPlan, .muestraReal { width: 1.25rem; border-radius: 3px; }
+.muestraPlan, .plan {
+  height: 1rem;
+  border: 1px solid color-mix(in srgb, var(--chart-1) 24%, transparent);
+  background: color-mix(in srgb, var(--chart-1) 12%, transparent);
+}
+.muestraReal, .real { height: .4rem; background: var(--chart-3); }
+.muestraCorte, .corte { border-left: 1.5px dashed var(--foreground); }
+.muestraCorte { height: .9rem; }
+
+.cronograma {
+  overflow: auto;
+  max-height: min(58vh, 34rem);
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  scrollbar-gutter: stable;
+}
+.filaCabecera, .fila {
+  display: grid;
+  grid-template-columns: minmax(11rem, 32%) minmax(0, 1fr) 11.25rem;
+  align-items: center;
+  gap: .3rem 1.375rem;
+  padding: 0 .875rem;
+  font-size: .75rem;
+  line-height: 1.25;
+}
+.filaCabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: 2.5rem;
+  background: var(--muted);
+  font-weight: 600;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.fila {
+  width: 100%;
+  min-height: 2.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+.fila:hover, .fila:focus-visible, .filaBarra:hover {
+  background-color: color-mix(in srgb, var(--primary) 5%, var(--card));
+}
+.fila:focus-visible { outline-offset: -2px; }
+.ventanas {
+  position: relative;
+  display: block;
+  height: 2.875rem;
+  overflow: hidden;
+  background-image: linear-gradient(to right, var(--chart-grid) 1px, transparent 1px);
+}
+.plan, .real, .corte {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 3px;
+}
+.corte { height: 100%; border-radius: 0; }
+.estadoPartida { font-size: .765rem; }
+.indicador {
+  border-radius: 5px;
+  padding: .3rem .5rem;
+  font-size: .72rem;
+  font-weight: 600;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.filaBarra {
+  width: 100%;
+  padding: .375rem .5rem;
+  border-radius: .5rem;
+  text-align: left;
+  cursor: pointer;
+}
+.comparativo {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.comparativo > * { min-width: 0; }
+.datosSemana tr[data-activo="true"] {
+  background: color-mix(in srgb, var(--primary) 7%, var(--card));
+}
+.datosSemana td:not(:first-child), .datosSemana th:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.datosSemana button {
+  min-height: 2rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+.datosSemana button:hover { text-decoration: underline; }
+
+@media (min-width: 80rem) {
+  .comparativo { grid-template-columns: minmax(0, 1.1fr) minmax(25rem, 1fr); }
+}
+@media (max-width: 51rem) {
+  .fila, .filaCabecera { grid-template-columns: minmax(0, 1fr); }
+  .filaCabecera { padding-inline: 1.5rem; }
+  .filaCabecera > span:not(:nth-child(2)) { display: none; }
+  .fila { padding-block: .625rem; }
+  .ventanas { height: 1.5rem; margin-inline: .625rem; }
+}
+@media print {
+  .comparativo { display: block; }
+  .comparativo figure { break-inside: avoid; margin-bottom: .75rem; }
+  .datosSemana tr[data-activo="true"] { background: transparent; }
+  .datosSemana button { min-height: 0; color: inherit; }
+  .cronograma { max-height: none; overflow: visible; }
+}

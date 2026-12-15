@@ -10,6 +10,21 @@ const supervisor = { id: "supervisor", rol: "supervisor_frente", frente: "civil"
 const reporte = (id, expedienteId, frente, estado, fecha = hoy) => ({ id, expedienteId, frente, estado, fecha, numero: 18 });
 const nc = (id, expedienteId, estado, fechaCompromiso) => ({ id, expedienteId, estado, fechaCompromiso });
 
+test("sin cuadrilla explícita el supervisor corrige solo devoluciones de su frente y obra", () => {
+  const cuadrillas = [
+    { id: "a", frente: "civil", expedienteId: obra.id },
+    { id: "b", frente: "electromecanico", expedienteId: obra.id },
+    { id: "c", frente: "civil", expedienteId: otra.id },
+  ];
+  const tareos = cuadrillas.map((c) => ({ id: "t-" + c.id, cuadrillaId: c.id, expedienteId: c.expedienteId, estado: "devuelto", fecha: hoy }));
+  const pendientes = pendientesDe({
+    usuario: { ...supervisor, cuadrillaId: undefined }, hoy, cuadrillas, expedientes: [obra, otra], tareos,
+    reportes: [], ncs: [], ordenes: [], pedidos: [],
+  });
+  assert.deepEqual(pendientes.filter((p) => p.seccion === "tareo").map((p) => [p.accion, p.hash, p.cantidad]),
+    [["Corregir", "#/tareo/obra-a/t-a", 1]]);
+});
+
 test("jefatura puede retomar un borrador, iniciar el otro frente y abrir solo las NC vencidas de su obra", () => {
   const pendientes = pendientesDe({ usuario: jefe, hoy, expedientes: [obra, otra],
     reportes: [reporte("civil", obra.id, "civil", "borrador"), reporte("ajeno", otra.id, "civil", "devuelto")],

@@ -291,8 +291,11 @@ export async function guardarBorrador(r: ReporteDiario, usuario: Usuario): Promi
   });
 }
 export async function guardarBorradorTareo(t: Tareo, usuario: Usuario): Promise<void> {
-  await exigirCuadrillaAsignada(t, usuario);
-  await idb.guardar("tareos", { ...t, syncEstado: "synced", actualizadoEn: new Date().toISOString() });
+  await conBloqueoReporte("tareo-" + t.id, async () => {
+    await exigirTareoEditable(t, usuario);
+    if (t.estado !== "borrador" && t.estado !== "devuelto") throw new Error("El tareo ya se envió.");
+    await idb.guardar("tareos", { ...t, syncEstado: "synced", actualizadoEn: new Date().toISOString() });
+  });
 }
 
 /* ================= config ================= */
@@ -446,25 +449,63 @@ export async function resolverConflicto(
   combinado?: Record<string, unknown>,
   usuario?: { id: string; rol?: string }
 ): Promise<void> {
-  let final: Record<string, unknown>;
-  if (resolucion === "mia") final = conf.local as Record<string, unknown>;
-  else if (resolucion === "otra") final = conf.servidor as Record<string, unknown>;
-  else final = { ...(conf.local as Record<string, unknown>), ...(combinado ?? {}) };
-  final.syncEstado = "synced";
-  final.versionLocal = ((final.versionLocal as number) ?? 1) + 1;
-  await idb.guardar(conf.entidad, final as { id: string });
-  await idb.eliminar("conflictos", conf.id);
-  await registrarBitacora(usuario ?? { id: "u-admin" }, conf.entidad, conf.entidadId, "sync", `Conflicto resuelto: ${resolucion}`);
+  if (!usuario || conf.entidad !== "reportes") throw new Error("Sin permiso para resolver este conflicto.");
+  await conBloqueoReporte(conf.entidadId, async () => {
+    const [actor, guardado, actual] = await Promise.all([
+      idb.porId<Usuario>("usuarios", usuario.id),
+      idb.porId<Conflicto>("conflictos", conf.id),
+      idb.porId<ReporteDiario & { conflictoForzado?: boolean }>("reportes", conf.entidadId),
+    ]);
+    if (!actor?.activo || actor.rol !== usuario.rol || !actual || actual.estado !== "borrador" ||
+      actual.revisionJefe || (actual.autorId ?? actual.creadoPor) !== actor.id) {
+      throw new Error("Solo puedes resolver conflictos de tus propios borradores disponibles.");
+    }
+    await exigirBorradorAsignado(actual, actor);
+    const local = guardado?.local as ReporteDiario | undefined;
+    const remoto = guardado?.servidor as ReporteDiario | undefined;
+    if (!guardado || guardado.entidad !== "reportes" || guardado.entidadId !== actual.id ||
+        local?.id !== actual.id || remoto?.id !== actual.id || actual.syncEstado !== "conflict" ||
+        local.versionLocal !== actual.versionLocal || local.actualizadoEn !== actual.actualizadoEn) {
+      throw new Error("La versión cambió o el conflicto ya fue resuelto. Actualiza la pantalla.");
+    }
+    // Solo se concilia el avance del ejemplo. Nunca se sustituyen firmas, estados ni autores.
+    const avanceDia = resolucion === "mia" ? actual.avanceDia : resolucion === "otra" ? remoto.avanceDia : combinado?.avanceDia;
+    if (typeof avanceDia !== "number" || !Number.isFinite(avanceDia) || avanceDia < 0 || avanceDia > 1) {
+      throw new Error("Escribe un porcentaje entre 0 y 100.");
+    }
+    const final = {
+      ...actual, avanceDia, syncEstado: "synced" as const,
+      avanceAcumulado: Math.min(1, Math.max(0, actual.avanceAcumulado - actual.avanceDia) + avanceDia),
+      versionLocal: Math.max(actual.versionLocal ?? 1, remoto.versionLocal ?? 1) + 1,
+      actualizadoPor: actor.id, actualizadoEn: new Date().toISOString(),
+    };
+    delete final.conflictoForzado;
+    await idb.guardar("reportes", final);
+    await idb.eliminar("conflictos", guardado.id);
+    await registrarBitacora(actor, "reportes", actual.id, "sync", `Conflicto resuelto · ${resolucion}`);
+  });
 }
 
 export async function simularConflicto(reporteId: string, usuario: { id: string; rol?: string }): Promise<void> {
-  const r = await idb.porId<ReporteDiario>("reportes", reporteId);
-  if (r) {
+  await conBloqueoReporte(reporteId, async () => {
+    const [r, actor] = await Promise.all([
+      idb.porId<ReporteDiario>("reportes", reporteId),
+      idb.porId<Usuario>("usuarios", usuario.id),
+    ]);
+    if (!actor?.activo || actor.rol !== usuario.rol || !r || r.estado !== "borrador" ||
+      r.revisionJefe || (r.autorId ?? r.creadoPor) !== actor.id) {
+      throw new Error("Solo puedes simular conflictos en tus propios borradores disponibles.");
+    }
+    await exigirBorradorAsignado(r, actor);
+    if (r.syncEstado === "pending" || r.syncEstado === "conflict" ||
+        (await getOutbox()).some((o) => o.entidad === "reportes" && o.entidadId === r.id)) {
+      throw new Error("El reporte ya tiene una operación pendiente.");
+    }
     await idb.guardar("reportes", { ...r, conflictoForzado: true, syncEstado: "pending" } as ReporteDiario);
     const op: OutboxOp = { id: uuid(), entidad: "reportes", entidadId: reporteId, accion: "guardar", fechaEncolada: new Date().toISOString(), reintentos: 0 };
     await idb.guardar("outbox", op);
     await registrarBitacora(usuario, "reportes", reporteId, "demo", "Conflicto simulado programado para la próxima sincronización");
-  }
+  });
 }
 
 /* ================= expedientes: escrituras con guardas ================= */
@@ -510,6 +551,9 @@ export async function asignarEquipo(
   if (usuario.rol !== "lider_proyecto" && usuario.rol !== "administrador") {
     throw new Error("Solo el Líder de Proyecto asigna Jefes de Obra y Supervisores");
   }
+  if (usuario.rol === "lider_proyecto" && expediente.liderId !== usuario.id) {
+    throw new Error("Sin permiso para asignar el equipo de esta obra");
+  }
   if (!jefesObraIds.length && !supervisoresIds.length) {
     throw new Error("Selecciona al menos un Jefe de Obra o Supervisor");
   }
@@ -530,7 +574,7 @@ export async function asignarEquipo(
   });
   const nuevo: Expediente = {
     ...expediente,
-    jefeObraId: jefes[0] ?? expediente.jefeObraId,
+    jefeObraId: jefes[0] ?? null,
     jefesObraIds: jefes,
     supervisoresIds: sups,
     asignaciones,
@@ -649,13 +693,24 @@ async function exigirCuadrillaAsignada(t: Tareo, usuario: Usuario): Promise<void
   }
 }
 
-export async function guardarTareo(t: Tareo, usuario: Usuario, detalle: string): Promise<Tareo> {
+async function exigirTareoEditable(t: Tareo, usuario: Usuario) {
   await exigirCuadrillaAsignada(t, usuario);
-  const nuevo = { ...t, autorId: t.autorId ?? usuario.id };
-  return guardarConOutbox("tareos", nuevo, usuario, detalle);
+  const previo = await idb.porId<Tareo>("tareos", t.id);
+  if (previo && (previo.expedienteId !== t.expedienteId || previo.cuadrillaId !== t.cuadrillaId ||
+    previo.estado === "enviado" || previo.estado === "validado" || previo.versionLocal !== t.versionLocal)) {
+    throw new Error("El tareo cambió o ya se envió. Vuelve a abrir la cuadrilla.");
+  }
 }
 
-/** Validación del Líder: operación de oficina, escribe directo (online). */
+export async function guardarTareo(t: Tareo, usuario: Usuario, detalle: string): Promise<Tareo> {
+  return conBloqueoReporte("tareo-" + t.id, async () => {
+    await exigirTareoEditable(t, usuario);
+    if (t.estado !== "enviado") throw new Error("Para editar el tareo usa el borrador.");
+    const nuevo = { ...t, autorId: t.autorId ?? usuario.id };
+    return guardarConOutbox("tareos", nuevo, usuario, detalle);
+  });
+}
+
 /* ---------- validación: solo el Líder responsable de la obra ---------- */
 
 async function exigirLiderDe(usuario: { id: string; rol?: string }, expedienteId: string): Promise<void> {
@@ -666,29 +721,40 @@ async function exigirLiderDe(usuario: { id: string; rol?: string }, expedienteId
   }
 }
 
-export async function validarReporte(r: ReporteDiario, usuario: { id: string; rol?: string }): Promise<void> {
-  await exigirLiderDe(usuario, r.expedienteId);
-  const actual = await getReporte(r.id);
+async function reporteParaDecision(referencia: ReporteDiario, usuario: { id: string; rol?: string }) {
+  await exigirLiderDe(usuario, referencia.expedienteId);
+  const actual = await getReporte(referencia.id);
   if (actual && esperaRevisionJefe(actual)) throw new Error("El reporte sigue pendiente de revisión por el Jefe de Obra");
-  const validado: ReporteDiario = {
-    ...r,
-    estado: "validado",
-    validadoPorId: usuario.id,
-    telemetria: { ...r.telemetria, validadoEn: new Date().toISOString() },
-  };
-  await guardarConOutbox("reportes", validado, usuario, `Reporte N.º ${r.numero} (${r.frente}) validado — Curva S recalculada`, "validar");
-  if (!r.rectificadoDe) return;
-  const original = await idb.porId<ReporteDiario>("reportes", r.rectificadoDe);
-  if (original) {
-    await guardarConOutbox("reportes", { ...original, estado: "rectificado" }, usuario, `Reporte N.º ${original.numero} reemplazado por su rectificación`, "rectificar");
+  if (!actual || actual.expedienteId !== referencia.expedienteId ||
+    actual.estado !== "enviado" || actual.versionLocal !== referencia.versionLocal) {
+    throw new Error("El reporte cambió o ya fue revisado. Actualiza la bandeja.");
   }
+  return actual;
 }
 
-export async function devolverReporte(r: ReporteDiario, comentario: string, usuario: { id: string; rol?: string }): Promise<void> {
-  await exigirLiderDe(usuario, r.expedienteId);
-  const actual = await getReporte(r.id);
-  if (actual && esperaRevisionJefe(actual)) throw new Error("El reporte sigue pendiente de revisión por el Jefe de Obra");
-  await guardarConOutbox("reportes", { ...r, estado: "devuelto", observaciones: comentario }, usuario, `Reporte N.º ${r.numero} devuelto con observaciones: ${comentario}`, "editar");
+export async function validarReporte(referencia: ReporteDiario, usuario: { id: string; rol?: string }): Promise<void> {
+  await conBloqueoReporte(referencia.id, async () => {
+    const r = await reporteParaDecision(referencia, usuario);
+    const validado: ReporteDiario = {
+      ...r, estado: "validado", validadoPorId: usuario.id,
+      telemetria: { ...r.telemetria, validadoEn: new Date().toISOString() },
+    };
+    await guardarConOutbox("reportes", validado, usuario, "Reporte N.º " + r.numero + " (" + r.frente + ") validado — Curva S recalculada", "validar");
+    if (!r.rectificadoDe) return;
+    const original = await idb.porId<ReporteDiario>("reportes", r.rectificadoDe);
+    if (original) {
+      await guardarConOutbox("reportes", { ...original, estado: "rectificado" }, usuario, "Reporte N.º " + original.numero + " reemplazado por su rectificación", "rectificar");
+    }
+  });
+}
+
+export async function devolverReporte(referencia: ReporteDiario, comentario: string, usuario: { id: string; rol?: string }): Promise<void> {
+  await conBloqueoReporte(referencia.id, async () => {
+    const r = await reporteParaDecision(referencia, usuario);
+    if (!comentario.trim()) throw new Error("Escribe el motivo de devolución.");
+    await guardarConOutbox("reportes", { ...r, estado: "devuelto", observaciones: comentario.trim() }, usuario,
+      "Reporte N.º " + r.numero + " devuelto con observaciones: " + comentario.trim(), "editar");
+  });
 }
 
 export async function solicitarRectificacion(
@@ -708,9 +774,15 @@ export async function solicitarRectificacion(
 }
 
 export async function validarTareo(t: Tareo, usuario: { id: string; rol?: string }): Promise<void> {
-  await exigirLiderDe(usuario, t.expedienteId);
-  const validado: Tareo = { ...t, estado: "validado", telemetria: { ...t.telemetria, validadoEn: new Date().toISOString() } };
-  await guardarConOutbox("tareos", validado, usuario, `Tareo ${t.fecha} (${t.cuadrillaId}) validado`, "validar");
+  await conBloqueoReporte("tareo-" + t.id, async () => {
+    await exigirLiderDe(usuario, t.expedienteId);
+    const actual = await idb.porId<Tareo>("tareos", t.id);
+    if (!actual || actual.estado !== "enviado" || actual.expedienteId !== t.expedienteId || actual.versionLocal !== t.versionLocal) {
+      throw new Error("El tareo cambió o ya fue revisado. Actualiza la bandeja.");
+    }
+    const validado: Tareo = { ...actual, estado: "validado", telemetria: { ...actual.telemetria, validadoEn: new Date().toISOString() } };
+    await guardarConOutbox("tareos", validado, usuario, "Tareo " + actual.fecha + " (" + actual.cuadrillaId + ") validado", "validar");
+  });
 }
 
 export async function guardarValorizacion(v: Valorizacion, usuario: { id: string; rol?: string }, detalle: string): Promise<Valorizacion> {

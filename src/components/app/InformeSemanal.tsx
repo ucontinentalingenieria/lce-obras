@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, CalendarDays, ChartNoAxesCombined, ClipboardCheck, Download, Printer, Target } from "lucide-react";
+import { ArrowUpRight, CalendarDays, ChartNoAxesCombined, ChevronLeft, ChevronRight, ClipboardCheck, Download, Printer, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -12,8 +12,9 @@ import * as repo from "@/lib/pwa/repository";
 import type { LineaBase, ReporteDiario, Tareo } from "@/lib/pwa/types";
 import { useApp } from "./AppRoot";
 import { Bloque, CabeceraPantalla, Cifra, Tarjeta, Vacio } from "./bits";
-import { GraficoBarrasDuales } from "./charts";
+import { GraficoSeries } from "./charts";
 import { crearCsv } from "./datosOficina";
+import styles from "./Analitica.module.css";
 
 type Datos = { obra: string; lineas: LineaBase[]; reportes: ReporteDiario[]; tareos: Tareo[] };
 const MOTIVOS: Record<string, string> = {
@@ -28,10 +29,11 @@ export default function InformeSemanal({ expedienteId }: { expedienteId?: string
   const obras = useMemo(() => filtroExpedientesPorRol(sesion, expedientes).filter((e) => e.estado !== "BORRADOR"), [expedientes, sesion]);
   const [obraElegida, setObraElegida] = useState(expedienteId ?? "");
   const [semanaElegida, setSemanaElegida] = useState("");
+  const [fechaElegida, setFechaElegida] = useState("");
   const [datos, setDatos] = useState<Datos>();
   const [error, setError] = useState("");
   const [reintento, setReintento] = useState(0);
-  const obra = obras.find((e) => e.id === obraElegida) ?? obras[0];
+  const obra = obraElegida ? obras.find((e) => e.id === obraElegida) : obras[0];
   const obraId = obra?.id;
 
   useEffect(() => {
@@ -57,6 +59,10 @@ export default function InformeSemanal({ expedienteId }: { expedienteId?: string
   const semana = semanas.find((s) => String(s.numero) === semanaElegida) ?? semanas[semanas.length - 1];
   const informe = linea && actual && semana ? resumirSemana(linea, actual.lineas, actual.reportes, actual.tareos, semana, hoy) : undefined;
   const rango = semana ? `${fmtFecha(semana.inicio)} al ${fmtFecha(semana.fin)}` : "";
+  const dia = informe?.filas.find((fila) => fila.fecha === fechaElegida)
+    ?? informe?.filas.findLast((fila) => fila.reportes.length)
+    ?? informe?.filas.at(-1);
+  const fuentes = actual?.reportes.filter((r) => dia?.reportes.includes(r.id)) ?? [];
 
   const exportar = () => {
     if (!informe || !obra || !semana) return;
@@ -76,21 +82,29 @@ export default function InformeSemanal({ expedienteId }: { expedienteId?: string
           </div>} />
       </div>
 
-      {!obra ? <Vacio>No hay obras iniciadas para informar.</Vacio> : <>
-        <Tarjeta className="no-print grid gap-3 sm:grid-cols-2 [&_[data-slot=select-trigger]]:w-full">
+      {!obra ? <Vacio>{obraElegida
+        ? <>El expediente solicitado no está disponible. <a className="font-medium text-primary underline" href="#/informe">Ver mis informes</a></>
+        : "No hay obras iniciadas para informar."}</Vacio> : <>
+        <Tarjeta className="no-print grid gap-3 items-end lg:grid-cols-2 [&_[data-slot=select-trigger]]:w-full">
           <div className="min-w-0 space-y-1.5">
             <Label htmlFor="informe-expediente">Expediente</Label>
-            <Select value={obra.id} onValueChange={(id) => { setObraElegida(id); setSemanaElegida(""); }}>
+            <Select value={obra.id} onValueChange={(id) => { window.location.hash = "#/informe/" + id; setObraElegida(id); setSemanaElegida(""); setFechaElegida(""); }}>
               <SelectTrigger id="informe-expediente"><SelectValue /></SelectTrigger>
               <SelectContent>{obras.map((e) => <SelectItem key={e.id} value={e.id}>{e.codigo} · {e.nombre}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           {semana && <div className="min-w-0 space-y-1.5">
             <Label htmlFor="informe-semana">Semana de obra</Label>
-            <Select value={String(semana.numero)} onValueChange={setSemanaElegida}>
-              <SelectTrigger id="informe-semana"><SelectValue /></SelectTrigger>
-              <SelectContent>{semanas.map((s) => <SelectItem key={s.numero} value={String(s.numero)}>Semana {s.numero} · {fmtFecha(s.inicio)} al {fmtFecha(s.fin)}</SelectItem>)}</SelectContent>
-            </Select>
+            <div className="flex items-center gap-1.5">
+              <Button variant="outline" size="icon" aria-label="Semana anterior" disabled={semana.numero === 1}
+                onClick={() => setSemanaElegida(String(semana.numero - 1))}><ChevronLeft aria-hidden="true" /></Button>
+              <Select value={String(semana.numero)} onValueChange={setSemanaElegida}>
+                <SelectTrigger id="informe-semana" className="min-w-0 flex-1"><SelectValue /></SelectTrigger>
+                <SelectContent>{semanas.map((s) => <SelectItem key={s.numero} value={String(s.numero)}>Semana {s.numero} · {fmtFecha(s.inicio)} al {fmtFecha(s.fin)}</SelectItem>)}</SelectContent>
+              </Select>
+              <Button variant="outline" size="icon" aria-label="Semana siguiente" disabled={semana.numero === semanas.length}
+                onClick={() => setSemanaElegida(String(semana.numero + 1))}><ChevronRight aria-hidden="true" /></Button>
+            </div>
           </div>}
         </Tarjeta>
 
@@ -109,29 +123,53 @@ export default function InformeSemanal({ expedienteId }: { expedienteId?: string
               </header>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <Cifra etiqueta="Avance al inicio" valor={fmtPct(informe.inicio)} icono={Target} />
-                <Cifra etiqueta="Avance validado al corte" valor={fmtPct(informe.avance)} icono={ChartNoAxesCombined} />
+                <Cifra etiqueta="Avance validado al corte" valor={fmtPct(informe.avance)} icono={ChartNoAxesCombined} tono="teal" />
                 <Cifra etiqueta="Programado al corte" valor={fmtPct(informe.programado)} icono={CalendarDays} />
-                <Cifra etiqueta="Reportes validados" valor={informe.reportes} sub={`${informe.diasConReporte} días con reporte`} icono={ClipboardCheck} />
+                <Cifra etiqueta="Reportes validados" valor={informe.reportes} sub={`${informe.diasConReporte} de ${informe.filas.length} días con reporte`} icono={ClipboardCheck} />
               </div>
-              <p className="text-xs text-muted-foreground">Corte {fmtFecha(informe.corte)}{informe.desvioPp !== null ? ` · Desvío acumulado: ${informe.desvioPp > 0 ? "+" : ""}${fmtNum(informe.desvioPp, 1)} pp` : ""}{verHoras && informe.horas !== null ? ` · ${fmtNum(informe.horas, 1)} HH de tareo validado` : ""}</p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground tnum">
+                <span>Corte {fmtFecha(informe.corte)}</span>
+                {informe.desvioPp !== null && <span>Desvío acumulado <strong className={informe.desvioPp < 0 ? "text-destructive" : "text-success"}>
+                  {informe.desvioPp > 0 ? "+" : ""}{fmtNum(informe.desvioPp, 1)} pp
+                </strong></span>}
+                {verHoras && informe.horas !== null && <span>{fmtNum(informe.horas, 1)} HH de tareo validado</span>}
+              </div>
             </Tarjeta>
 
             <Tarjeta className="space-y-3">
-              <Bloque titulo="Avance diario de la semana" desc="Comparación de los incrementos diarios. El guion indica un día sin avance validado.">
-                <div className="no-print">
-                  <GraficoBarrasDuales aria="Avance diario programado frente al validado" alto={220}
-                    nombreA="Programado" nombreB="Validado" formato={(v) => fmtPct(v, 1)}
-                    datos={informe.filas.map((fila) => ({ etiqueta: fmtFecha(fila.fecha).slice(0, 5), a: fila.programado, b: fila.validado }))} />
-                </div>
-                <div className="overflow-auto rounded-lg border border-border">
-                  <table className="tabla-monocroma print-table min-w-[22rem]" aria-label="Avance y reportes por día">
+              <Bloque titulo="Avance diario de la semana" desc="Cada barra muestra el avance de un día. El guion indica que falta el dato.">
+                <div className={styles.comparativo}>
+                  <GraficoSeries aria="Avance diario programado frente al validado" alto={214}
+                    etiquetas={informe.filas.map((fila) => fmtFecha(fila.fecha).slice(0, 5))}
+                    series={[
+                      { nombre: "Programado", tipo: "barra", color: "var(--chart-1)", valores: informe.filas.map((fila) => fila.programado) },
+                      { nombre: "Validado", tipo: "barra", color: "var(--chart-3)", valores: informe.filas.map((fila) => fila.validado) },
+                    ]}
+                    formato={(v) => fmtPct(v, 1)} tabla={false}
+                    seleccion={informe.filas.findIndex((fila) => fila === dia)}
+                    onSeleccionar={(i) => setFechaElegida(informe.filas[i].fecha)}
+                    textoSeleccionar="" />
+                <div className="overflow-auto self-start rounded-lg border border-border">
+                  <table className={`tabla-monocroma print-table min-w-[22rem] ${styles.datosSemana}`} aria-label="Avance y reportes por día">
                     <thead><tr><th scope="col">Día</th><th scope="col">Programa</th><th scope="col">Validado</th><th scope="col">Reportes</th>{verHoras && <th scope="col">HH</th>}</tr></thead>
-                    <tbody>{informe.filas.map((fila) => <tr key={fila.fecha}>
-                      <td className="tnum whitespace-nowrap">{fmtFecha(fila.fecha)}</td><td className="tnum">{fmtPct(fila.programado)}</td><td className="tnum">{fmtPct(fila.validado)}</td>
+                    <tbody>{informe.filas.map((fila) => <tr key={fila.fecha} data-activo={dia === fila}>
+                      <td className="tnum whitespace-nowrap">
+                        <button type="button" aria-pressed={dia === fila} onClick={() => setFechaElegida(fila.fecha)}>{fmtFecha(fila.fecha)}</button>
+                      </td>
+                      <td>{fmtPct(fila.programado)}</td><td>{fmtPct(fila.validado)}</td>
                       <td className="tnum">{fila.reportes.length}</td>{verHoras && <td className="tnum">{fmtNum(fila.horas, 1)}</td>}
                     </tr>)}</tbody>
                   </table>
                 </div>
+                </div>
+                {dia && <div className="no-print flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-3 text-sm" aria-live="polite">
+                  <strong>Reportes del {fmtFecha(dia.fecha)}</strong>
+                  {fuentes.length ? fuentes.map((r) => (
+                    <a key={r.id} href={`#/reporte/${r.id}`} className="inline-flex min-h-9 items-center gap-1 font-medium text-primary hover:underline">
+                      {r.frente === "civil" ? "Civil y montaje" : "Electromecánico"} <ArrowUpRight size={15} aria-hidden="true" />
+                    </a>
+                  )) : <span className="text-muted-foreground">Sin reportes validados.</span>}
+                </div>}
               </Bloque>
             </Tarjeta>
 

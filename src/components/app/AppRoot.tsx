@@ -18,12 +18,15 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
+import { contadoresMenu, pendientesDe } from "@/lib/pwa/domain/pendientes";
+import { Input } from "@/components/ui/input";
 import { Buscador } from "./Buscador";
 import {
   BadgeCheck, Bell, Boxes, Building2, CalendarDays, ClipboardList, FolderKanban, Gauge,
   HardHat, Info, KeyRound, LayoutGrid, LineChart, LogOut, MoreHorizontal, Network,
   NotebookPen, Package, RefreshCcw, ScrollText, Settings2, ShieldAlert, Stamp, Timer,
   TriangleAlert, UsersRound, Wallet, Wifi, WifiOff, ChevronRight, Contrast,
+  PanelLeftClose, PanelLeftOpen, CircleHelp, Moon, ChevronDown,
   type LucideIcon,
 } from "lucide-react";
 import styles from "./AppRoot.module.css";
@@ -34,10 +37,11 @@ interface AppCtx {
   sesion: Usuario;
   setSesion: (u: Usuario | null) => void;
   config: ConfigApp;
-  actualizarConfig: (c: Partial<ConfigApp>) => void;
+  actualizarConfig: (c: Partial<ConfigApp>) => Promise<boolean>;
   enLinea: boolean;
   simOffline: boolean;
   setSimOffline: (v: boolean) => void;
+  ejecutarSync: () => Promise<void>;
   pendientes: number;
   version: number;
   bump: () => void;
@@ -60,6 +64,7 @@ export interface ItemNav {
   hash: string;
   titulo: string;
   icono: LucideIcon;
+  cantidad?: number;
 }
 
 export const NAV_ITEMS: ItemNav[] = [
@@ -105,7 +110,7 @@ const PRINCIPALES_MOVIL: Record<Rol, string[]> = {
   lider_proyecto: ["panel", "validar", "expedientes", "curva-s"],
   jefe_obra: ["panel", "reportes", "tareo", "expedientes"],
   supervisor_frente: ["panel", "reportes", "tareo", "hse"],
-  cliente: ["cliente", "curva-s", "alertas"],
+  cliente: ["cliente", "curva-s", "informe", "alertas"],
 };
 
 const TITULOS_PANEL: Partial<Record<Rol, string>> = {
@@ -122,6 +127,7 @@ const ROTULOS_MOVIL: Record<string, string> = {
   "#/config": "Ajustes",
   "#/hse": "Seguridad",
   "#/cliente": "Mi obra",
+  "#/informe": "Informe",
 };
 
 function inicioPorRol(rol: Rol): string {
@@ -187,6 +193,9 @@ export default function AppRoot() {
   const [expedientes, setExpedientes] = useState<Expediente[]>([]);
   const [hash, setHash] = useState("");
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [compacto, setCompacto] = useState(false);
+  const [guia, setGuia] = useState(false);
+  const [cuentas, setCuentas] = useState<{ usuario: string; secciones: Record<string, number> }>();
   const [ultimaSync, setUltimaSync] = useState<string | null>(null);
   const sincronizando = useRef(false);
   const ultimoDenegado = useRef<string | null>(null);
@@ -202,6 +211,14 @@ export default function AppRoot() {
         }
         await repo.sembrar();
         const s = await getSesionVigente();
+        const url = new URL(window.location.href);
+        if (s && url.searchParams.has("perfil")) {
+          if (url.searchParams.get("perfil") !== s.usuario) {
+            toast.info("Ya tienes una sesión abierta. Para probar otro perfil, cierra sesión desde tu cuenta.");
+          }
+          url.searchParams.delete("perfil");
+          window.history.replaceState(window.history.state, "", url);
+        }
         setSesionEstado(s);
         setConfigEstado(await repo.getConfig());
         setUltimaSync(await repo.getUltimaSync());
@@ -257,47 +274,45 @@ export default function AppRoot() {
   const enLinea = !simOffline && !navegOfflineReal;
 
   /* sincronización simulada automática */
-  const ejecutarSync = useCallback(
-    async (silencioso = false) => {
-      if (sincronizando.current || !enLinea) return;
-      const ops = await repo.getOutbox();
-      if (!ops.length) return;
-      sincronizando.current = true;
-      if (!silencioso) toast.info(`Sincronizando ${ops.length} operación(es)…`);
-      const res = await repo.sincronizar(true, sesion ?? { id: "u-admin" });
+  const ejecutarSync = useCallback(async () => {
+    if (sincronizando.current || !enLinea || !sesion) return;
+    sincronizando.current = true;
+    try {
+      const res = await repo.sincronizar(true, sesion);
       await refrescarPendientes();
-      bump();
-      sincronizando.current = false;
-      if (res.conflictos > 0) {
-        toast.warning(`Sincronización con ${res.conflictos} conflicto(s). Revísalos en Sincronización.`);
-      } else if (res.sincronizados > 0) {
-        toast.success(`${res.sincronizados} operación(es) sincronizada(s) ✓`);
+      if (res.conflictos || res.sincronizados) bump();
+      if (res.conflictos) {
+        toast.warning("Hay conflictos pendientes. Revísalos en Sincronización.");
+      } else if (res.sincronizados) {
+        toast.success(res.sincronizados === 1 ? "Se sincronizó una operación" : res.sincronizados + " operaciones sincronizadas");
       }
-    },
-    [enLinea, sesion, refrescarPendientes, bump]
-  );
+    } catch {
+      toast.error("No se pudo sincronizar. Revisa los pendientes del equipo.");
+    } finally {
+      sincronizando.current = false;
+    }
+  }, [enLinea, sesion, refrescarPendientes, bump]);
 
   useEffect(() => {
-    if (enLinea && listo) ejecutarSync(true);
-  }, [enLinea, listo, pendientes, ejecutarSync]);
+    if (listo && enLinea && sesion && pendientes > 0) void ejecutarSync();
+  }, [enLinea, listo, sesion, pendientes, ejecutarSync]);
 
-  const setSimOffline = useCallback(
-    (v: boolean) => {
-      setSimOfflineEstado(v);
-      if (!v) {
-        toast.success("Con conexión — iniciando sincronización…");
-        setTimeout(() => ejecutarSync(), 400);
-      } else {
-        toast.info("Sin conexión — los registros quedan en cola local (↻ Pendiente)");
-      }
-    },
-    [ejecutarSync]
-  );
+  const setSimOffline = useCallback((v: boolean) => {
+    setSimOfflineEstado(v);
+    if (v) toast.info("Sin conexión simulada. Los registros quedan pendientes en el equipo.");
+    else toast.info(navigator.onLine ? "Conexión restablecida" : "Simulación desactivada. El equipo sigue sin conexión.");
+  }, []);
 
   const setSesion = useCallback(async (u: Usuario | null) => {
     // Reinicia el menú lateral: evita que el Sheet quede abierto al cambiar de sesión.
     setMenuAbierto(false);
+    setGuia(false);
     if (u) {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("perfil")) {
+        url.searchParams.delete("perfil");
+        window.history.replaceState(window.history.state, "", url);
+      }
       const actual = window.location.hash;
       const destino = rutaPermitida(u.rol, seccionDe(actual)) ? actual : inicioPorRol(u.rol);
       setHash(destino);
@@ -305,25 +320,46 @@ export default function AppRoot() {
       if (actual !== destino) window.location.hash = destino;
     } else {
       await cerrarSesion();
+      setSimOfflineEstado(false);
       setHash("");
       setSesionEstado(null);
       window.location.hash = "";
     }
   }, []);
 
-  const actualizarConfig = useCallback((c: Partial<ConfigApp>) => {
-    setConfigEstado((prev) => {
-      const nuevo = { ...prev, ...c };
-      repo.setConfig(nuevo);
-      return nuevo;
-    });
-  }, []);
+  const actualizarConfig = useCallback(async (c: Partial<ConfigApp>) => {
+    try {
+      const nuevo = { ...config, ...c };
+      await repo.setConfig(nuevo);
+      setConfigEstado(nuevo);
+      return true;
+    } catch {
+      toast.error("No se pudieron guardar los cambios en este equipo.");
+      return false;
+    }
+  }, [config]);
 
   const hoy = config.fechaSimulada ?? hoyISO();
+  useEffect(() => {
+    if (!sesion || !["jefe_obra", "supervisor_frente", "lider_proyecto"].includes(sesion.rol)) return;
+    let vigente = true;
+    Promise.all([repo.getReportes(), repo.getTareos(), repo.getPedidos(), repo.getOrdenes(), repo.getNcs(), repo.getCuadrillas()])
+      .then(([reportes, tareos, pedidos, ordenes, ncs, cuadrillas]) => {
+        if (!vigente) return;
+        const tareas = pendientesDe({ usuario: sesion, hoy, expedientes, reportes, tareos, pedidos, ordenes, ncs, cuadrillas });
+        setCuentas({ usuario: sesion.id, secciones: contadoresMenu(tareas) });
+      }).catch(() => { if (vigente) setCuentas(undefined); });
+    return () => { vigente = false; };
+  }, [sesion, hoy, expedientes, version]);
+
   const ruta = hash || (sesion ? inicioPorRol(sesion.rol) : "#/panel");
   const partes = ruta.replace(/^#\//, "").split("/");
   const seccion = partes[0] || "panel";
-  const autorizado = !sesion || rutaPermitida(sesion.rol, seccion);
+  const misExpedientes = sesion ? filtroExpedientesPorRol(sesion, expedientes) : [];
+  const conObra = ["panel", "cliente", "expediente", "reportes", "control", "curva-s", "informe", "tareo", "recursos", "costos", "equipos", "ordenes", "materiales", "nc", "hse", "actas"].includes(seccion);
+  const expedienteParam = conObra ? partes[1] : seccion === "reporte" && partes[1] === "nuevo" ? partes[2] : undefined;
+  const expedienteActual = misExpedientes.find((e) => e.id === expedienteParam) ?? null;
+  const autorizado = !sesion || (rutaPermitida(sesion.rol, seccion) && (!expedienteParam || !!expedienteActual));
 
   useEffect(() => {
     if (autorizado || !sesion) {
@@ -367,35 +403,40 @@ export default function AppRoot() {
   }
 
   /* cada usuario trabaja solo con las obras que le corresponden */
-  const misExpedientes = filtroExpedientesPorRol(sesion, expedientes);
   const miExpediente =
     misExpedientes.find(
       (e) =>
         (sesion.rol === "jefe_obra" && (e.jefeObraId === sesion.id || (e.jefesObraIds ?? []).includes(sesion.id))) ||
         (sesion.expedienteId && e.id === sesion.expedienteId)
     ) ?? null;
-  const expedienteParam = partes[1];
-  const expedienteActual = expedienteParam ? misExpedientes.find((e) => e.id === expedienteParam) ?? null : null;
 
   const ctx: AppCtx = {
-    sesion, setSesion, config, actualizarConfig, enLinea, simOffline, setSimOffline,
+    sesion, setSesion, config, actualizarConfig, enLinea, simOffline, setSimOffline, ejecutarSync,
     pendientes, version, bump, hoy, expedientes: misExpedientes, miExpediente, expedienteActual,
   };
 
   /* El menú usa el permiso de ruta y evita repetir el inicio de Administrador y Cliente. */
   const items = NAV_ITEMS.filter(
     (i) => rutaPermitida(sesion.rol, seccionDe(i.hash)) && !(INICIOS[sesion.rol] !== "panel" && i.hash === "#/panel")
-  ).map((i) => i.hash === "#/panel" ? { ...i, titulo: TITULOS_PANEL[sesion.rol] ?? i.titulo } : i);
+  ).map((i) => ({
+    ...i,
+    titulo: i.hash === "#/panel" ? TITULOS_PANEL[sesion.rol] ?? i.titulo : i.titulo,
+    cantidad: cuentas?.usuario === sesion.id ? cuentas.secciones[seccionDe(i.hash)] : undefined,
+  }));
   const itemActivo = menuActivo(ruta, sesion.rol);
 
   return (
     <Ctx.Provider value={ctx}>
-      <div className={styles.shell}>
+      <div className={styles.shell} data-compacto={compacto}>
         <a href="#contenido-lce" className={styles.saltar} onClick={(event) => {
           event.preventDefault();
           document.getElementById("contenido-lce")?.focus();
         }}>Ir al contenido</a>
         <Encabezado
+          items={items}
+          compacto={compacto}
+          alternarMenu={() => setCompacto(!compacto)}
+          abrirGuia={() => setGuia(true)}
           enLinea={enLinea}
           pendientes={pendientes}
           ultimaSync={ultimaSync}
@@ -424,7 +465,7 @@ export default function AppRoot() {
         <NavInferior items={items} itemActivo={itemActivo} rol={sesion.rol} />
         <BadgeSync pendientes={pendientes} enLinea={enLinea} ruta={ruta} />
       </div>
-      {autorizado && <TourGuiado rol={sesion.rol} nombreRol={ETIQUETA_ROL[sesion.rol]} />}
+      {guia && <TourGuiado cerrar={() => setGuia(false)} rol={sesion.rol} nombreRol={ETIQUETA_ROL[sesion.rol]} />}
     </Ctx.Provider>
   );
 }
@@ -494,14 +535,14 @@ function CampanaAlertas() {
         const cache = window.localStorage.getItem(`clima-${hoy}`);
         if (cache) climaHoy = (JSON.parse(cache) as { condicion: typeof climaHoy }).condicion ?? null;
       } catch { /* sin caché */ }
-      const [expedientes, reportes, tareos, valorizaciones, pedidos, ordenes, ncs, outbox] = await Promise.all([
+      const [expedientes, reportes, tareos, valorizaciones, pedidos, ordenes, ncs, outbox, cuadrillas] = await Promise.all([
         repo.getExpedientes(), repo.getReportes(), repo.getTareos(), repo.getValorizaciones(),
-        repo.getPedidos(), repo.getOrdenes(), repo.getNcs(), repo.getOutbox(),
+        repo.getPedidos(), repo.getOrdenes(), repo.getNcs(), repo.getOutbox(), repo.getCuadrillas(),
       ]);
       const { ahoraHHMM } = await import("@/lib/pwa/format");
       const lista = calcularAlertas({
         sesion, hoy, ahoraHHMM: ahoraHHMM(), horaLimite: config.horaLimiteEnvio,
-        expedientes, reportes, tareos, valorizaciones, pedidos, ordenes, ncs, outbox, climaHoy,
+        expedientes, reportes, tareos, valorizaciones, pedidos, ordenes, ncs, outbox, cuadrillas, climaHoy,
       });
       if (vivo) setAlertas(lista.filter((alerta) => rutaPermitida(sesion.rol, seccionDe(alerta.hash))));
     })();
@@ -567,7 +608,7 @@ function BadgeSync({ pendientes, enLinea, ruta }: { pendientes: number; enLinea:
   const { simOffline, setSimOffline, sesion } = useApp();
   if (!rutaPermitida(sesion.rol, "outbox") || pendientes === 0 || ruta.startsWith("#/outbox")) return null;
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 z-40 no-print animate-in fade-in slide-in-from-bottom-2" role="status">
+    <div className="hidden lg:block fixed bottom-6 right-4 z-40 no-print animate-in fade-in slide-in-from-bottom-2" role="status">
       <div className="flex items-center gap-2 rounded-full border border-border bg-card/95 backdrop-blur px-3.5 py-2.5 shadow-lift">
         <span className="relative flex h-2.5 w-2.5">
           <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${enLinea ? "bg-[#0fb5a6]" : "bg-[#ffa64d]"}`} />
@@ -592,17 +633,45 @@ function BadgeSync({ pendientes, enLinea, ruta }: { pendientes: number; enLinea:
 /* ---------- encabezado ---------- */
 
 function Encabezado({
-  enLinea, pendientes, ultimaSync, menuAbierto, setMenuAbierto, modulo,
+  enLinea, pendientes, ultimaSync, menuAbierto, setMenuAbierto, modulo, items, compacto, alternarMenu, abrirGuia,
 }: {
   enLinea: boolean;
   pendientes: number;
   ultimaSync: string | null;
   menuAbierto: boolean;
+  items: ItemNav[];
+  compacto: boolean;
+  alternarMenu: () => void;
+  abrirGuia: () => void;
   setMenuAbierto: (v: boolean) => void;
   modulo?: string;
 }) {
   const { sesion, setSesion, config, actualizarConfig, simOffline, setSimOffline, miExpediente, expedienteActual } = useApp();
   const expediente = expedienteActual ?? miExpediente;
+  const [cambioClave, setCambioClave] = useState(false);
+  const [guardandoClave, setGuardandoClave] = useState(false);
+  const [errorClave, setErrorClave] = useState("");
+  const cambiar = async (evento: React.FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    if (guardandoClave) return;
+    const datos = new FormData(evento.currentTarget);
+    const clave = String(datos.get("clave") ?? "");
+    if (clave.trim().length < 6 || clave !== datos.get("repetida")) {
+      setErrorClave("Usa al menos seis caracteres y escribe la misma contraseña en ambos campos.");
+      return;
+    }
+    setGuardandoClave(true);
+    try {
+      const { cambiarClave } = await import("@/lib/pwa/auth");
+      setSesion(await cambiarClave(sesion, clave));
+      setCambioClave(false);
+      toast.success("Contraseña actualizada en este navegador.");
+    } catch {
+      setErrorClave("No se pudo guardar la contraseña. Vuelve a intentarlo.");
+    } finally {
+      setGuardandoClave(false);
+    }
+  };
   const iniciales = sesion.nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("");
   const conexion = simOffline ? "Sin red (simulado)" : enLinea ? "En línea" : "Sin conexión";
   const indicador = (
@@ -620,6 +689,9 @@ function Encabezado({
       </a>
       <div className={styles.cabecera}>
         <div className={styles.contexto}>
+          <button type="button" className={styles.iconoCabecera} aria-label={compacto ? "Ampliar menú" : "Contraer menú"} aria-expanded={!compacto} onClick={alternarMenu}>
+            {compacto ? <PanelLeftOpen className="size-[18px]" /> : <PanelLeftClose className="size-[18px]" />}
+          </button>
           <span>LCE Obras</span>
           {modulo && <><ChevronRight className="size-3.5 shrink-0" aria-hidden="true" /><strong>{modulo}</strong></>}
           {expediente && (
@@ -630,7 +702,10 @@ function Encabezado({
         </div>
         <span className={styles.rolMovil}>{ETIQUETA_ROL[sesion.rol]}</span>
         <div className={styles.acciones}>
-          {rutaPermitida(sesion.rol, "reporte") && <Buscador />}
+          <Buscador secciones={items} />
+          <button className={styles.ayuda} onClick={abrirGuia} type="button" title="Guía de mi perfil" aria-label="Guía de mi perfil">
+            <CircleHelp className="size-[19px]" aria-hidden />
+          </button>
           <div aria-live="polite">
             {rutaPermitida(sesion.rol, "outbox") ? (
               <a href="#/outbox" className={styles.estadoConexion} data-online={enLinea}
@@ -641,21 +716,22 @@ function Encabezado({
           </div>
           {rutaPermitida(sesion.rol, "alertas") && <CampanaAlertas />}
           {(sesion.rol === "jefe_obra" || sesion.rol === "supervisor_frente") && (
-            <label className="hidden shrink-0 items-center gap-2 rounded-lg border border-border px-2.5 py-2 text-xs xl:flex">
+            <label className={styles.simular}>
               <Switch checked={simOffline} onCheckedChange={setSimOffline} aria-label="Simular sin conexión" />
               Simular sin conexión
             </label>
           )}
-          <Sheet open={menuAbierto} onOpenChange={setMenuAbierto}>
+          <Sheet open={menuAbierto} onOpenChange={(v) => { setCambioClave(false); setErrorClave(""); setMenuAbierto(v); }}>
             <SheetTrigger asChild>
               <button type="button" className={styles.cuenta} aria-label="Cuenta y preferencias">
                 <Avatar className="size-8">
                   <AvatarFallback className={styles.iniciales}>{iniciales}</AvatarFallback>
                 </Avatar>
                 <span className={styles.usuario}>
-                  <strong>{sesion.nombre}</strong>
+                  <strong>{sesion.nombre.split(" — ")[0]}</strong>
                   <span>{ETIQUETA_ROL[sesion.rol]}</span>
                 </span>
+                <ChevronDown aria-hidden className={styles.flechaCuenta} />
               </button>
             </SheetTrigger>
             <SheetContent side="right" className="flex h-full w-[min(22rem,90vw)] flex-col gap-0 p-0">
@@ -664,6 +740,20 @@ function Encabezado({
                 <SheetDescription>{sesion.nombre} · {ETIQUETA_ROL[sesion.rol]}</SheetDescription>
               </SheetHeader>
               <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                <button type="button" className={styles.accionCuenta} onClick={() => { setMenuAbierto(false); abrirGuia(); }}>
+                  <CircleHelp className="size-4" aria-hidden /> Guía de mi perfil
+                </button>
+                <button type="button" className={styles.accionCuenta} aria-pressed={config.modoOscuro}
+                  onClick={() => actualizarConfig({ modoOscuro: !config.modoOscuro })}>
+                  <Moon className="size-4" aria-hidden /> Modo oscuro
+                  <span>{config.modoOscuro ? "Activado" : "Desactivado"}</span>
+                </button>
+                {(sesion.rol === "jefe_obra" || sesion.rol === "supervisor_frente") && (
+                  <label className={styles.accionCuenta}>
+                    <WifiOff className="size-4" aria-hidden /> Simular sin conexión
+                    <Switch checked={simOffline} onCheckedChange={setSimOffline} className="ml-auto" />
+                  </label>
+                )}
                 <button
                   className={styles.accionCuenta}
                   type="button"
@@ -677,18 +767,21 @@ function Encabezado({
                 <button
                   className={styles.accionCuenta}
                   type="button"
-                  onClick={async () => {
-                    const nueva = window.prompt("Nueva contraseña (mínimo 6 caracteres):");
-                    if (!nueva || nueva.length < 6) return;
-                    const { cambiarClave } = await import("@/lib/pwa/auth");
-                    const actualizado = await cambiarClave(sesion, nueva);
-                    if (actualizado) setSesion(actualizado);
-                    toast.success("Contraseña actualizada");
-                  }}
+                  onClick={() => { setCambioClave(!cambioClave); setErrorClave(""); }}
+                  aria-expanded={cambioClave}
                 >
                   <KeyRound className="size-4 shrink-0" aria-hidden="true" />
                   Cambiar contraseña
                 </button>
+                {cambioClave && (
+                  <form onSubmit={cambiar} className="mx-2 mb-3 grid gap-3 rounded-xl bg-muted p-3 text-sm">
+                    <label>Nueva contraseña<Input required type="password" name="clave" minLength={6} autoComplete="new-password" className="mt-1" /></label>
+                    <label>Repetir contraseña<Input required type="password" name="repetida" minLength={6} autoComplete="new-password" className="mt-1" /></label>
+                    <p className="text-xs text-muted-foreground">El cambio se guarda en este navegador.</p>
+                    {errorClave && <p role="alert" className="text-xs text-destructive">{errorClave}</p>}
+                    <Button disabled={guardandoClave}>{guardandoClave ? "Guardando…" : "Guardar contraseña"}</Button>
+                  </form>
+                )}
                 <button className={styles.accionCuenta} type="button" onClick={() => setSesion(null)}>
                   <LogOut className="size-4 shrink-0 text-destructive" aria-hidden="true" />
                   Cerrar sesión
@@ -745,9 +838,10 @@ function MenuAgrupado({ items, itemActivo, onNavegar }: { items: ItemNav[]; item
 function ItemMenu({ item, activo, onNavegar }: { item: ItemNav; activo: boolean; onNavegar?: () => void }) {
   const Icono = item.icono;
   return (
-    <a href={item.hash} onClick={onNavegar} aria-current={activo ? "page" : undefined} className={styles.item}>
+    <a href={item.hash} onClick={onNavegar} aria-current={activo ? "page" : undefined} title={item.titulo} aria-label={item.titulo} className={styles.item}>
       <Icono className="size-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
       <span>{item.titulo}</span>
+      {Boolean(item.cantidad) && <strong className={styles.pendientes}>{item.cantidad}</strong>}
     </a>
   );
 }
@@ -819,12 +913,12 @@ function Contenido({ ruta }: { ruta: string }) {
     case "expedientes":
       return <ExpedientesPantalla />;
     case "expediente":
-      return <ExpedientesPantalla expedienteId={param} pestaña={partes[2]} />;
+      return <ExpedientesPantalla key={param} expedienteId={param} pestaña={partes[2]} />;
     case "reportes":
-      return <ReportesLista />;
+      return <ReportesLista key={param ?? "todos"} />;
     case "reporte":
-      if (param === "nuevo") return <ReporteWizard modo="nuevo" expedienteNuevo={partes[2]} frenteNuevo={partes[3]} />;
-      if (param) return <ReporteWizard modo="editar" reporteId={param} />;
+      if (param === "nuevo") return <ReporteWizard key={ruta} modo="nuevo" expedienteNuevo={partes[2]} frenteNuevo={partes[3]} />;
+      if (param) return <ReporteWizard key={ruta} modo="editar" reporteId={param} />;
       return <ReportesLista />;
     case "validar":
       return <BandejaValidacion />;
@@ -837,13 +931,13 @@ function Contenido({ ruta }: { ruta: string }) {
     case "organigrama":
       return <OrganigramaPantalla />;
     case "tareo":
-      return <TareoPantalla key={param ?? "general"} expedienteId={param} />;
+      return <TareoPantalla key={ruta} expedienteId={param} tareoId={partes[2]} />;
     case "recursos":
       return <RecursosPantalla key={param ?? "general"} expedienteId={param} />;
     case "costos":
       return <CostosPantalla key={param ?? "general"} expedienteId={param} />;
     case "cliente":
-      return <PortalCliente />;
+      return <PortalCliente key={param ?? "general"} />;
     case "bitacora":
       return <BitacoraPantalla />;
     case "outbox":
@@ -857,17 +951,17 @@ function Contenido({ ruta }: { ruta: string }) {
     case "usuarios":
       return <UsuariosPantalla />;
     case "equipos":
-      return <PantallaEquipos />;
+      return <PantallaEquipos key={param ?? "general"} />;
     case "ordenes":
-      return <PantallaOrdenes />;
+      return <PantallaOrdenes key={param ?? "general"} />;
     case "materiales":
-      return <PantallaMateriales />;
+      return <PantallaMateriales key={param ?? "general"} />;
     case "nc":
-      return <PantallaNC />;
+      return <PantallaNC key={param ?? "general"} />;
     case "hse":
-      return <PantallaHSE />;
+      return <PantallaHSE key={param ?? "general"} />;
     case "actas":
-      return <PantallaActas />;
+      return <PantallaActas key={param ?? "general"} />;
     case "alertas":
       return <CentroAlertas />;
     default:

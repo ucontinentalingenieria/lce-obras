@@ -32,7 +32,7 @@ export default function RecursosPantalla({ expedienteId }: { expedienteId?: stri
   const [reportes, setReportes] = useState<ReporteDiario[]>([]);
   const [busqueda, setBusqueda] = useState("");
   const [tipo, setTipo] = useState("todos");
-  const [expSel, setExpSel] = useState(expedienteId ?? "todos");
+  const expSel = expedienteId ?? "todos";
   const [soloUsados, setSoloUsados] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(false);
@@ -98,7 +98,7 @@ export default function RecursosPantalla({ expedienteId }: { expedienteId?: stri
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="min-w-0">
             <Label htmlFor="rec-exp">Expediente</Label>
-            <Select value={filtroExp} onValueChange={setExpSel}>
+            <Select value={filtroExp} onValueChange={(id) => { window.location.hash = id === "todos" ? "#/recursos" : "#/recursos/" + id; }}>
               <SelectTrigger id="rec-exp" className="tap mt-1 w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todas las obras visibles</SelectItem>

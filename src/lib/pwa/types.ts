@@ -5,7 +5,7 @@
 
 export type SyncEstado = "pending" | "synced" | "conflict";
 export type EstadoReporte = "borrador" | "enviado" | "devuelto" | "validado" | "rectificado";
-export type EstadoTareo = "borrador" | "enviado" | "validado";
+export type EstadoTareo = "borrador" | "enviado" | "validado" | "devuelto";
 export type Frente = "civil" | "electromecanico";
 
 export type Rol =

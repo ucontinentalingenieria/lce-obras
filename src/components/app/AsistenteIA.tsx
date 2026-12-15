@@ -6,7 +6,9 @@
  * contexto (/api/ia, modelo en el backend). Sin conexión usa plantillas
  * locales para no bloquear el trabajo en campo (enfoque offline-first).
  */
-import { useState } from "react";
+import { useId, useState } from "react";
+import { Check, RefreshCw, Sparkles } from "lucide-react";
+import { useApp } from "./AppRoot";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -25,6 +27,9 @@ export type TareaIA =
   | "conformidad"
   | "resumen-diario"
   | "hse"
+  | "pedido"
+  | "orden"
+  | "nc"
   | "acta";
 
 interface Props {
@@ -49,11 +54,39 @@ const TITULOS: Record<TareaIA, string> = {
   "resumen-diario": "Resumen ejecutivo del día",
   hse: "Plan de acción de seguridad",
   acta: "Cuerpo del acta de obra",
+  pedido: "Nota del pedido",
+  orden: "Respuesta a la orden",
+  nc: "Plan de acción de la no conformidad",
 };
 
 /* ---------- plantillas locales (respaldo sin conexión) ---------- */
 
 const PLANTILLAS: Record<TareaIA, (c: Record<string, unknown>) => string[]> = {
+  orden: (c) => {
+    const impacto = [c.afectaPlazo && "plazo", c.afectaCosto && "costo"].filter(Boolean).join(" y ");
+    return [
+      "Revisaremos la instrucción con el equipo responsable y comunicaremos las acciones y fechas de atención.",
+      "Solicitamos precisar el alcance de la instrucción antes de definir los recursos necesarios para atenderla.",
+      impacto ? "Se evaluará el impacto en " + impacto + " y se remitirá el sustento para su revisión." : "Coordinaremos la ejecución y dejaremos constancia del resultado en el reporte diario.",
+    ];
+  },
+  nc: (c) => {
+    const detalle = String(c.descripcion || "").trim();
+    return [
+      "Identificar la causa de la no conformidad y acordar una medida correctiva con el responsable.",
+      "Documentar el hallazgo con evidencias. Verificar la corrección en campo antes de solicitar el cierre.",
+      "Programar la revisión de la medida correctiva y registrar el resultado de la inspección.",
+    ].map((s) => detalle ? detalle + "\n" + s : s);
+  },
+  pedido: (c) => {
+    const destino = String(c.destino || "la obra");
+    const urgencia = String(c.urgencia || "normal").toLowerCase();
+    return [
+      "Solicito el despacho de los materiales detallados a " + destino + " con prioridad " + urgencia + ".",
+      "Confirmar disponibilidad y fecha de entrega en " + destino + " para coordinar la recepción con el equipo de obra.",
+      "Revisar las cantidades solicitadas para " + destino + " e informar si algún material requiere una entrega parcial.",
+    ];
+  },
   clima: (c) => [
     `Condición ${String(c.condicion ?? "climática")} durante la jornada en el frente ${String(c.frente ?? "de trabajo")}; se supervisó la estabilidad de excavaciones y el tránsito de equipos.`,
     `${String(c.condicion ?? "Condición climática")} intermitente: se reforzaron las protecciones de materiales y se suspendieron trabajos en altura de manera preventiva.`,
@@ -135,6 +168,8 @@ function plantillasLocales(tarea: TareaIA, contexto: Record<string, unknown>): s
 }
 
 export default function AsistenteIA({ tarea, contexto, onAplicar, titulo, compacto = false, className }: Props) {
+  const { enLinea } = useApp();
+  const campo = useId();
   const [abierto, setAbierto] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [opciones, setOpciones] = useState<string[]>([]);
@@ -145,7 +180,7 @@ export default function AsistenteIA({ tarea, contexto, onAplicar, titulo, compac
     setCargando(true);
     setOpciones([]);
     try {
-      if (typeof navigator !== "undefined" && !navigator.onLine) throw new Error("offline");
+      if (!enLinea) throw new Error("offline");
       const res = await fetch("/api/ia", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -171,7 +206,7 @@ export default function AsistenteIA({ tarea, contexto, onAplicar, titulo, compac
 
   const abrir = () => {
     setAbierto(true);
-    if (!opciones.length) void generar();
+    if (!cargando) void generar();
   };
 
   const aplicar = () => {
@@ -190,13 +225,13 @@ export default function AsistenteIA({ tarea, contexto, onAplicar, titulo, compac
       <Button
         type="button"
         variant="outline"
-        size={compacto ? "sm" : "sm"}
-        className={cn("tap gap-1.5 border-royal-signal/40 text-royal-signal hover:bg-lavender-wash hover:text-royal-signal", compacto ? "px-2.5" : "", className)}
+        size="sm"
+        className={cn("gap-1.5 border-primary/30 text-primary hover:bg-accent hover:text-accent-foreground", compacto ? "px-2.5" : "", className)}
         onClick={abrir}
         aria-label={`Asistente IA: ${titulo ?? TITULOS[tarea]}`}
         title="Asistente IA — redactar con IA"
       >
-        <span aria-hidden="true" className="text-sm leading-none">✦</span>
+        <Sparkles className="size-4 text-primary" aria-hidden="true" />
         {!compacto && <span className="text-xs font-semibold">Asistente IA</span>}
       </Button>
 
@@ -204,11 +239,11 @@ export default function AsistenteIA({ tarea, contexto, onAplicar, titulo, compac
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base">
-              <span aria-hidden="true" className="text-royal-signal">✦</span>
+              <Sparkles className="size-4 text-primary" aria-hidden="true" />
               {titulo ?? TITULOS[tarea]}
             </DialogTitle>
             <DialogDescription>
-              El asistente propone redacciones con el contexto del formulario. Elige una, edítala si lo necesitas y aplícala.
+              Elige una sugerencia, verifica que coincida con lo ocurrido en obra y edítala antes de aplicarla.
             </DialogDescription>
           </DialogHeader>
 
@@ -233,7 +268,7 @@ export default function AsistenteIA({ tarea, contexto, onAplicar, titulo, compac
                     className={cn(
                       "w-full text-left rounded-xl border p-3 text-sm transition-colors tap",
                       eleccion === i
-                        ? "border-royal-signal bg-lavender-wash font-medium"
+                        ? "border-primary bg-accent text-accent-foreground font-medium"
                         : "border-border/80 bg-card hover:bg-secondary"
                     )}
                   >
@@ -244,16 +279,16 @@ export default function AsistenteIA({ tarea, contexto, onAplicar, titulo, compac
               </div>
 
               <div>
-                <Label htmlFor="ia-texto" className="text-xs">Editar antes de aplicar (opcional)</Label>
-                <Textarea id="ia-texto" className="min-h-20 mt-1" value={texto} onChange={(e) => setTexto(e.target.value)} />
+                <Label htmlFor={campo} className="text-xs">Editar antes de aplicar (opcional)</Label>
+                <Textarea id={campo} className="min-h-20 mt-1" value={texto} onChange={(e) => setTexto(e.target.value)} />
               </div>
 
               <div className="flex flex-wrap gap-2 justify-end">
                 <Button type="button" variant="outline" className="tap" onClick={generar} disabled={cargando}>
-                  ↻ Regenerar
+                  <RefreshCw aria-hidden="true" /> Regenerar
                 </Button>
-                <Button type="button" className="tap" onClick={aplicar}>
-                  Aplicar al campo
+                <Button type="button" className="tap" onClick={aplicar} disabled={!texto.trim()}>
+                  <Check aria-hidden="true" /> Aplicar al campo
                 </Button>
               </div>
             </div>

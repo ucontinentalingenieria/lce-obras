@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, CalendarDays, ChartNoAxesCombined, Download, FileText, Target } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, CalendarDays, ChartColumn, ChartNoAxesCombined, Download, FileText, MoveVertical, RotateCcw, SlidersHorizontal, Target } from "lucide-react";
 import { useApp } from "./AppRoot";
 import { AlertaTexto, CabeceraPantalla, Cifra, CurvaSGrafico, EstadoChip, Tarjeta, Vacio } from "./bits";
 import * as repo from "@/lib/pwa/repository";
@@ -14,6 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { GraficoSeries } from "./charts";
+import styles from "./Analitica.module.css";
 
 const FRENTES: Record<Frente, string> = { civil: "Civil y montaje", electromecanico: "Electromecánico" };
 
@@ -27,11 +29,13 @@ function Variacion({ valor }: { valor: number | null }) {
 
 function exportarCurva(codigo: string, version: number, corte: string, puntos: PuntoCurva[], plan: boolean, preliminar: boolean) {
   const numero = (valor: number | null) => valor === null ? "" : (valor * 100).toFixed(2);
-  const encabezado = ["Fecha", ...(plan ? ["Programado acumulado (%)"] : []), preliminar ? "Avance preliminar acumulado (%)" : "Avance validado acumulado (%)", ...(plan ? ["Desvío (pp)", "IDC"] : [])];
+  const estado = preliminar ? "preliminar" : "validado";
+  const encabezado = ["Fecha", ...(plan ? ["Programa diario (%)", "Programado acumulado (%)"] : []),
+    `Avance ${estado} diario (%)`, `Avance ${estado} acumulado (%)`, ...(plan ? ["Desvío (pp)", "IDC"] : [])];
   const filas = puntos.filter((punto) => punto.fecha <= corte).map((punto) => [
     punto.fecha,
-    ...(plan ? [numero(punto.programadoAcum)] : []),
-    numero(punto.realAcum),
+    ...(plan ? [numero(punto.programadoDia), numero(punto.programadoAcum)] : []),
+    numero(punto.realDia), numero(punto.realAcum),
     ...(plan ? [numero(punto.desvioPp), punto.idc?.toFixed(2) ?? ""] : []),
   ].join(","));
   descargar(`curva-${codigo}-v${version}-${corte}-${preliminar ? "preliminar" : "oficial"}.csv`, [encabezado.join(","), ...filas].join("\r\n"));
@@ -54,6 +58,8 @@ export default function CurvaSPantalla({ expedienteId }: { expedienteId?: string
   const [fechaCorte, setFechaCorte] = useState("");
   const [verPreliminar, setVerPreliminar] = useState(false);
   const [diaElegido, setDiaElegido] = useState<number>();
+  const [diario, setDiario] = useState(false);
+  const tituloFuentes = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     let activa = true;
@@ -113,6 +119,7 @@ export default function CurvaSPantalla({ expedienteId }: { expedienteId?: string
   }, [datos, linea, esSupervisor, frenteAsignado, partidasIds, diasProyeccion, corte, versiones, preliminarActivo]);
 
   const cambiarObra = (id: string) => {
+    if (id !== obra?.id) window.location.hash = "#/curva-s/" + id;
     setSeleccion({ ruta: expedienteId, obra: id });
     setVersionSel(undefined);
     setFrenteElegido("todos");
@@ -124,14 +131,22 @@ export default function CurvaSPantalla({ expedienteId }: { expedienteId?: string
   const nombreAlcance = partidaVisible ? `${partidaVisible.codigo} · ${partidaVisible.descripcion}`
     : grupoVisible?.nombre ?? (frente === "todos" ? "Toda la obra" : FRENTES[frente]);
   const activa = curvas?.preliminar ?? curvas?.oficial;
-  const puntoElegido = activa?.puntos.find((punto) => punto.dia === diaElegido && punto.fecha <= corte)
-    ?? activa?.puntos.findLast((punto) => punto.reportes.length > 0);
+  const puntoElegido = activa?.puntos.find((punto) => punto.dia === diaElegido)
+    ?? activa?.puntos.findLast((punto) => punto.reportes.length > 0)
+    ?? activa?.puntos.findLast((punto) => punto.fecha <= corte)
+    ?? activa?.puntos[0];
   const reportesFuente = puntoElegido?.reportes.flatMap(({ id }) => {
     const reporte = curvas?.reportes.find((reporte) => reporte.id === id);
     return reporte ? [reporte] : [];
   }) ?? [];
   const lectura = curvas && linea ? lecturaCurvaAlCorte(curvas.oficial, corte, linea.costoDirecto) : undefined;
   const lecturaPreliminar = curvas?.preliminar ? lecturaCurvaAlCorte(curvas.preliminar, corte) : undefined;
+  const hayFiltros = frenteElegido !== "todos" || !!grupoVisible || !!partidaVisible || corte !== hoy || linea !== vigente || preliminarActivo;
+  const abrirFuentes = (dia: number) => {
+    setDiaElegido(dia);
+    tituloFuentes.current?.focus({ preventScroll: true });
+    tituloFuentes.current?.scrollIntoView({ block: "center" });
+  };
 
   return (
     <div className="space-y-5">
@@ -153,7 +168,7 @@ export default function CurvaSPantalla({ expedienteId }: { expedienteId?: string
 
       {datos && <>
         {datos.obras.length > 0 ? (
-          <Tarjeta className="space-y-3">
+          <Tarjeta className="space-y-3 no-print">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 [&_[data-slot=select-trigger]]:w-full">
               <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="cs-exp">Expediente</Label>
@@ -203,8 +218,12 @@ export default function CurvaSPantalla({ expedienteId }: { expedienteId?: string
             </div>
 
             {linea && (!esSupervisor || frenteAsignado) && (
-              <details className="border-t border-border pt-2.5">
-                <summary className="w-fit cursor-pointer text-sm font-medium">Filtrar por grupo y partida</summary>
+              <div className="flex flex-wrap items-start justify-between gap-2 border-t border-border pt-2">
+              <details className="min-w-0 flex-1 basis-52">
+                <summary className={styles.filtro}>
+                  <SlidersHorizontal size={15} aria-hidden="true" /> Grupo y partida
+                  {(grupoVisible || partidaVisible) && <span className="truncate text-xs text-muted-foreground">{nombreAlcance}</span>}
+                </summary>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2 [&_[data-slot=select-trigger]]:w-full">
                   <div className="min-w-0 space-y-1.5">
                     <Label htmlFor="cs-grupo">Grupo</Label>
@@ -232,6 +251,14 @@ export default function CurvaSPantalla({ expedienteId }: { expedienteId?: string
                   </div>
                 </div>
               </details>
+              {hayFiltros && (
+                <Button type="button" variant="ghost" size="sm" onClick={() => {
+                  if (obra) cambiarObra(obra.id);
+                  setFechaCorte("");
+                  setVerPreliminar(false);
+                }}><RotateCcw aria-hidden="true" /> Restablecer filtros</Button>
+              )}
+              </div>
             )}
           </Tarjeta>
         ) : <Vacio>No hay expedientes disponibles para este perfil.</Vacio>}
@@ -242,26 +269,33 @@ export default function CurvaSPantalla({ expedienteId }: { expedienteId?: string
       </>}
 
       {linea && obra && curvas && activa && lectura && <>
-        <section aria-label="Indicadores oficiales al corte" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Cifra etiqueta={alcanceParcial ? "Avance del alcance" : "Avance validado"} valor={fmtPct(lectura.real, 2)} sub={lectura.fechaUltimoReal ? `Último reporte · ${fmtFecha(lectura.fechaUltimoReal)}` : "Sin reportes validados al corte"} icono={ChartNoAxesCombined} />
+        <section aria-label="Indicadores oficiales al corte" className={curvas.oficial.programaComparable ? "grid grid-cols-2 gap-3 lg:grid-cols-4" : "grid gap-3 sm:grid-cols-2"}>
+          <Cifra etiqueta={alcanceParcial ? "Avance del alcance" : "Avance validado"} valor={fmtPct(lectura.real, 2)} sub={lectura.fechaUltimoReal ? `Último reporte · ${fmtFecha(lectura.fechaUltimoReal)}` : "Sin reportes validados al corte"} icono={ChartNoAxesCombined} tono="teal" />
+          {!curvas.oficial.programaComparable && <Cifra etiqueta="Partidas consideradas" valor={partidasIds?.length ?? linea.partidas.length} sub={nombreAlcance} icono={SlidersHorizontal} />}
           {curvas.oficial.programaComparable && <>
             <Cifra etiqueta="Programado al corte" valor={fmtPct(lectura.plan, 2)} sub={fmtFecha(corte)} icono={CalendarDays} />
-            <Cifra etiqueta="Desvío al corte" valor={<Variacion valor={lectura.desvioPp} />} sub="Avance validado menos plan" />
-            <Cifra etiqueta="IDC al corte" valor={fmtNum(lectura.idc)} sub={estadoDelCronograma(lectura.idc)} icono={Target} />
+            <Cifra etiqueta="Desvío al corte" valor={<Variacion valor={lectura.desvioPp} />} sub="Avance validado menos plan" icono={MoveVertical} tono={lectura.desvioPp !== null && lectura.desvioPp < 0 ? "coral" : undefined} />
+            <Cifra etiqueta="IDC al corte" valor={fmtNum(lectura.idc)} sub={estadoDelCronograma(lectura.idc)} icono={Target} tono={estadoDelCronograma(lectura.idc) === "Atrasado" ? "coral" : undefined} />
           </>}
         </section>
 
         <Tarjeta className="space-y-4 overflow-hidden">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold">Avance acumulado</h2>
+              <h2 className="text-lg font-semibold">{diario ? "Avance diario" : "Avance acumulado"}</h2>
               <p className="break-words text-sm text-muted-foreground">{nombreAlcance} · Línea base v{linea.version} · Corte {fmtFecha(corte)}</p>
             </div>
-            <Button type="button" variant="outline" disabled={!activa.puntos.some((punto) => punto.fecha <= corte)}
-              aria-label="Exportar datos al corte en CSV"
-              onClick={() => exportarCurva(obra.codigo, linea.version, corte, activa.puntos, activa.programaComparable, preliminarActivo)}>
-              <Download aria-hidden="true" /> Exportar CSV
-            </Button>
+            <div className="flex flex-wrap items-center gap-2 no-print">
+              <div className={styles.opciones} role="group" aria-label="Vista del avance">
+                <button type="button" aria-pressed={!diario} onClick={() => setDiario(false)}><ChartNoAxesCombined aria-hidden="true" /> Acumulado</button>
+                <button type="button" aria-pressed={diario} onClick={() => setDiario(true)}><ChartColumn aria-hidden="true" /> Diario</button>
+              </div>
+              <Button type="button" variant="outline" disabled={!activa.puntos.some((punto) => punto.fecha <= corte)}
+                aria-label="Exportar datos al corte en CSV"
+                onClick={() => exportarCurva(obra.codigo, linea.version, corte, activa.puntos, activa.programaComparable, preliminarActivo)}>
+                <Download aria-hidden="true" /> Exportar CSV
+              </Button>
+            </div>
           </div>
 
           {verPendientes && (
@@ -282,22 +316,41 @@ export default function CurvaSPantalla({ expedienteId }: { expedienteId?: string
                 : "Esta versión de línea base todavía no tiene días programados."}
             </p>
           )}
-          {activa.puntos.length ? (
+          {!activa.puntos.length ? <Vacio>No hay puntos para el alcance seleccionado.</Vacio> : diario ? (
+            <GraficoSeries
+              etiquetas={activa.puntos.map(({ dia }) => `D${dia}`)}
+              aria="Avance diario de la obra"
+              formato={(valor) => fmtPct(valor, 2)}
+              descripcionIndice={(i) => `Día ${activa.puntos[i].dia} · ${fmtFecha(activa.puntos[i].fecha)}`}
+              alto={280}
+              seleccion={activa.puntos.findIndex((punto) => punto === puntoElegido)}
+              series={[
+                ...(activa.programaComparable ? [{ nombre: "Programado", tipo: "barra" as const, color: "var(--chart-1)", valores: activa.puntos.map((p) => p.programadoDia) }] : []),
+                { nombre: preliminarActivo ? "Preliminar" : "Validado", tipo: "barra",
+                  color: preliminarActivo ? "var(--chart-4)" : "var(--chart-3)", valores: activa.puntos.map((p) => p.realDia) },
+              ]}
+              onSeleccionar={(i) => setDiaElegido(activa.puntos[i].dia)}
+              onVerDetalle={(i) => abrirFuentes(activa.puntos[i].dia)}
+              textoSeleccionar="Ver reportes del día"
+            />
+          ) : (
             <CurvaSGrafico
               puntos={activa.puntos}
               alto={300}
               mostrarTabla
               mostrarProgramado={activa.programaComparable}
               etiquetaReal={preliminarActivo ? "Avance preliminar" : "Avance validado"}
+              diaSeleccionado={puntoElegido?.dia}
               onSeleccionarDia={setDiaElegido}
+              onVerDetalleDia={abrirFuentes}
             />
-          ) : <Vacio>No hay puntos para el alcance seleccionado.</Vacio>}
+          )}
         </Tarjeta>
 
         <div className={curvas.oficial.programaComparable ? "grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]" : ""}>
           <Tarjeta className="min-w-0 space-y-3">
             <div>
-              <h2 className="text-base font-semibold">Reportes del punto seleccionado</h2>
+              <h2 ref={tituloFuentes} tabIndex={-1} className="text-base font-semibold">Reportes del punto seleccionado</h2>
               <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
                 {puntoElegido
                   ? `Día ${puntoElegido.dia} · ${fmtFecha(puntoElegido.fecha)} · ${reportesFuente.length} ${reportesFuente.length === 1 ? "reporte" : "reportes"}`
@@ -317,7 +370,9 @@ export default function CurvaSPantalla({ expedienteId }: { expedienteId?: string
                   </li>
                 ))}
               </ul>
-            ) : <p className="text-sm text-muted-foreground">Sin reportes incorporados para este punto.</p>}
+            ) : <p className="text-sm text-muted-foreground">{puntoElegido && puntoElegido.fecha > corte
+              ? "La fecha seleccionada es posterior al corte. Solo se muestra el programa disponible."
+              : "Sin reportes incorporados para este punto."}</p>}
           </Tarjeta>
 
           {curvas.oficial.programaComparable && (
