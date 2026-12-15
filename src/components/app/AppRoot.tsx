@@ -4,7 +4,7 @@
  * Raíz de la aplicación: login, enrutador por hash con guardia de rutas (§B),
  * encabezado con estado de conexión y navegación por rol.
  */
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
 import type { ConfigApp, Expediente, Rol, Usuario } from "@/lib/pwa/types";
@@ -12,6 +12,7 @@ import { ETIQUETA_ROL } from "@/lib/pwa/types";
 import * as repo from "@/lib/pwa/repository";
 import { cerrarSesion, getSesionVigente } from "@/lib/pwa/auth";
 import { filtroExpedientesPorRol, rutaPermitida } from "@/lib/pwa/domain/permisos";
+import { destinoDeMenu, idObraEnRuta } from "@/lib/pwa/domain/navegacion";
 import { calcularAlertas } from "@/lib/pwa/domain/alertas";
 import { fmtFechaHora, hoyISO } from "@/lib/pwa/format";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -62,6 +63,7 @@ export function useApp(): AppCtx {
 
 export interface ItemNav {
   hash: string;
+  destino?: string;
   titulo: string;
   icono: LucideIcon;
   cantidad?: number;
@@ -355,9 +357,8 @@ export default function AppRoot() {
   const ruta = hash || (sesion ? inicioPorRol(sesion.rol) : "#/panel");
   const partes = ruta.replace(/^#\//, "").split("/");
   const seccion = partes[0] || "panel";
-  const misExpedientes = sesion ? filtroExpedientesPorRol(sesion, expedientes) : [];
-  const conObra = ["panel", "cliente", "expediente", "reportes", "control", "curva-s", "informe", "tareo", "recursos", "costos", "equipos", "ordenes", "materiales", "nc", "hse", "actas"].includes(seccion);
-  const expedienteParam = conObra ? partes[1] : seccion === "reporte" && partes[1] === "nuevo" ? partes[2] : undefined;
+  const misExpedientes = useMemo(() => sesion ? filtroExpedientesPorRol(sesion, expedientes) : [], [sesion, expedientes]);
+  const expedienteParam = idObraEnRuta(partes);
   const expedienteActual = misExpedientes.find((e) => e.id === expedienteParam) ?? null;
   const autorizado = !sesion || (rutaPermitida(sesion.rol, seccion) && (!expedienteParam || !!expedienteActual));
 
@@ -416,10 +417,11 @@ export default function AppRoot() {
   };
 
   /* El menú usa el permiso de ruta y evita repetir el inicio de Administrador y Cliente. */
-  const items = NAV_ITEMS.filter(
+  const items: ItemNav[] = NAV_ITEMS.filter(
     (i) => rutaPermitida(sesion.rol, seccionDe(i.hash)) && !(INICIOS[sesion.rol] !== "panel" && i.hash === "#/panel")
   ).map((i) => ({
     ...i,
+    destino: destinoDeMenu(i.hash, expedienteActual),
     titulo: i.hash === "#/panel" ? TITULOS_PANEL[sesion.rol] ?? i.titulo : i.titulo,
     cantidad: cuentas?.usuario === sesion.id ? cuentas.secciones[seccionDe(i.hash)] : undefined,
   }));
@@ -684,7 +686,7 @@ function Encabezado({
 
   return (
     <header className={styles.header + " no-print"}>
-      <a href={inicioPorRol(sesion.rol)} className={styles.marca} aria-label="LCE Obras, inicio">
+      <a href={destinoDeMenu(inicioPorRol(sesion.rol), expedienteActual)} className={styles.marca} aria-label="LCE Obras, inicio">
         <img src="/assets/logo-lce-blanco.png" alt="" className={styles.logo} />
       </a>
       <div className={styles.cabecera}>
@@ -838,7 +840,7 @@ function MenuAgrupado({ items, itemActivo, onNavegar }: { items: ItemNav[]; item
 function ItemMenu({ item, activo, onNavegar }: { item: ItemNav; activo: boolean; onNavegar?: () => void }) {
   const Icono = item.icono;
   return (
-    <a href={item.hash} onClick={onNavegar} aria-current={activo ? "page" : undefined} title={item.titulo} aria-label={item.titulo} className={styles.item}>
+    <a href={item.destino ?? item.hash} onClick={onNavegar} aria-current={activo ? "page" : undefined} title={item.titulo} aria-label={item.titulo} className={styles.item}>
       <Icono className="size-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
       <span>{item.titulo}</span>
       {Boolean(item.cantidad) && <strong className={styles.pendientes}>{item.cantidad}</strong>}
@@ -860,7 +862,7 @@ function NavInferior({ items, itemActivo, rol }: { items: ItemNav[]; itemActivo:
         const Icono = i.icono;
         const activo = i.hash === itemActivo;
         return (
-          <a key={i.hash} href={i.hash} className={styles.enlaceMovil} aria-current={activo ? "page" : undefined} aria-label={i.titulo}>
+          <a key={i.hash} href={i.destino ?? i.hash} className={styles.enlaceMovil} aria-current={activo ? "page" : undefined} aria-label={i.titulo}>
             <Icono className="size-5" strokeWidth={activo ? 2.1 : 1.7} aria-hidden="true" />
             <span>{ROTULOS_MOVIL[i.hash] ?? i.titulo}</span>
           </a>

@@ -70,7 +70,7 @@ export function Buscador({ secciones }: { secciones: ItemNav[] }) {
     return () => { activo = false; };
   }, [abierto, expedientes, sesion, version]);
 
-  const accesos = secciones.map(({ hash, titulo }) => ({ titulo, hash, tipo: "Sección", detalle: "" }));
+  const accesos = secciones.map(({ hash, destino, titulo }) => ({ titulo, hash: destino ?? hash, tipo: "Sección", detalle: "" }));
   const hallados = texto.trim()
     ? buscar(texto, [...accesos, ...(resultados?.items ?? [])])
     : accesos.slice(0, 6);
