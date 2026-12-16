@@ -415,6 +415,7 @@ export interface Cuadrilla {
 /* ---------- catálogos ---------- */
 
 export interface Recurso {
+  expedienteId?: string;
   id: string;
   tipo: "material" | "equipo" | "subcontrata";
   nombre: string;
@@ -454,6 +455,8 @@ export interface BitacoraEntrada {
 }
 
 export interface OutboxOp {
+  sinConexion?: boolean;
+  dispositivo?: string;
   autor?: string;
   obra?: string;
   asignar?: boolean;

@@ -66,10 +66,10 @@ scripts/
 src/
   app/                      # layout raíz + página única (SPA) + globals.css (tokens Relate)
   lib/pwa/
-    db.ts                   # IndexedDB (lce-obras v3): entidades + outbox + conflictos + telemetría + blobs
+    db.ts                   # IndexedDB (lce-obras v4): entidades + outbox + conflictos + telemetría + blobs
     repository.ts           # datos iniciales, reglas de negocio y sincronización
     cola.ts  nube.ts        # envíos, conflictos y lectura de Supabase
-  app/api/demo/route.ts     # acceso a la RPC de demostración
+  app/api/demo/route.ts     # RPC de ambos entornos, sesión y archivos privados
     types.ts  format.ts  auth.ts  telemetry.ts
     domain/                 # funciones PURAS de negocio
       avance.ts             #   reglas 1–5: metrados y pesos
@@ -129,7 +129,9 @@ node scripts/generar-seed.mjs   # verifica Σ pesos, aporte diario exacto y acum
 
 La [demostración en Render](https://lce-obras.onrender.com/) conserva los usuarios de ejemplo. Administración puede crear cuentas adicionales. El Líder de Proyecto crea expedientes y asigna al equipo. Al iniciar sesión, recuperar la red o pulsar **Sincronizar ahora**, la PWA envía los cambios pendientes del autor y descarga las versiones disponibles para su perfil.
 
-La API de Next.js utiliza la RPC `lce_demo_api`. La [guía técnica](supabase/DEMO.md) documenta el esquema, la configuración y las pruebas con dos dispositivos. Esta demo pública es compartida. Utiliza únicamente datos ficticios y contraseñas de prueba.
+El acceso abre **Demostración** por defecto. Los diez perfiles públicos solo deben utilizar datos e imágenes ficticios. En **Datos reales** se exige un correo confirmado por Supabase Auth y un perfil activo asignado por Administración. Cada expediente pertenece al entorno en que se crea. El primer administrador real queda pendiente de activación.
+
+La API de Next.js usa `lce_demo_api` y `lce_campo_api`. La [guía técnica](supabase/DEMO.md) explica el esquema, la activación inicial y las pruebas con dos dispositivos. Los datos de demostración quedan fuera de las fichas de investigación.
 
 ---
 

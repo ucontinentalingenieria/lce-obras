@@ -71,7 +71,7 @@ export default function PantallaMateriales() {
 
   useEffect(() => {
     let vigente = true;
-    Promise.all([repo.getPedidos(), repo.getRecursos(), repo.getUsuarios()]).then(([ps, rs, us]) => {
+    Promise.all([repo.getPedidos(), repo.getRecursos(expId), repo.getUsuarios()]).then(([ps, rs, us]) => {
       if (!vigente) return;
       setPedidos(ps);
       setMateriales(rs.filter((r) => r.tipo === "material"));
@@ -79,7 +79,7 @@ export default function PantallaMateriales() {
       setCarga("lista");
     }).catch(() => { if (vigente) setCarga("error"); });
     return () => { vigente = false; };
-  }, [intento]);
+  }, [intento, expId]);
 
   const recurso = (id: string) => materiales.find((r) => r.id === id);
   const nombreUsuario = (id?: string | null) => usuarios.find((u) => u.id === id)?.nombre ?? id ?? "—";

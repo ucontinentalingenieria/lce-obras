@@ -1292,8 +1292,8 @@ function RecursosPaso({ reporte, actualizar }: { reporte: ReporteDiario; actuali
   const [recursos, setRecursos] = useState<Recurso[]>([]);
   const [busqueda, setBusqueda] = useState("");
   useEffect(() => {
-    repo.getRecursos().then(setRecursos);
-  }, []);
+    repo.getRecursos(reporte.expedienteId).then(setRecursos);
+  }, [reporte.expedienteId]);
 
   const filtrados = recursos.filter((r) => r.nombre.toLowerCase().includes(busqueda.toLowerCase()));
   const valor = (tipo: string, id: string) => (tipo === "material" ? reporte.recursos.materiales.find((x) => x.recursoId === id)?.cantidad : reporte.recursos.equipos.find((x) => x.recursoId === id)?.horas) ?? 0;
@@ -1458,6 +1458,7 @@ function EvidenciasPaso({ reporte, actualizar, tareas, procesando, setProcesando
         </div>
       </Tarjeta>
 
+      <p className="text-sm text-muted-foreground">Las fotos se guardarán en Supabase al sincronizar el reporte. Usa imágenes autorizadas.</p>
       <div role="status" className="text-sm text-muted-foreground tnum">{procesando ? "Guardando fotos en este dispositivo…" : `${reporte.evidencias.length} ${reporte.evidencias.length === 1 ? "foto adjunta" : "fotos adjuntas"}`}</div>
       {reporte.evidencias.length === 0 ? (
         <Vacio>Sin evidencias. Se compartirán la partida, la fecha y la descripción. La foto y su ubicación quedarán en este equipo.</Vacio>

@@ -11,17 +11,33 @@ registerHooks({
     return next(spec.startsWith(".") && !/\.[a-z]+$/.test(spec) ? spec+".ts" : spec,ctx);
   }
 });
-const {db,rpc}=await entorno();
+const {db,rpc}=await entorno(true);
 const repo=await import("../../src/lib/pwa/repository.ts");
 const auth=await import("../../src/lib/pwa/auth.ts");
 const idb=await import("../../src/lib/pwa/db.ts");
 const ruta=await import("../../src/app/api/demo/route.ts");
 let caida=false, perderAcuse=false;
 const solicitudes=[];
+const objetos=new Map();
 globalThis.fetch=async (url,init)=>{
   if(caida) throw new Error("Sin red");
   if(url.startsWith("/data/")) return new Response(readFileSync(new URL("../../public"+url,import.meta.url)));
   if(url==="/api/demo") return ruta.POST(new Request("https://prueba.invalid/api/demo",init));
+  if(url.startsWith("/api/demo?")){
+    const request = new Request("https://prueba.invalid"+url,init);
+    return init.method === "PUT" ? ruta.PUT(request) : ruta.GET(request);
+  }
+  if(url.includes("/storage/v1/object/")){
+    const nombre = url.split("lce-evidencias/")[1];
+    await db.query("select set_config('request.headers',$1,false)",[JSON.stringify(init.headers)]);
+    if(init.method==="POST"){
+      await db.query("insert into storage.objects(bucket_id,name) values('lce-evidencias',$1)",[nombre]);
+      objetos.set(nombre,init.body);
+      return Response.json({ok:true});
+    }
+    const autorizado=(await db.query("select name from storage.objects where bucket_id='lce-evidencias' and name=$1",[nombre])).rows.length;
+    return autorizado?new Response(objetos.get(nombre),{headers:{"content-type":"image/png"}}):new Response(null,{status:403});
+  }
   assert.ok(url.endsWith("/rest/v1/rpc/lce_demo_api"));
   const {p}=JSON.parse(init.body);
   solicitudes.push(p.accion);
@@ -103,5 +119,32 @@ try {
   caida=false;
   await repo.sincronizar(true,offline);
   assert.equal((await auth.getSesionVigente()).id,offline.id);
+  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/ZysAAAAASUVORK5CYII=","base64");
+  const archivoId=crypto.randomUUID();
+  const jefe=await ingresar("jefe1");
+  const original=(await repo.getReportes()).find(r=>r.expedienteId==="exp-001" && r.avances.length && r.estado==="enviado");
+  assert.ok(original);
+  const foto={id:crypto.randomUUID(),partidaId:original.avances[0].partidaId,tomadaEn:new Date().toISOString(),archivoId,gps:{lat:-12,lng:-75}};
+  await repo.guardarBlob(archivoId,new Blob([png],{type:"image/png"}));
+  const firmaId="firma-"+crypto.randomUUID();
+  await repo.guardarBlob(firmaId,new Blob([png],{type:"image/png"}));
+  const adjunto={...original,autorId:jefe.id,evidencias:[foto],firmaJefe:{imagenId:firmaId,por:jefe.id,en:new Date().toISOString(),rol:jefe.rol}};
+  await repo.guardarConOutbox("reportes",adjunto,jefe,"Imágenes de prueba");
+  const estado=await repo.sincronizar(true,jefe,undefined,true);
+  assert.equal(estado.sincronizados,1,JSON.stringify((await repo.getOutbox()).map(x=>x.error)));
+  assert.equal(objetos.size,2);
+  await otroEquipo();
+  const lider=await ingresar("lider1");
+  await repo.sincronizar(true,lider,undefined,true);
+  const copia=await repo.getReporte(adjunto.id);
+  assert.equal(copia.evidencias[0].gps,undefined);
+  assert.equal(copia.firmaJefe.imagenId,firmaId);
+  for(const id of [archivoId,firmaId]){
+    assert.equal(await idb.obtenerBlob(id),undefined);
+    const b=await repo.getBlob(id);
+    assert.ok(b);
+    assert.deepEqual(Buffer.from(await b.arrayBuffer()),png);
+  }
+  console.log("OK · fotos y firmas entre dos equipos sin geolocalización en la demo");
   console.log("OK · PWA → Next → SQL, alta y acceso en otro equipo, caída, reintento, cambios enlazados, conflicto, recuperación y modo sin red ·",solicitudes.length,"operaciones");
 } finally { await db.close(); }

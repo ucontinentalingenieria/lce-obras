@@ -5,6 +5,7 @@
 import type { Cuadrilla, MetricaEvento, ReporteDiario, Tareo } from "./types";
 import { esCopiaPendiente } from "./domain/rectificacion";
 import * as idb from "./db";
+import { pendiente } from "./actividad";
 
 export async function registrarEvento(tipo: string, datos: Record<string, unknown>): Promise<void> {
   const ev: MetricaEvento = {
@@ -13,7 +14,8 @@ export async function registrarEvento(tipo: string, datos: Record<string, unknow
     fecha: new Date().toISOString(),
     datos,
   };
-  await idb.guardar("telemetria", ev);
+  const autor = await idb.kvGet<string>("usuarioActual");
+  await idb.lote([{store:"telemetria",id:ev.id,valor:ev}, ...(autor ? [pendiente("telemetria",autor,ev)] : [])]);
 }
 
 export const getEventos = () => idb.todos<MetricaEvento>("telemetria");

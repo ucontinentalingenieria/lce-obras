@@ -1,5 +1,7 @@
 "use client";
 
+import { esCampo } from "@/lib/pwa/entorno";
+
 /*
  * Raíz de la aplicación: login, enrutador por hash con guardia de rutas (§B),
  * encabezado con estado de conexión y navegación por rol.
@@ -11,6 +13,7 @@ import type { ConfigApp, Expediente, Rol, Usuario } from "@/lib/pwa/types";
 import { ETIQUETA_ROL } from "@/lib/pwa/types";
 import * as repo from "@/lib/pwa/repository";
 import { ErrorNube, esOriginal } from "@/lib/pwa/nube";
+import { cambiosConfig, pendientesActividad } from "@/lib/pwa/actividad";
 import { cerrarSesion, getSesionVigente } from "@/lib/pwa/auth";
 import { filtroExpedientesPorRol, rutaPermitida } from "@/lib/pwa/domain/permisos";
 import { destinoDeMenu, idObraEnRuta } from "@/lib/pwa/domain/navegacion";
@@ -187,6 +190,7 @@ const TourGuiado = dynamic(() => import("./TourGuiado"), { loading: Cargando });
 /* ---------- shell ---------- */
 
 export default function AppRoot() {
+  const [actualizacion, setActualizacion] = useState<"bloqueada" | "disponible">();
   const [listo, setListo] = useState(false);
   const [sesion, setSesionEstado] = useState<Usuario | null>(null);
   const [config, setConfigEstado] = useState<ConfigApp>(repo.CONFIG_DEFECTO);
@@ -205,6 +209,17 @@ export default function AppRoot() {
   const ultimoDenegado = useRef<string | null>(null);
 
   const bump = useCallback(() => setVersion((v) => v + 1), []);
+
+  useEffect(() => {
+    const esperar = () => setActualizacion("bloqueada");
+    const recargar = () => setActualizacion("disponible");
+    window.addEventListener("lce-actualizacion-bloqueada", esperar);
+    window.addEventListener("lce-actualizacion-disponible", recargar);
+    return () => {
+      window.removeEventListener("lce-actualizacion-bloqueada", esperar);
+      window.removeEventListener("lce-actualizacion-disponible", recargar);
+    };
+  }, []);
 
   /* arranque: service worker + semilla + sesión */
   useEffect(() => {
@@ -229,7 +244,7 @@ export default function AppRoot() {
         setExpedientes(await repo.getExpedientes());
       } catch (e) {
         console.error("ARRANQUE:", e);
-        toast.error("No se pudieron cargar los datos de demostración");
+        toast.error("No se pudieron cargar los datos de este entorno");
       } finally {
         setListo(true);
       }
@@ -262,9 +277,10 @@ export default function AppRoot() {
   /* contador de pendientes */
   const refrescarPendientes = useCallback(async () => {
     const ops = await repo.getOutbox();
-    setPendientes(ops.length);
+    const eventos = sesion ? await pendientesActividad(sesion.id) : [];
+    setPendientes(ops.length + eventos.length);
     setUltimaSync(await repo.getUltimaSync());
-  }, []);
+  }, [sesion]);
 
   useEffect(() => {
     refrescarPendientes();
@@ -292,7 +308,8 @@ export default function AppRoot() {
       if (activa.current !== sesion.id) return;
       setEstadoNube("conectada");
       if (res.perfil && res.perfil.versionCuenta !== sesion.versionCuenta) setSesionEstado(res.perfil);
-      if (res.conflictos || res.sincronizados || res.recibidos || manual || res.reprogramados) bump();
+      if (res.configuracion) setConfigEstado(await repo.getConfig());
+      if (res.procesados || res.conflictos || res.sincronizados || res.recibidos || manual || res.reprogramados) bump();
       if (res.conflictos) toast.warning("Hay dos versiones de un registro. Revísalas en Sincronización.");
       else if (res.sincronizados) toast.success(res.sincronizados === 1 ? "Cambio guardado en Supabase" : res.sincronizados + " cambios guardados en Supabase");
       else if (manual) toast.info(res.reprogramados ? "Hay envíos pendientes de revisión." : "Datos actualizados desde Supabase.");
@@ -302,6 +319,7 @@ export default function AppRoot() {
       if (e instanceof ErrorNube && e.codigo === "sesion") {
         await cerrarSesion();
         setSesionEstado(null);
+        if (esCampo()) setExpedientes([]);
         toast.warning(e.message);
       } else if (manual) toast.error(e instanceof ErrorNube ? e.message : "No se pudo sincronizar. Revisa los pendientes del equipo.");
       if (manual) bump();
@@ -343,6 +361,9 @@ export default function AppRoot() {
         url.searchParams.delete("perfil");
         window.history.replaceState(window.history.state, "", url);
       }
+      setConfigEstado(await repo.getConfig());
+      setExpedientes(await repo.getExpedientes());
+      setUltimaSync(await repo.getUltimaSync());
       const actual = window.location.hash;
       const destino = rutaPermitida(u.rol, seccionDe(actual)) ? actual : inicioPorRol(u.rol);
       setHash(destino);
@@ -353,6 +374,7 @@ export default function AppRoot() {
       setSimOfflineEstado(false);
       setHash("");
       setSesionEstado(null);
+      if (esCampo()) setExpedientes([]);
       window.location.hash = "";
     }
   }, []);
@@ -360,16 +382,18 @@ export default function AppRoot() {
   const actualizarConfig = useCallback(async (c: Partial<ConfigApp>) => {
     try {
       const nuevo = { ...config, ...c };
-      await repo.setConfig(nuevo);
+      if (!sesion) return false;
+      await cambiosConfig(sesion.id, c, nuevo, sesion.rol === "administrador");
+      bump();
       setConfigEstado(nuevo);
       return true;
     } catch {
       toast.error("No se pudieron guardar los cambios en este equipo.");
       return false;
     }
-  }, [config]);
+  }, [config, sesion, bump]);
 
-  const hoy = config.fechaSimulada ?? hoyISO();
+  const hoy = esCampo() ? hoyISO() : config.fechaSimulada ?? hoyISO();
   useEffect(() => {
     if (!sesion || !["jefe_obra", "supervisor_frente", "lider_proyecto"].includes(sesion.rol)) return;
     let vigente = true;
@@ -415,14 +439,20 @@ export default function AppRoot() {
     root.classList.toggle("una-mano", Boolean(config.modoUnaMano));
   }, [config.altaContraste, config.modoOscuro, config.modoNoche, config.modoUnaMano]);
 
-  if (!listo) {
+  if (!listo || actualizacion === "disponible") {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-5 bg-background">
         <img src="/assets/logo-lce.png" alt="LCE Ingeniería y Construcción S.A.C." className="h-24" />
         <div className="h-1.5 w-40 rounded-full bg-secondary overflow-hidden" aria-hidden="true">
           <div className="h-full w-1/2 rounded-full bg-[linear-gradient(90deg,#145aff,#0099ff)] animate-pulse" />
         </div>
-        <div className="text-sm text-muted-foreground">Cargando LCE Obras…</div>
+        {actualizacion ? <div role="status" className="max-w-md space-y-3 px-6 text-center">
+          <h1 className="text-lg font-semibold">Actualización de LCE Obras</h1>
+          <p className="text-sm text-muted-foreground">{actualizacion === "bloqueada"
+            ? "Guarda tu trabajo y cierra las otras pestañas de LCE Obras en este navegador. La actualización continuará automáticamente."
+            : "Hay una nueva versión disponible. Actualiza esta pestaña para continuar."}</p>
+          {actualizacion === "disponible" && <Button onClick={() => window.location.reload()}>Actualizar</Button>}
+        </div> : <div className="text-sm text-muted-foreground">Cargando LCE Obras…</div>}
       </div>
     );
   }
@@ -731,7 +761,7 @@ function Encabezado({
             </span>
           )}
         </div>
-        <span className={styles.rolMovil}>{ETIQUETA_ROL[sesion.rol]}</span>
+        <span className={styles.rolMovil}>{esCampo() && "Datos reales · "}{ETIQUETA_ROL[sesion.rol]}</span>
         <div className={styles.acciones}>
           <Buscador secciones={items} />
           <button className={styles.ayuda} onClick={abrirGuia} type="button" title="Guía de mi perfil" aria-label="Guía de mi perfil">
@@ -746,7 +776,7 @@ function Encabezado({
             ) : <span className={styles.estadoConexion} data-online={enLinea && estadoNube === "conectada"} aria-label={conexion}>{indicador}</span>}
           </div>
           {rutaPermitida(sesion.rol, "alertas") && <CampanaAlertas />}
-          {(sesion.rol === "jefe_obra" || sesion.rol === "supervisor_frente") && (
+          {!esCampo() && (sesion.rol === "jefe_obra" || sesion.rol === "supervisor_frente") && (
             <label className={styles.simular}>
               <Switch checked={simOffline} onCheckedChange={setSimOffline} aria-label="Simular sin conexión" />
               Simular sin conexión
@@ -808,7 +838,7 @@ function Encabezado({
                   <form onSubmit={cambiar} className="mx-2 mb-3 grid gap-3 rounded-xl bg-muted p-3 text-sm">
                     <label>Nueva contraseña<Input required type="password" name="clave" minLength={6} autoComplete="new-password" className="mt-1" /></label>
                     <label>Repetir contraseña<Input required type="password" name="repetida" minLength={6} autoComplete="new-password" className="mt-1" /></label>
-                    <p className="text-xs text-muted-foreground">Usa una clave exclusiva para la demo. El cambio se aplica en todos los equipos.</p>
+                    <p className="text-xs text-muted-foreground">{esCampo() ? "Se actualizará tu contraseña en Supabase Auth." : "Usa una clave exclusiva para la demo. El cambio se aplica en todos los equipos."}</p>
                     {errorClave && <p role="alert" className="text-xs text-destructive">{errorClave}</p>}
                     <Button disabled={guardandoClave}>{guardandoClave ? "Guardando…" : "Guardar contraseña"}</Button>
                   </form>
@@ -848,7 +878,7 @@ function Lateral({ items, itemActivo }: { items: ItemNav[]; itemActivo: string }
       <nav aria-label="Navegación principal">
         <MenuAgrupado items={items} itemActivo={itemActivo} />
       </nav>
-      <div className={styles.pieLateral}>Entorno de demostración</div>
+      <div className={styles.pieLateral}>{esCampo() ? "Datos reales" : "Entorno de demostración"}</div>
     </aside>
   );
 }

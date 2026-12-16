@@ -1,5 +1,7 @@
 "use client";
 
+import { esCampo } from "@/lib/pwa/entorno";
+
 import { useState, type FormEvent } from "react";
 import { CalendarClock, CalendarDays, ChartNoAxesCombined, CheckCircle2, CircleAlert, ListChecks, Monitor, RotateCcw, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -78,11 +80,11 @@ export default function ConfigPantalla() {
       if (await actualizarConfig({
         jornadaNormalHoras: valor(local.jornada), horaLimiteEnvio: local.hora, regimenTurnos: local.regimen,
         umbralParalizacionHoras: valor(local.umbral), umbralAtrasoPp: valor(local.atraso), diasProyeccion: valor(local.dias),
-        fechaSimulada: local.fecha || null, motivosParalizacion: motivos, altaContraste: local.contraste, modoOscuro: local.oscuro,
+        fechaSimulada: esCampo() ? null : local.fecha || null, motivosParalizacion: motivos, altaContraste: local.contraste, modoOscuro: local.oscuro,
       })) {
         setCambios({});
         setPruebas(null);
-        toast.success("Configuración guardada en este equipo");
+        toast.success("Configuración guardada. Los parámetros se sincronizarán al conectar.");
       }
     } finally { setGuardando(false); }
   }
@@ -103,7 +105,7 @@ export default function ConfigPantalla() {
     finally { setVerificando(false); }
   }
   async function reiniciar() {
-    if (!puede || !await confirmar({ titulo: "Reiniciar este equipo", mensaje: "Se borrarán archivos locales, borradores y envíos pendientes de todos los perfiles de este navegador. Se conservarán los registros confirmados en Supabase.", accion: "Reiniciar", destructiva: true })) return;
+    if (esCampo() || !puede || !await confirmar({ titulo: "Reiniciar este equipo", mensaje: "Se borrarán archivos locales, borradores y envíos pendientes de todos los perfiles de este navegador. Se conservarán los registros confirmados en Supabase.", accion: "Reiniciar", destructiva: true })) return;
     try {
       await repo.reiniciarDatosDemo();
       window.location.hash = "#/usuarios";
@@ -113,7 +115,7 @@ export default function ConfigPantalla() {
 
   return (
     <div className="space-y-5">
-      <CabeceraPantalla titulo="Configuración" detalle="Los ajustes se aplican a todos los perfiles que usan este navegador." />
+      <CabeceraPantalla titulo="Configuración" detalle="Los parámetros de trabajo se comparten en este entorno. Las preferencias de pantalla se guardan en este equipo." />
       <form onSubmit={guardar}>
         <fieldset className="space-y-4" disabled={guardando || !puede}>
           <Tarjeta className="space-y-4">
@@ -151,7 +153,7 @@ export default function ConfigPantalla() {
           <Tarjeta className="space-y-4">
             <h2 className={styles.titulo}><Monitor aria-hidden /> Presentación</h2>
             <div className={styles.parametros}>
-              <div className="campo-form">
+              {!esCampo() && <div className="campo-form">
                 <Label htmlFor="c-fecha">Fecha de la demostración</Label>
                 <div className="flex items-center gap-2">
                   <Input id="c-fecha" type="date" value={local.fecha} onChange={(e) => modificar({ fecha: e.target.value })} />
@@ -159,7 +161,7 @@ export default function ConfigPantalla() {
                     title="Usar la fecha actual" aria-label="Usar la fecha actual" onClick={() => modificar({ fecha: "" })}><CalendarDays /></Button>
                 </div>
                 <p>{local.fecha ? "Se usará como fecha de corte de los informes y del panel." : "Se usará la fecha actual del dispositivo."}</p>
-              </div>
+              </div>}
               <div className="flex items-center justify-between gap-3 sm:pt-7">
                 <Label htmlFor="c-contraste">Alto contraste</Label>
                 <Switch id="c-contraste" checked={local.contraste} onCheckedChange={(v) => modificar({ contraste: v })} />
@@ -193,11 +195,11 @@ export default function ConfigPantalla() {
           </div>)}
         </div>}
       </Tarjeta>
-      <Tarjeta className="flex items-center justify-between flex-wrap gap-3">
+      {!esCampo() && <Tarjeta className="flex items-center justify-between flex-wrap gap-3">
         <div><h2 className={styles.titulo}><RotateCcw aria-hidden /> Datos de demostración</h2>
           <p className="text-sm text-muted-foreground mt-1">El reinicio afecta solo a este equipo. Los registros de Supabase volverán a descargarse.</p></div>
         <Button variant="outline-danger" onClick={reiniciar} disabled={guardando || !puede}><Trash2 />Reiniciar datos</Button>
-      </Tarjeta>
+      </Tarjeta>}
     </div>
   );
 }

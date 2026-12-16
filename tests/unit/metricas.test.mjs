@@ -12,12 +12,12 @@ test("cada operación sincronizada queda registrada, con o sin conflicto", async
   await db.kvSet("sesion", {usuarioId:usuario.id, tokenDemo:"prueba", expiraEn:"2099-01-01"});
   const rpc = t.mock.method(globalThis, "fetch", async (_url, op) => {
     const p = JSON.parse(op.body);
-    return Response.json(p.accion === "guardar" ? {revision:1} : {usuarios:[],cambios:[]});
+    return Response.json(p.accion === "guardar" ? {revision:1} : {usuarios:[],cambios:[],eventos:[]});
   });
   await repo.guardarConOutbox("ordenes", { id: "o-1" }, usuario, "prueba");
   await repo.guardarConOutbox("ordenes", { id: "o-2", conflictoForzado: true }, usuario, "prueba");
   await repo.sincronizar(true, usuario);
-  assert.equal(rpc.mock.calls.length, 2, "solo el envío real y la lectura. El conflicto de taller queda local");
+  assert.deepEqual(rpc.mock.calls.map(c=>JSON.parse(c.arguments[1].body).accion),["guardar","leer","actividad"]);
 
   assert.deepEqual(resumenSincronizacion(await getEventos()), { total: 2, sinConflicto: 1 });
 });

@@ -7,6 +7,9 @@
 import * as idb from "./db";
 import { tokenPara } from "./auth";
 import { ErrorNube } from "./nube";
+import { esCampo } from "./entorno";
+import { obtenerArchivo } from "./adjuntos";
+import { pendiente, sincronizarActividad } from "./actividad";
 import { encolar, exclusivo, enviar, recibir, reprogramar } from "./cola";
 import { registrarEvento } from "./telemetry";
 import { crearCopiaRectificacion, esCopiaPendiente } from "./domain/rectificacion";
@@ -52,6 +55,7 @@ function blobGris(titulo: string): Blob {
 }
 
 export async function sembrar(force = false): Promise<void> {
+  if (esCampo()) return;
   if (!force && (await estaSembrado())) {
     await Promise.all([repararUsuariosDemo(), completarCronogramaDemo()]);
     return;
@@ -160,6 +164,7 @@ async function repararUsuariosDemo(): Promise<void> {
 }
 
 export async function reiniciarDatosDemo(): Promise<void> {
+  if (esCampo()) throw new Error("El reinicio solo está disponible en la demostración.");
   await idb.reiniciarTodo();
   await sembrar(true);
 }
@@ -215,7 +220,8 @@ export const getReportes = async () => (await idb.todos<ReporteDiario>("reportes
 export const getTareos = () => idb.todos<Tareo>("tareos");
 export const getPersonal = () => idb.todos<Trabajador>("personal");
 export const getCuadrillas = () => idb.todos<Cuadrilla>("cuadrillas");
-export const getRecursos = () => idb.todos<Recurso>("recursos");
+export const getRecursos = async (obra?: string) => (await idb.todos<Recurso>("recursos"))
+  .filter((r) => !obra || !r.expedienteId || r.expedienteId === obra);
 export const getValorizaciones = () => idb.todos<Valorizacion>("valorizaciones");
 export const getBitacora = () => idb.todos<BitacoraEntrada>("bitacora");
 export const getEquiposParte = () => idb.todos<ParteEquipo>("equiposParte");
@@ -233,7 +239,7 @@ export async function getReporte(id: string): Promise<ReporteDiario | undefined>
   return r ? normalizarReporte(r) : undefined;
 }
 export async function getBlob(archivoId: string): Promise<Blob | undefined> {
-  return idb.obtenerBlob(archivoId);
+  return obtenerArchivo(archivoId);
 }
 export async function guardarBlob(archivoId: string, blob: Blob): Promise<void> {
   await idb.guardarBlob(archivoId, blob);
@@ -321,7 +327,9 @@ export const CONFIG_DEFECTO: ConfigApp = {
 };
 
 export async function getConfig(): Promise<ConfigApp> {
-  return { ...CONFIG_DEFECTO, ...((await idb.kvGet<ConfigApp>("config")) ?? {}) };
+  const perfil = await idb.kvGet<string>("usuarioActual");
+  const evaluacion = perfil ? await idb.kvGet<Pick<ConfigApp, "susRespuestas" | "likertRespuestas">>("evaluacion:" + perfil) : undefined;
+  return { ...CONFIG_DEFECTO, ...((await idb.kvGet<ConfigApp>("config")) ?? {}), ...evaluacion };
 }
 export async function setConfig(c: ConfigApp): Promise<void> {
   await idb.kvSet("config", c);
@@ -340,10 +348,10 @@ export async function registrarBitacora(
     id: uuid(), fecha: new Date().toISOString(), usuarioId: usuario.id,
     rol: usuario.rol as BitacoraEntrada["rol"], entidad, entidadId, accion, detalle,
   };
-  await idb.guardar("bitacora", e);
+  await idb.lote([{store:"bitacora",id:e.id,valor:e},pendiente("bitacora",usuario.id,e)]);
 }
 
-/* ================= outbox y sincronización simulada ================= */
+/* ================= cola de salida y sincronización ================= */
 
 export async function getOutbox(): Promise<OutboxOp[]> {
   return (await idb.todos<OutboxOp>("outbox")).sort((a, b) => a.fechaEncolada.localeCompare(b.fechaEncolada));
@@ -385,7 +393,7 @@ export async function sincronizar(
     let conflictos = 0;
     if (!enLinea) {
       for (const op of ops.filter(o => !o.error && !o.anterior)) await reprogramar(op, "Sin conexión");
-      return { sincronizados, conflictos, reprogramados: ops.length, recibidos: 0, perfil: undefined };
+      return { sincronizados, conflictos, reprogramados: ops.length, recibidos: 0, perfil: undefined, procesados: 0, configuracion: false };
     }
     const token = await tokenPara(usuario.id);
     // Las dependencias se vuelven a consultar porque el acuse del envío anterior
@@ -425,7 +433,8 @@ export async function sincronizar(
       onProgreso?.(sincronizados + conflictos, ops.length);
     }
     const recibidos = await recibir(usuario.id, token, completa);
-    return { sincronizados, conflictos, reprogramados: ops.length - sincronizados - conflictos, ...recibidos };
+    const actividad = await sincronizarActividad(usuario.id, token);
+    return { sincronizados, conflictos, reprogramados: ops.length - sincronizados - conflictos, ...recibidos, ...actividad };
   });
 }
 

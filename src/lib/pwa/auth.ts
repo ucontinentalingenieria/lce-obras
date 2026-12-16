@@ -6,11 +6,12 @@ import * as idb from "./db";
 import type { Sesion, Usuario } from "./types";
 import { uuid } from "./format";
 import { ErrorNube, esOriginal, solicitar, unirPerfil } from "./nube";
+import { esCampo, seleccionarCuenta } from "./entorno";
 
 const SAL_DEMO = "lce-obras-demo::";
 const DURACION_SESION_MS = 12 * 60 * 60 * 1000; // 12 h (sesión efímera)
 const DURACION_PERSISTENTE_MS = 30 * 24 * 60 * 60 * 1000; // 30 días (mantener sesión)
-const CLAVE_SESION_EFIMERA = "lce-sesion-efimera";
+const CLAVE_SESION_EFIMERA = esCampo() ? "lce-campo-sesion" : "lce-sesion-efimera";
 
 export async function hashClave(clave: string): Promise<string> {
   const datos = new TextEncoder().encode(SAL_DEMO + clave);
@@ -26,10 +27,11 @@ export async function hashClave(clave: string): Promise<string> {
 
 function dispositivoId(): string {
   if (typeof localStorage !== "undefined") {
-    let d = localStorage.getItem("dispositivoId");
+    const key = esCampo() ? "lce-dispositivo-campo" : "dispositivoId";
+    let d = localStorage.getItem(key);
     if (!d) {
       d = uuid();
-      localStorage.setItem("dispositivoId", d);
+      localStorage.setItem(key, d);
     }
     return d;
   }
@@ -52,10 +54,12 @@ export async function iniciarSesion(
     if (!entrada.token || entrada.usuario?.usuario !== login) throw new ErrorNube("credenciales");
     u = unirPerfil(entrada.usuario, local);
     tokenDemo = entrada.token;
+    if (esCampo()) seleccionarCuenta(u.id, mantenerSesion);
     await idb.guardar("usuarios", u);
   } catch (e) {
     if (!(e instanceof ErrorNube)) throw e;
     if (e.codigo !== "servicio") return { ok: false, error: e.message };
+    if (esCampo()) return {ok:false,error:"Se requiere conexión para iniciar una nueva sesión de Datos reales."};
     if (!local?.activo || !esOriginal(local) || !local.hash || local.hash !== await hashClave(clave)) {
       return { ok: false, error: "Sin acceso a Supabase. Conéctate para ingresar con cuentas nuevas o usa un perfil de demostración disponible en el equipo." };
     }
@@ -134,6 +138,10 @@ export async function cerrarSesion(): Promise<void> {
   await idb.kvDel("sesion");
   await idb.kvDel("usuarioActual");
   borrarSesionEfimera();
+  if (esCampo()) {
+    sessionStorage.removeItem("lce-perfil-campo");
+    localStorage.removeItem("lce-perfil-campo");
+  }
 }
 
 export async function tokenPara(usuarioId: string): Promise<string> {
@@ -143,7 +151,7 @@ export async function tokenPara(usuarioId: string): Promise<string> {
   // Una sesión iniciada sin conexión solo puede renovarse automáticamente
   // para los perfiles públicos. Nunca se guarda la clave de una cuenta nueva.
   const local = await idb.porId<Usuario>("usuarios", usuarioId);
-  if (!local || !esOriginal(local)) throw new ErrorNube("sesion");
+  if (esCampo() || !local || !esOriginal(local)) throw new ErrorNube("sesion");
   const r = await solicitar<{usuario: Usuario; token: string}>("ingresar", {
     usuario: local.usuario, clave: "demo123", persistente: s.persistente,
   });
@@ -159,7 +167,9 @@ export async function administrarCuenta(actor: Usuario, cuenta: Usuario, accion:
   if (actor.rol !== "administrador") throw new ErrorNube("permiso");
   const datos = { ...cuenta, hash: undefined };
   const res = await solicitar<{usuario: Usuario}>(accion, { token: await tokenPara(actor.id), datos });
-  await idb.guardar("usuarios", unirPerfil(res.usuario, cuenta));
+  const guardada = unirPerfil(res.usuario, cuenta);
+  await idb.guardar("usuarios", guardada);
+  return guardada;
 }
 
 export async function cambiarClave(usuario: Usuario, nueva: string): Promise<Usuario> {

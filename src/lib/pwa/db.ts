@@ -3,14 +3,21 @@
  * Almacenes: kv, meta de entidades, blobs de evidencias, outbox, conflictos y telemetría.
  */
 
-const DB_NAME = "lce-obras";
-const DB_VERSION = 3;
+import { nombreBase } from "./entorno";
+let nombre = "";
+const DB_VERSION = 4;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
 function abrirDB(): Promise<IDBDatabase> {
   if (typeof indexedDB === "undefined") {
     return Promise.reject(new Error("IndexedDB no disponible"));
+  }
+  const DB_NAME = nombreBase();
+  if (nombre !== DB_NAME) {
+    dbPromise?.then(db => db.close()).catch(() => undefined);
+    dbPromise = null;
+    nombre = DB_NAME;
   }
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
@@ -23,7 +30,7 @@ function abrirDB(): Promise<IDBDatabase> {
         for (const store of [
           "usuarios", "expedientes", "lineasBase", "componentes", "solicitudesCambio",
           "reportes", "tareos", "cuadrillas", "personal", "recursos", "valorizaciones",
-          "bitacora",
+          "bitacora", "actividad",
           /* v3: gestión ampliada — equipos, órdenes, pedidos, NC, incidentes, actas */
           "equiposParte", "ordenes", "pedidos", "ncs", "incidentes", "actas",
         ]) {
@@ -35,7 +42,18 @@ function abrirDB(): Promise<IDBDatabase> {
         // Blobs de evidencias: clave = archivoId
         if (!db.objectStoreNames.contains("blobs")) db.createObjectStore("blobs");
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onblocked = () => {
+        if (typeof window !== "undefined") window.dispatchEvent(new Event("lce-actualizacion-bloqueada"));
+      };
+      req.onsuccess = () => {
+        const base = req.result;
+        base.onversionchange = () => {
+          base.close();
+          if (nombre === DB_NAME) dbPromise = null;
+          if (typeof window !== "undefined") window.dispatchEvent(new Event("lce-actualizacion-disponible"));
+        };
+        resolve(base);
+      };
       req.onerror = () => reject(req.error);
     });
   }

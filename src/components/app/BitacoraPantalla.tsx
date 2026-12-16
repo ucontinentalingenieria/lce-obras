@@ -146,7 +146,7 @@ export default function BitacoraPantalla() {
     <div className="space-y-5">
       <CabeceraPantalla titulo="Bitácora de auditoría"
         detalle={sesion.rol === "administrador"
-          ? "Consulta los accesos y las operaciones registradas en este navegador. Horario de Lima."
+          ? "Consulta los accesos y las operaciones sincronizadas de este entorno. Horario de Lima."
           : "Consulta tus accesos y los cambios de tus obras. Horario de Lima."}
         accion={<Button variant="outline" onClick={() => setRecarga(recarga + 1)}><RefreshCw aria-hidden="true" /> Actualizar</Button>}
       />

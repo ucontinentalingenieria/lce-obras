@@ -1,9 +1,11 @@
 "use client";
 
+import { esCampo } from "@/lib/pwa/entorno";
+
 import { useConfirmar } from "./Confirmacion";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, ChevronRight, CircleAlert, Eye, EyeOff, MapPin, UsersRound, UserRound, LockKeyhole, RotateCcw } from "lucide-react";
+import { ArrowRight, Building2, GraduationCap, ChevronRight, CircleAlert, Eye, EyeOff, MapPin, UsersRound, UserRound, LockKeyhole, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -20,6 +22,7 @@ const CLAVE_DEMO = "demo123";
 const PERFILES_PORTADA = new Set(["sup1", "jefe1", "lider1", "gerencia", "cliente", "admin"]);
 
 export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario) => void }) {
+  const real = esCampo();
   const confirmar = useConfirmar();
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [usuario, setUsuario] = useState("");
@@ -33,6 +36,7 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
   const [seleccion, setSeleccion] = useState<Usuario | null>(null);
 
   useEffect(() => {
+    if (esCampo()) return;
     let activo = true;
     repo.getUsuarios().then((cuentas) => {
       if (!activo) return;
@@ -63,7 +67,7 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
       }
       await repo.registrarBitacora(res.usuario, "sesion", res.usuario.id, "login", `Inicio de sesión de ${res.usuario.nombre}`);
       toast.success(`Bienvenido, ${res.usuario.nombre}`);
-      onIngresar(res.usuario);
+      await onIngresar(res.usuario);
     } catch {
       setError("No se pudo iniciar sesión. Inténtalo de nuevo.");
     } finally {
@@ -110,12 +114,18 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
           <header className={styles.heading}>
             <p className={styles.product}>LCE Obras</p>
             <h1>Inicia sesión</h1>
-            <p className={styles.hint}>Ingresa con tu cuenta o elige un perfil. Esta demo es compartida. Usa solo datos ficticios.</p>
+            <nav aria-label="Entorno de trabajo" className={styles.entornos}>
+              <a href="/" aria-current={!real ? "page" : undefined}><GraduationCap aria-hidden />Demostración</a>
+              <a href="/?entorno=real" aria-current={real ? "page" : undefined}><Building2 aria-hidden />Datos reales</a>
+            </nav>
+            <p className={styles.hint}>{real
+              ? "Acceso restringido. Ingresa con tu correo autorizado para consultar las obras de tu equipo."
+              : "Elige un perfil o ingresa con tu usuario. Esta demo es compartida. Usa solo datos y fotos de prueba."}</p>
           </header>
 
           <form onSubmit={entrar} className={styles.form} aria-busy={cargando}>
             <div className={styles.field}>
-              <Label htmlFor="login-usuario">Usuario</Label>
+              <Label htmlFor="login-usuario">{real ? "Correo electrónico" : "Usuario"}</Label>
               <div className={styles.control}>
                 <UserRound aria-hidden />
                 <Input
@@ -125,7 +135,8 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
                 spellCheck={false}
                 value={usuario}
                 onChange={(e) => { setSeleccion(null); setUsuario(e.target.value); setError(""); }}
-                placeholder="Tu usuario"
+                type={real ? "email" : "text"}
+                placeholder={real ? "nombre@empresa.com" : "Tu usuario"}
                 disabled={cargando}
                 />
               </div>
@@ -180,7 +191,7 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
             </Button>
           </form>
 
-          <div className={styles.demo}>
+          {!real && <div className={styles.demo}>
             <button type="button" onClick={() => setPerfiles(true)} className={styles.summary} disabled={cargando}>
               <UsersRound aria-hidden />
               <span>Acceso de demostración
@@ -217,7 +228,7 @@ export default function LoginPantalla({ onIngresar }: { onIngresar: (u: Usuario)
             <button type="button" onClick={restablecerDemo} disabled={cargando} className={styles.reset}>
               <RotateCcw aria-hidden /> Restablecer datos de este equipo
             </button>
-          </div>
+          </div>}
         </div>
       </main>
     </div>

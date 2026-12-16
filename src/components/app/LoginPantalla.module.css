@@ -6,6 +6,35 @@
   color: var(--foreground);
 }
 
+.entornos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 1.15rem 0 .85rem;
+  background: var(--muted);
+  border-radius: .85rem;
+  padding: .25rem;
+}
+.entornos a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  font-size: clamp(.76rem, 3.5vw, .88rem);
+  color: var(--muted-foreground);
+  font-weight: 600;
+  border-radius: .65rem;
+}
+.entornos svg { width: 1.05rem; height: 1.05rem; }
+.entornos a:hover { color: var(--foreground); }
+.entornos a[aria-current] {
+  color: var(--primary);
+  background: var(--card);
+  box-shadow: 0 1px 4px #122f4920;
+}
+.entornos a:focus-visible { outline: 2px solid var(--primary); }
+@media(max-width: 370px) { .entornos svg { display: none; } }
+
 .story {
   display: flex;
   flex-direction: column;

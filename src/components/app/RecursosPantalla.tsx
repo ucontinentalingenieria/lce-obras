@@ -69,6 +69,7 @@ export default function RecursosPantalla({ expedienteId }: { expedienteId?: stri
 
   const q = busqueda.trim().toLocaleLowerCase();
   const lista = recursos.flatMap((recurso) => {
+    if (recurso.expedienteId && (!codigoPorObra.has(recurso.expedienteId) || (filtroExp !== "todos" && recurso.expedienteId !== filtroExp))) return [];
     const movimientos = consumo.get(recurso.id) ?? [];
     if ((tipo !== "todos" && recurso.tipo !== tipo) || !recurso.nombre.toLocaleLowerCase().includes(q) || (soloUsados && !movimientos.length)) return [];
     const cantidad = movimientos.reduce((suma, movimiento) => suma + movimiento.cantidad, 0);

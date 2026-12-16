@@ -3,7 +3,7 @@
 /*
  * 8.12 + 9 — Acerca del prototipo: logos, misión/políticas de LCE, versión,
  * cuestionario SUS (10 ítems) y cuestionario Likert 1–5 por dimensión,
- * guardados localmente con exportación a CSV.
+ * con sincronización por perfil y exportación a CSV.
  */
 import { useState } from "react";
 import { toast } from "sonner";
@@ -47,7 +47,7 @@ export default function AcercaPantalla() {
   const total = SUS_ITEMS.length + LIKERT.length;
   const guardar = async () => {
     if (await actualizarConfig({ susRespuestas: sus, likertRespuestas: likert })) {
-      toast.success(respondidas === total ? "Cuestionarios guardados en el equipo" : "Borrador guardado. Puedes continuar más tarde.");
+      toast.success(respondidas === total ? "Cuestionarios guardados para sincronizar" : "Borrador guardado. Puedes continuar más tarde.");
     }
   };
 
@@ -64,7 +64,7 @@ export default function AcercaPantalla() {
       <CabeceraPantalla titulo="Acerca de LCE Obras" detalle="Gestión y seguimiento de obras · LCE Ingeniería y Construcción S.A.C." />
       <Tarjeta className="space-y-3">
         <h2 className="flex items-center gap-2 font-semibold"><ClipboardList className="size-5 text-primary" aria-hidden /> Evaluación del sistema</h2>
-        <p className="text-sm text-muted-foreground">Evalúa el registro en campo, la revisión y la consulta de resultados. Las operaciones de prueba se comparten a través de Supabase. Las respuestas de esta encuesta permanecen en el navegador. Descarga una copia antes de iniciar otra evaluación.</p>
+        <p className="text-sm text-muted-foreground">Evalúa el registro en campo, la revisión y la consulta de resultados. Esta práctica se sincroniza por perfil. Quien use la misma cuenta verá las respuestas. Usa datos ficticios y recoge los resultados de investigación en las fichas del estudio.</p>
         <p className="text-sm font-medium" role="status">{respondidas} de {total} respuestas</p>
         <BarraAvance frac={respondidas / total} />
       </Tarjeta>

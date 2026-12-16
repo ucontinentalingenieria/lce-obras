@@ -5,10 +5,13 @@ import assert from "node:assert/strict";
 const require = createRequire(import.meta.url);
 const {PGlite} = require("@electric-sql/pglite");
 const {pgcrypto} = require("@electric-sql/pglite/contrib/pgcrypto");
-export async function entorno() {
+export async function entorno(integral=false) {
   const db = await PGlite.create({extensions:{pgcrypto}});
+  if (integral) await (await import("./motor.mjs")).instalar(db);
+  else {
   await db.exec("create role anon; create role authenticated; create schema extensions;");
   await db.exec(readFileSync(new URL("../migrations/20261215000200_demo_compartida.sql", import.meta.url),"utf8"));
+  }
   await db.exec("set role anon");
   const rpc = async p => (await db.query("select public.lce_demo_api($1::jsonb) as r",[JSON.stringify(p)])).rows[0].r;
   const login = async (usuario,clave="demo123") => rpc({accion:"ingresar",usuario,clave});

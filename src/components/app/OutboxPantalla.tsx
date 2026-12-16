@@ -1,5 +1,7 @@
 "use client";
 
+import { esCampo } from "@/lib/pwa/entorno";
+
 import { useEffect, useId, useState } from "react";
 import { ArrowDownToLine, CircleCheck, Cloud, CloudOff, Clock3, GitCompare, Merge, RefreshCw, Save, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -102,13 +104,13 @@ export default function OutboxPantalla() {
   const proximo = ops.map((o) => o.siguienteIntento).filter((s): s is string => !!s).sort()[0];
   return (
     <div className="space-y-5">
-      <CabeceraPantalla titulo="Sincronización" detalle="Los registros enviados se comparten en Supabase según la obra y el perfil. Los borradores automáticos, fotos y firmas gráficas se conservan en este equipo." />
+      <CabeceraPantalla titulo="Sincronización" detalle="Los envíos incluyen las fotos y firmas del reporte. Los borradores automáticos se conservan en este equipo." />
       {carga === "espera" ? <p role="status">Consultando operaciones…</p> : carga === "error" ? (
         <AlertaTexto>No se pudo consultar el estado. <Button variant="outline" onClick={bump}>Reintentar</Button></AlertaTexto>
       ) : <>
         <div className="grid gap-3 md:grid-cols-3">
           <Cifra etiqueta="Supabase" valor={!enLinea ? "Sin conexión" : estadoNube === "conectada" ? "Conectado" : estadoNube === "consultando" ? "Consultando…" : "Solo local"} tono={enLinea && estadoNube === "conectada" ? "teal" : "ámbar"} icono={enLinea && estadoNube === "conectada" ? Cloud : CloudOff} />
-          <Cifra etiqueta="Pendientes del equipo" valor={ops.length} tono={ops.length ? "ámbar" : "teal"} icono={RefreshCw} />
+          <Cifra etiqueta="Pendientes del equipo" valor={pendientes} tono={pendientes ? "ámbar" : "teal"} icono={RefreshCw} />
           <Cifra etiqueta="Última sincronización" valor={ultimaSync ? fmtFechaHora(ultimaSync) : "Sin registros"} icono={Clock3} />
         </div>
 
@@ -116,20 +118,21 @@ export default function OutboxPantalla() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1.5">
               <h2 className="flex items-center gap-2 font-semibold">
-                {ops.length || visibles.length ? <Clock3 className="size-5" aria-hidden /> : <CircleCheck className="size-5 text-primary" aria-hidden />}
-                {ops.length ? "Envíos pendientes" : visibles.length ? "Revisión necesaria" : "Sin envíos pendientes"}
+                {pendientes || visibles.length ? <Clock3 className="size-5" aria-hidden /> : <CircleCheck className="size-5 text-primary" aria-hidden />}
+                {pendientes ? "Envíos pendientes" : visibles.length ? "Revisión necesaria" : "Sin envíos pendientes"}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {ops.length ? enLinea ? "Cada perfil envía únicamente sus propias operaciones." : "El envío se reanudará cuando recuperes la conexión."
+                {pendientes ? enLinea ? "Cada perfil envía únicamente sus propias operaciones." : "El envío se reanudará cuando recuperes la conexión."
                   : visibles.length ? "Compara las versiones antes de continuar." : "Puedes consultar los últimos cambios de tu equipo de obra."}
               </p>
+              {pendientes > ops.length && <p className="text-sm text-muted-foreground">Actividad de tu cuenta por enviar · {pendientes - ops.length}</p>}
               {proximo && <p className="text-sm text-muted-foreground">Próximo reintento · {fmtFechaHora(proximo)}</p>}
             </div>
             <Button onClick={sincronizar} disabled={ocupada || !enLinea}>
               <RefreshCw aria-hidden />Sincronizar ahora
             </Button>
           </div>
-          {campo && <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+          {!esCampo() && campo && <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
             <div className="space-y-1">
               <Label htmlFor="sim-off">Simular sin conexión</Label>
               <p className="text-xs text-muted-foreground">Prueba el registro en campo sin acceso a la red.</p>
@@ -170,7 +173,7 @@ export default function OutboxPantalla() {
             {visibles.map(({ c, actual }) => <ConflictoCard key={c.id} c={c} local={actual} />)}
           </section>
         )}
-        {campo && (
+        {!esCampo() && campo && (
           <Tarjeta className="space-y-3">
             <h2 className="font-semibold">Prueba de conflicto de versiones</h2>
             {!disponibles.length ? (

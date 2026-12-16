@@ -1,5 +1,8 @@
 "use client";
 
+import CatalogoObra from "./CatalogoObra";
+import { esCampo } from "@/lib/pwa/entorno";
+
 /*
  * E/H — Expedientes (§D–F del prompt adicional).
  * Lista por rol, asistente de 5 pasos del Líder, asignación/reasignación de
@@ -185,7 +188,7 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
   const [paso, setPaso] = useState(0);
   const PASOS = ["Datos de adjudicación", "Plan económico", "Programación", "Pesos", "Revisión y creación"];
   const [adjudicacion, setAdjudicacion] = useState({
-    cliente: "Cliente Minero (demo)", proceso: "", oc: "", fechaAdjudicacion: hoy,
+    cliente: esCampo() ? "" : "Cliente Minero (demo)", proceso: "", oc: "", fechaAdjudicacion: hoy,
     fechaInicioPrevista: sumarDias(hoy, 10), plazoDias: 20, garantiaMeses: 6, ubicacion: "",
   });
   const [nombre, setNombre] = useState("");
@@ -312,8 +315,8 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
   };
 
   const guardarPlan = async () => {
-    const expId = "exp-" + Date.now().toString(36);
-    const codigo = `EXP-2026-${String(Math.floor(Math.random() * 800) + 100).padStart(3, "0")}`;
+    const expId = "exp-" + uuid();
+    const codigo = `EXP-${hoy.slice(0,4)}-${expId.slice(4,12).toUpperCase()}`;
     const expediente: Expediente = {
       id: expId, codigo, nombre: nombre.trim(), estado: "LISTO_PARA_ASIGNAR",
       adjudicacion, liderId: sesion.id, jefeObraId: null, lineaBaseVigente: 1,
@@ -344,7 +347,7 @@ function AsistenteExpediente({ onListo, onCancelar }: { onListo: (id: string) =>
 
   return (
     <div className={`${styles.formulario} space-y-4`}>
-      <CabeceraPantalla titulo="Nuevo expediente" detalle={`Paso ${paso + 1} de ${PASOS.length} · ${PASOS[paso]}`}
+      <CabeceraPantalla titulo="Nuevo expediente" detalle={`${esCampo() ? "Datos reales" : "Demostración"} · Paso ${paso + 1} de ${PASOS.length} · ${PASOS[paso]}`}
         accion={<Button disabled={guardando} variant="outline" onClick={async () => {
           if (await confirmar({ titulo: "Cancelar la creación", mensaje: "Se descartarán los datos que aún no se han guardado.", accion: "Descartar", destructiva: true })) onCancelar();
         }}><X aria-hidden="true" />Cancelar</Button>} />
@@ -949,11 +952,13 @@ function AsignacionTab({ exp, usuarios, preparacion }: { exp: Expediente; usuari
             {f.pendiente ? "Personal pendiente" : f.activos === 1 ? "1 integrante activo" : f.activos + " integrantes activos"}
           </FilaDato>
         ))}
-        {puede && faltantes.length > 0 && !["POR_CIERRE", "CERRADO"].includes(exp.estado) && <>
+        {!esCampo() && puede && faltantes.length > 0 && !["POR_CIERRE", "CERRADO"].includes(exp.estado) && <>
           <p className="text-sm text-muted-foreground">Para probar el tareo, puedes agregar dos integrantes ficticios por frente pendiente. Se crearán solo las cuadrillas que falten en esta obra.</p>
           <Button variant="outline" disabled={guardando} onClick={preparar}><Users aria-hidden="true" />Preparar cuadrillas de prueba</Button>
         </>}
       </Tarjeta>
+      {puede && !["POR_CIERRE", "CERRADO"].includes(exp.estado) &&
+        <CatalogoObra key={exp.id} exp={exp} usuarios={usuarios} frentes={preparacion.map(f => f.frente)} />}
       <Tarjeta>
         <div className="font-semibold text-sm mb-2">Historial de asignaciones</div>
         {exp.asignaciones.length === 0 ? (

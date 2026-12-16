@@ -51,14 +51,14 @@ export default function PantallaEquipos() {
 
   useEffect(() => {
     let vigente = true;
-    Promise.all([repo.getRecursos(), repo.getEquiposParte()]).then(([rs, ps]) => {
+    Promise.all([repo.getRecursos(expId), repo.getEquiposParte()]).then(([rs, ps]) => {
       if (!vigente) return;
       setEquipos(rs.filter((r) => r.tipo === "equipo"));
       setPartes(ps);
       setCarga("lista");
     }).catch(() => { if (vigente) setCarga("error"); });
     return () => { vigente = false; };
-  }, [intento]);
+  }, [intento, expId]);
 
   /* El cliente consulta; los roles de obra y oficina registran y editan (§C). */
   const puedeEditar = !esSoloLectura(sesion.rol);

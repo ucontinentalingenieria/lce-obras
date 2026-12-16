@@ -2,10 +2,12 @@ import * as idb from "./db";
 import { tokenPara } from "./auth";
 import { uuid } from "./format";
 import { ErrorNube, solicitar, unirPerfil, type Lectura, type Recibo, type Registro } from "./nube";
-import type { Conflicto, OutboxOp, Usuario } from "./types";
+import type { Conflicto, OutboxOp, ReporteDiario, Usuario } from "./types";
+import { esCampo } from "./entorno";
+import { enviarArchivos, indiceArchivos } from "./adjuntos";
 
 const ENTIDADES = new Set(["expedientes", "lineasBase", "componentes", "solicitudesCambio", "reportes",
-  "tareos", "cuadrillas", "personal", "valorizaciones", "equiposParte", "ordenes", "pedidos", "ncs", "incidentes", "actas"]);
+  "tareos", "cuadrillas", "personal", "recursos", "valorizaciones", "equiposParte", "ordenes", "pedidos", "ncs", "incidentes", "actas"]);
 const clave = (entidad: string, id: string) => "nube:v1:" + entidad + ":" + id;
 const revision = (entidad: string, id: string, valor: number): idb.Escritura => ({store:"kv", id:clave(entidad, id), valor});
 const cola = () => idb.todos<OutboxOp>("outbox");
@@ -30,6 +32,8 @@ export async function encolar<T extends {id: string}>(entidad: string, dato: T, 
       fechaEncolada: new Date().toISOString(), reintentos: 0, asignar: opciones.asignar,
       obra: (dato as {expedienteId?: string}).expedienteId, payload: opciones.eliminar ? null : payload,
       anterior: anterior?.id, base: await idb.kvGet<number>(clave(entidad, dato.id)) ?? 0,
+      dispositivo: typeof localStorage === "undefined" ? undefined : localStorage.getItem(esCampo() ? "lce-dispositivo-campo" : "dispositivoId") ?? undefined,
+      sinConexion: typeof navigator!=="undefined" && navigator.onLine===false,
     };
     await idb.lote([
       // Las referencias sin autor de la antigua simulación no tienen payload.
@@ -59,12 +63,14 @@ export async function enviar(op: OutboxOp, token: string): Promise<"conflicto" |
   if (!ENTIDADES.has(op.entidad) || op.payload === undefined || !op.autor) throw new ErrorNube("datos");
   const datos = structuredClone(op.payload) as Registro | null;
   // La demo es compartida. Las coordenadas del dispositivo permanecen en IndexedDB.
-  if (op.entidad === "reportes" && Array.isArray(datos?.evidencias)) {
+  if (op.entidad === "reportes" && datos) await enviarArchivos(datos as unknown as ReporteDiario,token);
+  if (!esCampo() && op.entidad === "reportes" && Array.isArray(datos?.evidencias)) {
     for (const foto of datos.evidencias) if (foto && typeof foto === "object") delete foto.gps;
   }
   const r = await solicitar<Recibo>("guardar", {
     token, operacion: op.id, id: op.entidadId, entidad: op.entidad, datos,
     base: op.base, obra: op.obra, asignar: op.asignar,
+    dispositivo: op.dispositivo, fecha: op.fechaEncolada, sinConexion: op.sinConexion,
   });
   if (!Number.isSafeInteger(r.revision) || r.revision < 0) throw new ErrorNube("servicio");
   return exclusivo("escritura", async () => {
@@ -107,6 +113,7 @@ export async function resolverEnNube(caso: Conflicto, conservar: boolean, autor:
     if (conservar) {
       lote.push({store:"outbox",id:op.id,valor:{...op,error:undefined,base:actual.revisionNube}});
     } else {
+      await solicitar("resolver",{token:await tokenPara(autor),operacion:op.id});
       const posteriores = pendientesDe(await cola(),op.entidad,op.entidadId).filter(o=>o.id!==op.id);
       lote.push({store:"outbox",id:op.id}, revision(op.entidad,op.entidadId,actual.revisionNube));
       if (posteriores.length) {
@@ -116,7 +123,10 @@ export async function resolverEnNube(caso: Conflicto, conservar: boolean, autor:
         }
       } else {
         const local = await idb.porId<Registro>(op.entidad,op.entidadId);
-        if (!local?.borradorLocal) lote.push({store:op.entidad,id:op.entidadId,valor:actual.servidor ?? undefined});
+        if (!local?.borradorLocal) {
+          if (op.entidad === "reportes" && actual.servidor) lote.push(...indiceArchivos(actual.servidor as ReporteDiario));
+          lote.push({store:op.entidad,id:op.entidadId,valor:actual.servidor ?? undefined});
+        }
       }
     }
     await idb.lote(lote);
@@ -157,6 +167,7 @@ export async function recibir(autor: string, token: string, completa: boolean) {
         if ((await idb.kvGet<number>(clave(entidad,id)) ?? 0) >= rev) continue;
         const local = await idb.porId<Registro>(entidad,id);
         if (local?.borradorLocal || local?.syncEstado === "conflict") continue;
+        if (entidad==="reportes" && datos) lote.push(...indiceArchivos(datos as unknown as ReporteDiario));
         lote.push({store:entidad,id,valor:datos ?? undefined},revision(entidad,id,rev));
       }
       await idb.lote(lote);

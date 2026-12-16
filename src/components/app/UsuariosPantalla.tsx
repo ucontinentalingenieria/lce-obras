@@ -1,5 +1,7 @@
 "use client";
 
+import { esCampo } from "@/lib/pwa/entorno";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Building2, KeyRound, Search, ShieldCheck, UserPlus, UsersRound } from "lucide-react";
 import { toast } from "sonner";
@@ -130,12 +132,12 @@ export default function UsuariosPantalla() {
       const cuenta: Usuario = {
         id: "u-" + uuid(), usuario, nombre, rol: nuevo.rol, activo: true,
         frente: nuevo.rol === "supervisor_frente" ? nuevo.frente : undefined,
-        claveProvisional: true,
+        claveProvisional: !esCampo(),
       };
-      await administrarCuenta(sesion, cuenta, "alta");
-      await repo.registrarBitacora(sesion, "usuarios", cuenta.id, "crear", "Alta de " + usuario + " como " + ETIQUETA_ROL[cuenta.rol]);
+      const creada = await administrarCuenta(sesion, cuenta, "alta");
+      await repo.registrarBitacora(sesion, "usuarios", creada.id, "crear", "Alta de " + usuario + " como " + ETIQUETA_ROL[cuenta.rol]);
       limpiar();
-      return "Se creó la cuenta " + usuario + " con la clave provisional demo123.";
+      return esCampo() ? "Se vinculó el correo al equipo." : "Se creó la cuenta " + usuario + " con la clave provisional demo123.";
     });
   }
 
@@ -194,7 +196,7 @@ export default function UsuariosPantalla() {
   return (
     <div className="space-y-5">
       <CabeceraPantalla titulo="Usuarios y accesos"
-        detalle="Las cuentas nuevas se guardan en Supabase. Los accesos originales del jurado están protegidos."
+        detalle={esCampo() ? "Vincula cuentas confirmadas en Supabase Auth y asigna su rol y sus obras." : "Las cuentas nuevas se guardan en Supabase. Los accesos originales del jurado están protegidos."}
         accion={
           <Dialog open={abierto} onOpenChange={(valor) => {
             if (guardando) return;
@@ -206,7 +208,7 @@ export default function UsuariosPantalla() {
             <DialogContent className="max-h-[90dvh] overflow-auto">
               <DialogHeader>
                 <DialogTitle>Nuevo usuario</DialogTitle>
-                <DialogDescription>Usa datos ficticios. Podrás iniciar sesión desde otro equipo con la clave provisional demo123.</DialogDescription>
+                <DialogDescription>{esCampo() ? "Escribe el correo que ya confirmó su titular en Supabase Auth. Se conservará su contraseña." : "Usa datos ficticios. Podrás iniciar sesión desde otro equipo con la clave provisional demo123."}</DialogDescription>
               </DialogHeader>
               <form className="space-y-4" onSubmit={alta}>
                 <div className={styles.campo}>
@@ -215,8 +217,8 @@ export default function UsuariosPantalla() {
                     onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} />
                 </div>
                 <div className={styles.campo}>
-                  <Label htmlFor="us-u">Usuario</Label>
-                  <Input id="us-u" required minLength={2} maxLength={48} disabled={guardando} value={nuevo.usuario} autoCapitalize="none" autoComplete="off"
+                  <Label htmlFor="us-u">{esCampo() ? "Correo confirmado" : "Usuario"}</Label>
+                  <Input id="us-u" type={esCampo() ? "email" : "text"} required minLength={2} maxLength={esCampo() ? 254 : 48} disabled={guardando} value={nuevo.usuario} autoCapitalize="none" autoComplete="off"
                     onChange={(e) => setNuevo({ ...nuevo, usuario: e.target.value })} />
                 </div>
                 <div className={styles.campo}>
@@ -312,7 +314,7 @@ export default function UsuariosPantalla() {
                 </div>
                 {propio || esOriginal(u)
                   ? <span className={styles.propio}><ShieldCheck aria-hidden="true" /> {propio ? "Tu cuenta" : "Acceso de demo"}</span>
-                  : !u.versionCuenta ? <Button variant="outline" disabled={guardando} onClick={async () => {
+                  : esCampo() ? null : !u.versionCuenta ? <Button variant="outline" disabled={guardando} onClick={async () => {
                     if (await confirmar({ titulo: "Vincular cuenta de este equipo", mensaje: "Se compartirá el perfil de prueba en Supabase con clave provisional demo123.", accion: "Vincular" })) {
                       await guardar(async () => {
                         await administrarCuenta(sesion, u, "alta");
